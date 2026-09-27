@@ -1,8 +1,8 @@
 # Algo Trading System — Master Development Plan
-**Version:** v1.7
-**Last Updated:** Sep 19 2026
+**Version:** v1.9
+**Last Updated:** Sep 25 2026
 **Account:** 474167713 · Exness-MT5Trial15
-**Status:** Phase 2 Demo Testing — Week 9 (Entry Quality Data Collection)
+**Status:** Phase 2 Demo Testing — Week 11
 **Document purpose:** Single authoritative reference combining original master plan intent, current system reality, weekly KPI history, outstanding work, and forward phase plan. Supersedes roadmap.md for planning purposes. roadmap.md remains the findings/hypothesis registry.
 
 ---
@@ -34,6 +34,8 @@ Each module must satisfy all of the following before activation in the live syst
 5. **Concurrent activation rule:** When two or more modules have valid activation conditions simultaneously on the same symbol and same direction, the combined position is subject to the KR Layer 3 correlation bucket ceiling. During Phase B (RAW_LOGGING_MODE=True), concurrent activations are logged but not blocked. When RAW_LOGGING_MODE is set to False in Phase C, the hard block activates automatically — no code change required. Until then, the daily circuit breaker and per-symbol position caps (max_positions=1 per symbol per bot) are the primary concurrent activation controls.
 
 6. **Opposing direction rule:** Two modules firing in opposite directions on the same symbol at the same time is legitimate regime-complementarity behavior (SuperTrend LONG + Ghost 202 SELL on XAUUSDm is the designed use case). This is not a conflict — it is the system working as intended. The F6 gate (block Ghost UP_PROBE when ST holds confirmed LONG) is the one exception where cross-bot coordination overrides this rule, and it is backed by data (n=34, 8pp WR drop).
+
+7. **Session taxonomy is a single canonical definition.** `ghost_sniper.get_session()` is the authoritative source. All session labels in audit CSVs, KR snapshots, and bot log files must use the same hour boundaries: LONDON 08-11 UTC, NY_OVERLAP 12-15 UTC, NY_CLOSE 16-20 UTC, ASIAN all other hours. `SessionTag.OFF_HOURS` is deprecated — do not publish or use.
 
 ### 0.3 Current Module Registry
 
@@ -193,7 +195,7 @@ The unified architecture was built before individual validation (inverted from t
 | CAB ER (Efficiency Ratio) | MEDIUM | ❌ Not done | Not integrated into REAPER yet |
 | CAB Conviction Score | MEDIUM | ❌ Not done | Needs explicit logging |
 | Ghost Grid Probe Significance Filter | HIGH | ❌ Not done | Not built |
-| Ghost Grid Session Gate | MEDIUM | ⚠️ Partially Done | F5 London gate IMPLEMENTED Aug 31 in cab_entry.py (CAB). Ghost-side London gate pending ATR floor gate deployment first (Phase B1 sequencing — Ghost gates apply after H4 direction gate is stable). |
+| Ghost Grid Session Gate | MEDIUM | ✅ Done | F5 CAB London gate Sep 1 2026. H22 NY_OVERLAP Ghost gate IMPLEMENTED Sep 22 2026 (unified_runner.py + ghost_sniper.py). Logs GHOST_ARM_BLOCKED_SESSION. |
 | Ghost Grid Bar-Aware Cache | MEDIUM | ❌ Not done | Not cached per bar properly yet |
 | Ghost Grid ATR Position Sizing | HIGH | ❌ Not done | fixed lot 0.01, risk-based sizing not yet implemented |
 | Ghost Gates (Phase B1) | NEW | ⚠️ Partial | F15 H4 Direction Gate IMPLEMENTED Aug 31. ATR floor gate is next in sequence (Week 8 target, data-dependent). |
@@ -207,41 +209,44 @@ The unified architecture was built before individual validation (inverted from t
 
 ### 2.1 KPI Table — All Weeks
 
-| KPI | W1 Baseline | W2 | W3 | W4 | W5 | W6 Actual | W7 Actual | W8 Actual | W9 Actual |
-|-----|------------|----|----|----|----|-----------|-----------|-----------|-----------|
-| Account equity | $7,739.28 | n/a | ~$7,128.00 | ~$6,723.00 | $6,977.50 | $6,867.54 | $6,803.71 | $6,504.41 | $6,563.54 |
-| Week P&L | -$2,260.72 | n/a | ~-$872.00 | ~-$1,067.00 | +$385.78 | -$109.96 | +$35.95 | -$166.05 | +$13.58 |
-| Cumulative drawdown | -22.6% | n/a | n/a | -32.8% | -30.2% | -31.3% | -31.9% | -35.0% | -34.4% |
-| Circuit breaker trips | n/a | n/a | n/a | n/a | 0 | 0 | 0 | 0 | 0 |
-| Magic 202 fills | 1,085 | n/a | 316 | 81 | 6 | 240 | 178 (168 closed) | 132 | 64 (Sep 15 only) |
-| Magic 202 win rate | 55.7% | n/a | n/a | n/a | 33.3% | 40.0% | 45.2% | 41.7% | 50.0% |
-| Magic 202 avg P&L | -$0.125 | n/a | n/a | n/a | -$1.37 | -$0.43 | -$0.15 | -$0.231 | -$0.26 |
-| Magic 204 fires | 0 | n/a | n/a | n/a | 0 | 1 | 1 (3 all-time) | 1 (3 all-time) | 0 |
-| Magic 201 shadow fills | n/a | n/a | n/a | n/a | n/a | n/a | 828 log events, 0 audit rows (pipeline broken) | pipeline broken (0 audit rows) | pipeline broken |
+| KPI | W1 Baseline | W2 | W3 | W4 | W5 | W6 Actual | W7 Actual | W8 Actual | W9 Actual | W10 Actual | W11 |
+|-----|------------|----|----|----|----|-----------|-----------|-----------|-----------|-----------|-----|
+| Account equity | $7,739.28 | n/a | ~$7,128.00 | ~$6,723.00 | $6,977.50 | $6,867.54 | $6,803.71 | $6,504.41 | $6,563.54 | $6,440.83 | pending |
+| Week P&L | -$2,260.72 | n/a | ~-$872.00 | ~-$1,067.00 | +$385.78 | -$109.96 | +$35.95 | -$166.05 | +$13.58 | -$122.71 | pending |
+| Cumulative drawdown | -22.6% | n/a | n/a | -32.8% | -30.2% | -31.3% | -31.9% | -35.0% | -34.4% | -35.6% | pending |
+| Circuit breaker trips | n/a | n/a | n/a | n/a | 0 | 0 | 0 | 0 | 0 | 0 | pending |
+| Magic 202 fills | 1,085 | n/a | 316 | 81 | 6 | 240 | 178 (168 closed) | 132 | 64 (Sep 15 only) | 367 | pending |
+| Magic 202 win rate | 55.7% | n/a | n/a | n/a | 33.3% | 40.0% | 45.2% | 41.7% | 50.0% | 41.7% | pending |
+| Magic 202 avg P&L | -$0.125 | n/a | n/a | n/a | -$1.37 | -$0.43 | -$0.15 | -$0.231 | -$0.26 | -$0.33/tr | pending |
+| Ghost LIQ_GATE_PASS | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a (gate did not exist) | 0 (gate not measurable — deployed but debug-only logging; fixed pre-W11) | pending |
+| Magic 204 fires | 0 | n/a | n/a | n/a | 0 | 1 | 1 (3 all-time) | 1 (3 all-time) | 0 | 0 | pending |
+| Magic 201 shadow fills | n/a | n/a | n/a | n/a | n/a | n/a | 828 log events, 0 audit rows (pipeline broken) | pipeline broken (0 audit rows) | pipeline broken | pipeline broken | pending |
 * Magic 201 shadow fills: six consecutive weeks of n/a. Root cause not yet identified — either (a) virtual fills are not being logged by the current extract_bot_logs.py script, (b) the is_shadow=True path in send_order() is not writing to sniper_v51_live_audit.csv, or (c) 201 arming conditions are never met independently of 202. Investigate at next code review session: grep "VIRTUAL_FILL" in sniper_hunter.log and confirm whether virtual fill events are being logged. W7 CONFIRMED: 828 VIRTUAL_FILL events in sniper_hunter.log, zero corresponding audit CSV rows. Virtual-fill path (is_shadow=True branch in send_order()) does not write to sniper_v51_live_audit.csv. This must be fixed before any 201-based shadow research can be conducted. The fix is a code task, not a documentation task — register in todo_tracker.md under 'Deferred / Parked Items'.
-| LEG_TP_SET fires | 8 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| GRID_TP fires | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| GRID_STOP fires | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Depth cap refused | 47,672 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| ST total closed trades| 2 | n/a | 73 | n/a | 84 | 59 | 66 | 67 | 72 |
-| ST win rate | 100% | n/a | 41.1% | n/a | 52.4% | 35.6% | 42.4% | 37.3% | 45.8% |
-| ST total P&L | +$4.47 | n/a | +$119.26 | +$55.00 | +$277.31 | +$10.92 | -$29.56 | -$92.85 | +$95.36 |
-| ST avg P&L per trade| +$2.23 | n/a | +$1.63 | n/a | +$3.30 | n/a | n/a | n/a | +$1.32 |
-| ST positive weeks | 0 | 0 | 1 | 2 | 3 | 4 | 4 (streak ended W7) | 4 (streak ended) | 5 (streak resumed) |
-| CAB total closed trades| 18 | n/a | n/a | n/a | 92 | 101 | 48 | 58 | 65 |
-| CAB win rate | 0.0% | n/a | n/a | n/a | 35.9% | 35.6% | 27.1% | 18.1% | 20.0% |
-| CAB total P&L | -$1,846.79 | n/a | n/a | n/a | +$44.68 | +$229.78 | +$85.50 | -$39.41 | -$65.11 |
-| CAB BUY win rate | n/a | n/a | n/a | 45.2% (W4+W5) | n/a | 39.6% | 29.2% | 10.0% (collapse) | 25.8% |
-| CAB SELL win rate | n/a | n/a | n/a | 27.9% (W4+W5) | n/a | 32.1% | 25.0% | 25.0% | 14.7% |
-| CAB BUY/SELL gap | n/a | n/a | n/a | 17.2pp | n/a | 7.5pp | 4.2pp | 15.0pp (persistent) | 11.1pp |
-| CAB OSI fires % | n/a | n/a | n/a | n/a | 59.0% | n/a | n/a | n/a | n/a |
-| Gate 1 | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED |
-| Gate 2 | n/a | n/a | n/a | n/a | n/a | 1 fire | 3 all-time, avg P&L marginal | 3 all-time, 27-week project | 3 all-time, 28-week project |
-| Gate 3 ST | n/a | n/a | n/a | n/a | PASSED | PASSED | streak ended — still passed | monitoring (streak ended) | monitoring (streak resumed) |
-| Gate 3 CAB | n/a | n/a | n/a | n/a | pending H9 | H9 REFUTED | no gate | no gate | no gate |
-| Gate 3 Ghost | n/a | n/a | n/a | n/a | pending — see criterion | pending — see criterion | pending — see updated criterion | pending | pending |
-| Gate 4 | n/a | n/a | n/a | n/a | working | working | working | working | working |
-| Gate 5 | n/a | n/a | n/a | n/a | accumulating | accumulating | accumulating | LOCK_CANDIDATEs: XAUUSDm + BTCUSDm | LOCK_CANDIDATEs confirmed: XAUUSDm + BTCUSDm |
+| LEG_TP_SET fires | 8 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pending |
+| GRID_TP fires | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pending |
+| GRID_STOP fires | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pending |
+| Depth cap refused | 47,672 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pending |
+| ST total closed trades| 2 | n/a | 73 | n/a | 84 | 59 | 66 | 67 | 72 | 39 | pending |
+| ST win rate | 100% | n/a | 41.1% | n/a | 52.4% | 35.6% | 42.4% | 37.3% | 45.8% | 41.0% | pending |
+| ST total P&L | +$4.47 | n/a | +$119.26 | +$55.00 | +$277.31 | +$10.92 | -$29.56 | -$92.85 | +$95.36 | +$11.65 | pending |
+| ST avg P&L per trade| +$2.23 | n/a | +$1.63 | n/a | +$3.30 | n/a | n/a | n/a | +$1.32 | +$0.30 | pending |
+| ST pct_over_2h | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a (pre-fix baseline 8.7%) | NOT MEASURED (process ran pre-fix code all week; W11 is first clean measurement) | pending |
+| ST positive weeks | 0 | 0 | 1 | 2 | 3 | 4 | 4 (streak ended W7) | 4 (streak ended) | 5 (streak resumed) | 7 (streak continued) | pending |
+| CAB total closed trades| 18 | n/a | n/a | n/a | 92 | 101 | 48 | 58 | 65 | 58 | pending |
+| CAB win rate | 0.0% | n/a | n/a | n/a | 35.9% | 35.6% | 27.1% | 18.1% | 20.0% | 25.9% | pending |
+| CAB total P&L | -$1,846.79 | n/a | n/a | n/a | +$44.68 | +$229.78 | +$85.50 | -$39.41 | -$65.11 | -$18.63 | pending |
+| CAB BUY win rate | n/a | n/a | n/a | 45.2% (W4+W5) | n/a | 39.6% | 29.2% | 10.0% (collapse) | 25.8% | 25.0% | pending |
+| CAB SELL win rate | n/a | n/a | n/a | 27.9% (W4+W5) | n/a | 32.1% | 25.0% | 25.0% | 14.7% | 26.7% | pending |
+| CAB BUY/SELL gap | n/a | n/a | n/a | 17.2pp | n/a | 7.5pp | 4.2pp | 15.0pp (persistent) | 11.1pp | 1.7pp (near-parity — direction bias has closed; both directions losing equally) | pending |
+| CAB OSI fires % | n/a | n/a | n/a | n/a | 59.0% | n/a | n/a | n/a | n/a | n/a | pending |
+| CAB Track B fills | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 7 (log coverage < 1 day; not evaluable) | pending |
+| Gate 1 | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | PASSED | pending |
+| Gate 2 | n/a | n/a | n/a | n/a | n/a | 1 fire | 3 all-time, avg P&L marginal | 3 all-time, 27-week project | 3 all-time, 28-week project | 3 all-time, 29-week project | pending |
+| Gate 3 ST | n/a | n/a | n/a | n/a | PASSED | PASSED | streak ended — still passed | monitoring (streak ended) | monitoring (streak resumed) | monitoring (streak continued) | pending |
+| Gate 3 CAB | n/a | n/a | n/a | n/a | pending H9 | H9 REFUTED | no gate | no gate | no gate | no gate | pending |
+| Gate 3 Ghost | n/a | n/a | n/a | n/a | pending — see criterion | pending — see criterion | pending — see updated criterion | pending | pending | pending — liquidity gate not measurable W10 | pending |
+| Gate 4 | n/a | n/a | n/a | n/a | working | working | working | working | working | working | pending |
+| Gate 5 | n/a | n/a | n/a | n/a | accumulating | accumulating | accumulating | LOCK_CANDIDATEs: XAUUSDm + BTCUSDm | LOCK_CANDIDATEs confirmed: XAUUSDm + BTCUSDm | XAUUSDm+BTCUSDm hold (XAUUSDm 0 closes W10, BTCUSDm n=2 regression insufficient to reverse) | pending |
 
 * CAB direction analysis is from combined W4+W5 dataset (n=130), not W4-only.
 
@@ -444,7 +449,19 @@ H4 direction (F15) must be implemented first because it is the dominant predicto
    Logs GHOST_ARM_BLOCKED_SESSION. Verify: check count in
    logs/unified_runner.log during 12-16 UTC window.
 
-4. **Conviction Gate** DEFERRED to Phase C
+4. **Phase 3 Liquidity Gate ✅ IMPLEMENTED W10 (Sep 23 2026)**
+   Evidence: ghost_liquidity_map_results.txt Step 3 Table D.
+   Gap 1.0-2.0 ATR: n=60, WR 53.3%, avg +$0.503.
+   Gate fires only when liquidity_class == REVERSAL_LIKELY AND
+   pool distance gap between 1.0 and 2.0 ATR.
+   New functions in ghost_sniper.py: _get_liquidity_gap(),
+   _evaluate_liquidity_gate(), _get_m15_liquidity_target().
+   Dynamic M15 TP: nearest M15 swing low below entry set as
+   broker-side TP instead of fixed fluid TP.
+   Tests: T22 BLOCK + T23 PASS added, 23/23 passing.
+   Monitor W11: GHOST_LIQ_GATE_PASS count and avg_pnl.
+
+5. **Conviction Gate** DEFERRED to Phase C
    - F3 is non-monotonic in W6. Conv>50 is directionally valid (52.1% WR) but conv 40-50 is WORSE than <40. Gate threshold of >40 is unreliable. Conviction metric needs regime-conditional interpretation before it becomes a reliable gate.
    - Action: collect Conv>50 fills across W7-W8. Requires n≥80 in the Conv>50 bucket before evaluating as a gate.
 
@@ -468,6 +485,25 @@ PERMANENTLY RETIRED (do not re-evaluate):
    - Evidence: would have suppressed SELL trades in W4+W5 trending Gold period that drove the 27.9% SELL WR
    - Action required first: add EMA50 at entry as a logged field in cab_watcher.log for 2 weeks. No gate until data confirmed.
    - H9 CAB H4 direction gate: REFUTED Aug 30. Gap narrowed to 7.5pp in ranging week. Effect regime-specific. No gate. Archived.
+
+3. **Track A Exit Reframe ✅ IMPLEMENTED W10 (Sep 23 2026)**
+   - XAUUSDm atr_multiplier 2.5→3.5 (config.json cab_entry section).
+   - Evidence: cab_sweep_results.txt Step 3 — SL_HIT cohort WR 90.7%
+     avg +$21.13 is the profitable exit path. Wider SL gives trades
+     room to reach PROTECTOR activation at R>=1.2.
+   - WARNING: dollar risk +40% at current equity due to
+     0.01 lot floor. Releases at ~$9.9k equity.
+   - Tests: 19/19 passing.
+   - Monitor W11: IMMEDIATE_EXIT sl_dist_r field in cab_watcher.log.
+
+4. **Track B Order Block Shadow ACTIVE W11**
+   - New file: cab_super/cab_ob_shadow.py (OrderBlockDetector +
+     CABOrderBlockShadow). Shadow mode only — no real orders.
+   - Magic 999666 reserved (config.json global_settings).
+   - Wired into unified_runner.py cab_entry_thread (try/except
+     wrapped, never affects existing CABEntryRunner).
+   - Activation: 30+ virtual fills + positive avg hypothetical P&L
+     confirmed by research/cab_ob_shadow_analysis.py.
 
 #### Track B3: Ghost DOWN_PROBE (BUY side) Research
 
@@ -592,6 +628,60 @@ Account recovery pre-condition: Do not begin Phase D until account equity > $7,5
 | H21 | M5 structure at CAB H4 inversion entry as outcome predictor. Fields: m5_close_direction, m5_atr, m5_body_ratio, m5_bars_in_direction. If M5 micro-alignment predicts trade outcome, enables: (1) CAB entry quality gate, (2) Ghost pre-arm ahead of H4 inversion, (3) new dedicated module in M5-H4 cross-timeframe window. | REGISTERED Aug 31 | Add 4 M5 fields to cab_watcher.log at every new entry detection. Collect n≥50 before analysis. |
 
 **AUDIT SUPPLEMENT FINDINGS — Sep 9 2026**
+
+| ID | Description | Evidence | Status | Next action |
+|----|-------------|----------|--------|-------------|
+| F-A1 | Adaptive ADX gate likely inert — max adx_at_fill=39.43 and max conviction=59.75 sit just under static thresholds (40/60) | W4–W8 fill distribution | CLOSED Sep 12 2026 — adaptive gate static throughout observation | No action |
+| F-A2 | h4_direction_at_arm in fill rows is fill-time, not arm-time | send_order() code review | CLOSED Sep 12 2026 — 99.7% agreement, harmlessly approximate | No action |
+
+**PRE-W10 CRITICAL FIXES — Sep 22 2026**
+
+| ID | Description | Evidence | Status | Gate |
+|----|-------------|----------|--------|------|
+| F-A3 | Session taxonomy mismatch — three definitions coexisted (ghost_sniper, MPE/KR, supertrend). H22 gate used ghost_sniper hours; KR published different hours; downstream joins silently misfiled ~17% of clock. | Sep 9 audit | FIXED Sep 22 2026 — shared_intelligence.py and supertrend_bot._get_session() aligned to ghost_sniper.get_session() canonical hours | N/A — data integrity fix |
+| S3 | cab_entry._get_h4_atr() returned 1.0 on KR outage. Real H4 ATR ~8 → fallback silently produced ~8x intended lot size and 8x tighter SL. | Real H4 ATR ≈8 vs fallback 1.0 | FIXED Sep 22 2026 — Returns None; run_cycle() blocks the entry instead of proceeding with wrong sizing | N/A — fail-safe fix |
+
+**W10 AUDIT FINDINGS — Sep 26 2026 (post-week review)**
+
+W10-AUDIT-1 | Liquidity gate: debug-only fail-open logging |
+  _get_liquidity_gap exceptions logged at DEBUG only;
+  _evaluate_liquidity_gate None path logged at DEBUG only.
+  367 W10 fills taken with zero gate log lines — gate ran but
+  was unobservable. Fixed pre-W11: exception path now WARNING,
+  fail-open path now WARNING. Gate logic and wiring confirmed
+  correct; logging was the only defect.
+
+W10-AUDIT-2 | CAB Track A: atr_multiplier not measured in W10 |
+  Running process used 2.5× (baked at thread start before config
+  edit took effect). config.json corrected to 3.5 pre-W11.
+  W11 is first confirmed measurement of Track A wider SL.
+
+W10-AUDIT-3 | sl_dist_r divide-by-self |
+  IMMEDIATE_EXIT sl_dist_r field was abs(SL_dist)/abs(SL_dist)=1.0
+  always. Fixed to sl_dist_pts = SL distance in price points.
+  W11 IMMEDIATE_EXIT fires will produce meaningful width data.
+
+W10-AUDIT-4 | H22 session signal inverted in W10 |
+  ASIAN: −$0.20/tr (was +$0.36/tr in W7). LONDON: −$0.52/tr
+  (was near-flat). NY_CLOSE: −$0.44/tr (less negative than prior
+  weeks). All sessions negative for first time. H22 gate is
+  mechanically working (0 fills in NY_OVERLAP vs 6,306 blocks)
+  but the premise that blocking NY_OVERLAP restores account to
+  net-positive is invalidated until liquidity gate can be properly
+  observed. Do not modify H22 gate — gather W11 session data first.
+
+W10-AUDIT-5 | CAB direction gap closed |
+  BUY 25.0% WR, SELL 26.7% WR — gap 1.7pp, near-parity.
+  The persistent BUY/SELL gap from prior weeks is no longer
+  a pattern. Both directions losing equally suggests entry
+  signal quality (H4 inversion timing) rather than directional
+  bias as the primary CAB problem.
+
+W10-AUDIT-6 | M5_CONTEXT finding (H21 early signal) |
+  68% of CAB entries (28/41) had zero consecutive M5 bars in
+  the entry direction at fire time — H4 inverted but M5 still
+  opposing. This is a directional early signal for H21 analysis.
+  n=41 insufficient to gate; continue accumulating through W11.
 
 Findings from independent second-pass audit. All code-verified or data-consistent.
 Status column uses the standard registry vocabulary.
@@ -723,37 +813,33 @@ Status column uses the standard registry vocabulary.
       Requires restart to take effect.
 
 **Daily monitoring W10:**
-- [ ] H22 gate firing: grep -c "GHOST_ARM_BLOCKED_SESSION" logs/unified_runner.log
+- [x] H22 gate firing: grep -c "GHOST_ARM_BLOCKED_SESSION" logs/unified_runner.log → OUTCOME W10: 6,306 blocks (UTC 12/13/14/15), gate operational
       Expected: nonzero on first day with fills during 12-16 UTC.
       If zero after Day 3 with normal Ghost activity: wiring broken.
-- [ ] Ghost 202 fills: reduced volume expected vs prior weeks (NY_OVERLAP
-      was ~22% of fills). WR and avg P&L should improve.
-- [ ] USTECm absent: confirm magic 404213 not in startup symbol list in
-      logs/unified_runner.log after restart.
-- [ ] M5_CONTEXT: if new CAB entries fire this week, confirm M5_CONTEXT
-      appears in logs/cab_watcher.log.
-- [ ] IMMEDIATE_EXIT: any fires? Note R at fire and time held.
-- [ ] Thread health: grep "Heartbeat OK" logs/unified_runner.log | tail -3
-- [ ] XAGUSDm: track ST P&L daily. W9 reversal needs one more week to
-      confirm stability before removing from watch list entirely.
+- [x] Ghost 202 fills: 367 fills @ 41.7% WR, avg -$0.33/tr — OUTCOME: no improvement vs W9; gate not measurable (process predated code). NY_OVERLAP held to 1 fill by H22 (was ~22% of fills).
+- [x] USTECm absent: 0 fills magic 404213 in W10 MT5 deals — OUTCOME: disable confirmed, no restart issue for entries (config exclusion effective)
+- [x] M5_CONTEXT: 41 entries in retained logs — OUTCOME: logging active (m5_bars_in_dir=0 on 28/41: H21 early signal)
+- [x] IMMEDIATE_EXIT: 6 fires @ avg R -0.21 — OUTCOME: fires confirmed; sl_dist_r field empty (pre-fix code; fixed pre-W11)
+- [x] Thread health: 5 threads alive, 0 CB, 0 dead threads (retained logs) — OUTCOME: healthy
+- [x] XAGUSDm: +$37.85 on 2 trades (100% WR) — OUTCOME: volatile outlier, watch continues into W11
 
 **End-of-week W10 evaluations:**
-- [ ] Ghost 202: does avg P&L improve from −$0.26/tr (W9)? Target: positive
-      or materially less negative. Key question: does blocking NY_OVERLAP
-      move the remaining ASIAN+LONDON fills to net positive?
-- [ ] Gate 5 lock: XAUUSDm and BTCUSDm — any W10 regression?
-- [ ] CAB trajectory: is BUY WR recovering from 25.8%? Are IMMEDIATE_EXIT
-      or REAPER firing now that more data has accumulated?
-- [ ] H22 gate count: how many probes were blocked during 12-16 UTC?
-      Express as % of total ARM events.
-- [ ] Account equity direction: is the trajectory improving?
+- [x] Ghost 202: 367 fills @ 41.7% WR, avg -$0.33/tr — OUTCOME: worse than W9 (-$0.26); NY_OVERLAP held to 1 fill; ASIAN+LONDON not net positive (all sessions negative)
+- [x] Gate 5 lock: XAUUSDm 0 closes (hold — cannot regress); BTCUSDm n=2 negative (insufficient to reverse LOCK)
+- [x] CAB trajectory: BUY 25.0% / SELL 26.7% (near-parity — directional bias closed); IMMEDIATE_EXIT fired 6× @ avg R -0.21; REAPER 0 fires
+- [x] H22 gate count: 6,306 blocks (UTC 12/13/14/15) vs 437 ARMED — OUTCOME: ~93.5% of probe outcomes suppressed at arming; 1 pre-armed probe triggered through at 12:00:09 UTC boundary
+- [x] Account equity direction: DOWN to $6,440.83 (KPI Fri close) vs $6,563.54 W9 — OUTCOME: below $6,500 soft floor
 
 **B1b trigger for W9 consideration (both required):**
   - W8 H4=DOWN avg P&L < -$0.50/tr AND H4=UP avg P&L > +$0.10/tr
   - W9 H4=DOWN avg P&L < -$0.50/tr AND H4=UP avg P&L > +$0.10/tr
   If both met: prepare B1b for W9. If not: extend observation to W10.
 
-**NEXT (Week 9 — conditional):**
+**NEXT (Week 10):**
+- [x] Fix S3: cab_entry._get_h4_atr() fail-dangerous fallback — changed return 1.0 to return None; run_cycle() blocks on None. Evidence: real H4 ATR ~8 vs fallback 1.0 → ~8x lot and 8x tighter SL on any KR snapshot outage.
+- [x] Fix F-A3: session taxonomy — shared_intelligence.py and supertrend_bot._get_session() aligned to ghost_sniper.get_session() canonical hours. SessionTag.OFF_HOURS deprecated.
+
+**NEXT (Week 11 — conditional):**
 | Task | Status | Trigger |
 |------|--------|---------|
 | Phase B1b — UP_PROBE H4=DOWN Gate | DEFERRED — evaluate at W9 | Both W8+W9 H4 trigger conditions met (see above) |
@@ -778,6 +864,37 @@ Status column uses the standard registry vocabulary.
 | H19 Trend Exhaustion Module | MONITORING | 50+ comparable events logged |
 | H20 London Open Fade | MONITORING | 4+ weeks of pattern observation |
 | H22 Ghost NY Session | MONITORING | W8+W9 data before gate evaluation |
+
+### WEEK 11 (Sep 29 – Oct 3 2026) — MEASUREMENT ONLY, NO CODE
+
+**COMPLETED (W10 research session, Sep 22-23 2026):**
+- [x] Ghost Phase 3 liquidity gate (ghost_sniper.py + unified_runner.py,
+      23/23 tests: T22 BLOCK + T23 PASS added)
+- [x] Ghost M15 dynamic TP (_get_m15_liquidity_target, GHOST_TP_DECISION log)
+- [x] SuperTrend decaying_tolerance_bars 1→3 (supertrend_bot.py +
+      config.json XAUUSDm/BTCUSDm overrides + STConfig plumbing,
+      12/12 tests)
+- [x] CAB Track A atr_multiplier 2.5→3.5 XAUUSDm only (config.json,
+      19/19 tests)
+- [x] CAB Track B shadow runner created and wired
+      (cab_super/cab_ob_shadow.py, magic 999666, try/except wrapped)
+
+**ACTIVE W11 (measurement only — no code):**
+- [ ] Confirm GHOST_LIQ_GATE lines appear in logs/unified_runner.log
+      within 30 minutes of W11 start (Day 1 critical check)
+- [ ] Monitor GHOST_LIQ_GATE_PASS count daily (target ≥5 full week)
+- [ ] Monitor GHOST_LIQ_GATE_FAILOPEN count (must be 0)
+- [ ] Monitor DECAYING log format — must show /3 not /1 (ST fix)
+- [ ] Monitor IMMEDIATE_EXIT sl_dist_pts (target ≈420 for XAUUSDm)
+- [ ] Run st_weekly_symbol_monitor.py Friday Oct 3
+- [ ] Run cab_ob_shadow_analysis.py Friday Oct 3
+- [ ] Pull MT5 HTML export Oct 3 (Sep 29–Oct 3, all magic numbers)
+
+**PENDING W12 (conditional on W11 data):**
+- [ ] Widen liquidity gap to 0.8-2.5 ATR if PASS count < 5
+- [ ] Disable EURGBPm via config switch if W11 negative (n≥5)
+- [ ] Raise ST tolerance to 4 if pct_over_2h still ≤ 20%
+- [ ] CAB Track B live activation if ≥30 fills + positive avg R
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -811,6 +928,7 @@ Status column uses the standard registry vocabulary.
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| v1.8 | Sep 22 2026 | Claude | Pre-W10 critical fixes: S3 (ATR fallback), F-A3 (session taxonomy). H22 gate and USTECm disable documented. Audit findings S1/S2/S4/S6/S7/S8 registered as Phase C items. |
 | v1.7 | Sep 19 2026 | Claude + IDE Agent | W9 analysis integration: W9 KPI actuals, ST best week (+$95.36), Ghost silence explained (F6 gate Sep 16–19), H22 NY_OVERLAP gate implemented (T21 added, 21/21 passing), USTECm disabled (F16), XAGUSDm ESCALATED_WATCH removed (+$40.60 W9), Gate 5 LOCK_CANDIDATEs confirmed (XAUUSDm + BTCUSDm), W10 task board with H22 monitoring and USTECm verification. |
 | v1.6 | Sep 12 2026 | Claude + IDE Agent | W8 two-month retrospective integration. B1b permanently closed (three-regime H4 inversion confirmed). H22 redefined (NY_OVERLAP worst session, not ASIAN profitable). F14 XAGUSDm label overturned (-$80.85 all-time). Gate 5 LOCK_CANDIDATEs: XAUUSDm + BTCUSDm. DISABLE_CANDIDATEs: EURUSDm/AUDNZDm/EURGBPm/USOILm. F-A1 and F-A2 closed. CAB IMMEDIATE_EXIT and simplified REAPER deployed. Entry quality logging scaffold deployed across all three bots. |
 | v1.5 | Sep 9 2026 | Claude + IDE Agent | Audit supplement integration: six F-A findings added to findings registry (F-A1 through F-A6); two doc corrections (F-A5 204 description, F-A6 F6 drag estimate); pre-W9 verification tasks added; two-month retrospective analysis scheduled for Sep 12; h4_direction_at_arm measurement methodology correction (F-A2) applied to B1b and H22 preconditions; session boundary standardisation requirement (F-A3) added to H22; BE-lock parameter question (F-A4) added to retrospective scope; L2 integration assessment recorded (Ghost Phase C, ST Phase D, CAB Phase C). |

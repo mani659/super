@@ -1,0 +1,46 @@
+==============================================================================
+GHOST LIQUIDITY ASIAN SESSION CHECK
+Generated: 2026-09-23 08:12:20
+==============================================================================
+
+STEP 1 -- LOAD AND JOIN
+  Classified arms loaded: 1506
+  Audit fills (magic 202): 1174
+  MT5 closed positions: 1832
+  Matched triplets total: 549/1506 (36.5%)
+
+STEP 2 -- GAP 1.0-2.0 ATR BUCKET BY SESSION
+  Filter: liquidity_class == REVERSAL_LIKELY AND 1.0 < gap <= 2.0
+  Filtered subset: 60 triplets
+
+  Gap 1.0-2.0 subset by session:
+  session           n    WR%  avg_pnl  total_pnl
+  ----------------------------------------------
+  ASIAN            31  48.4%    0.079      2.460
+  LONDON           10 100.0%    2.395     23.950
+  NY_OVERLAP        9  55.6%    1.318     11.860
+  NY_CLOSE         10  20.0%   -0.807     -8.070
+
+  H4=UP within gap 1.0-2.0 subset by session:
+  session           n    WR%  avg_pnl
+  ------------------------------------
+  ASIAN            11  54.5%    0.119
+  LONDON            4 100.0%    1.948
+  NY_OVERLAP        6  50.0%    0.568
+  NY_CLOSE          7   0.0%   -1.781
+
+STEP 3 -- FINDINGS
+==============================================================================
+
+FINDING 1: Within gap 1.0-2.0 ATR, is ASIAN positive or negative?
+  ASIAN: n=31, WR=48.4%, avg_pnl=$0.079, total=$2.460
+  >>> ASIAN is POSITIVE in the gap bucket
+
+FINDING 2: Within gap 1.0-2.0 ATR + H4=UP, is ASIAN positive or negative?
+  ASIAN + H4=UP: n=11, WR=54.5%, avg_pnl=$0.119
+  >>> ASIAN+H4=UP is POSITIVE in the gap bucket
+
+FINDING 3: Phase 3 session list recommendation
+  >>> INCLUDE ASIAN: avg_pnl=$0.079 > 0 (n=31)
+
+==============================================================================

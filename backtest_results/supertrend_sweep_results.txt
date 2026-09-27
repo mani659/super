@@ -1,0 +1,133 @@
+================================================================================
+SUPERTREND (V1) PARAMETER SWEEP -- FINDINGS REPORT
+Generated: 2026-09-21 22:00:17
+================================================================================
+
+STEP 1 -- DATA EXTRACTION & CLEANING
+  log ENTRY lines parsed        : 436
+  matched to MT5 closed position: 358
+  unmatched (open at export / missing): 78
+  MT5 SuperTrend closed positions: 466
+  ENTRY_QUALITY joined to entries: 100
+  date range: 2026-08-20 04:18:55 -> 2026-09-18 19:28:19 (UTC)
+  join key: log ticket == MT5 position ID (exact); flagged assumption:
+           R-multiple is price-space (move/|entry-SL|), not dollar R.
+
+  symbol        n    WR%   avg_pnl   tot_pnl   avg_R
+  AUDNZDm      50   40.0     0.004      0.22   -0.04
+  BTCUSDm      31   54.8     1.480     45.87    0.24
+  ETHUSDm      48   29.2    -0.073     -3.52   -0.09
+  EURGBPm      35   25.7    -0.168     -5.89   -0.40
+  EURUSDm      15   26.7    -0.301     -4.51   -0.44
+  GBPUSDm      12   33.3    -0.361     -4.33   -0.36
+  USDJPYm      35   42.9    -0.036     -1.25   -0.01
+  USOILm       38   47.4    -0.660    -25.07   -0.11
+  USTECm       28   42.9    -0.491    -13.76   -0.09
+  XAGUSDm      33   33.3    -2.152    -71.00   -0.06
+  XAUUSDm      33   51.5     3.175    104.78    0.16
+  ALL         358   39.4     0.060     21.54   -0.08
+  BUY=338  SELL=20
+
+STEP 2 -- REGIME STRATIFICATION
+  ADX at entry is NOT logged in the ST entry line -> ADX buckets
+  unavailable (no-extrapolation rule). Regime split below uses the
+  weekly XAU range from the shared audit series (>100 TRENDING,
+  <50 RANGING, else MIXED).
+
+  regime           fills     WR%   avg_pnl   tot_pnl   avg_R
+  TRENDING_GOLD      233    34.8    -0.935   -217.74   -0.20
+  MIXED              125    48.0     1.914    239.28    0.14
+  ALL                358    39.4     0.060     21.54   -0.08
+
+  conviction-at-entry buckets (the logged trend-strength proxy):
+  bucket        fills     WR%   avg_pnl   avg_R
+    0-30           14    50.0     2.573    0.23
+   30-40           25    48.0    -1.714   -0.07
+   40-50           73    35.6    -0.422   -0.15
+   50-60           68    30.9     0.338   -0.23
+   60-70           78    47.4     1.077    0.09
+   70-+           100    38.0    -0.479   -0.09
+
+STEP 3 -- SYMBOL x WEEK STABILITY (Gate 5 evidence)
+  symbol         08-17     08-24     08-31     09-07     09-14  pos_wks  neg_wks
+  AUDNZDm         0.08     -0.09     -0.17      0.07      0.28        3        2
+  BTCUSDm         6.56     -1.52      0.53      2.25      2.28        4        1
+  ETHUSDm        -0.21     -0.77      1.11      0.44     -0.31        2        3
+  EURGBPm        -0.39     -0.16     -0.28     -0.26      0.09        1        4
+  EURUSDm         0.52     -0.54     -0.25     -0.50     -0.19        1        4
+  GBPUSDm         0.43         -     -0.11     -0.72     -0.55        1        3
+  USDJPYm        -0.36      0.31     -0.50     -1.62      0.12        2        3
+  USOILm         -0.74      0.34     -1.88      0.43     -0.63        2        3
+  USTECm             -     -3.71      1.44     -0.21      0.39        2        2
+  XAGUSDm         2.97     -0.14     -6.09    -13.28      6.77        2        3
+  XAUUSDm        22.88     -9.48      2.73     -1.90      4.72        3        2
+  (cell = avg P&L in USD; week label = MM-DD of Monday)
+
+  Gate 5 style verdicts:
+    AUDNZDm    pos 3 / neg 2 of 5 active weeks -> LEAN_POSITIVE (all-time avg $0.00)
+    BTCUSDm    pos 4 / neg 1 of 5 active weeks -> LOCK_CANDIDATE (all-time avg $1.48)
+    ETHUSDm    pos 2 / neg 3 of 5 active weeks -> DISABLE_CANDIDATE (all-time avg $-0.07)
+    EURGBPm    pos 1 / neg 4 of 5 active weeks -> DISABLE_CANDIDATE (all-time avg $-0.17)
+    EURUSDm    pos 1 / neg 4 of 5 active weeks -> DISABLE_CANDIDATE (all-time avg $-0.30)
+    GBPUSDm    pos 1 / neg 3 of 4 active weeks -> DISABLE_CANDIDATE (all-time avg $-0.36)
+    USDJPYm    pos 2 / neg 3 of 5 active weeks -> DISABLE_CANDIDATE (all-time avg $-0.04)
+    USOILm     pos 2 / neg 3 of 5 active weeks -> DISABLE_CANDIDATE (all-time avg $-0.66)
+    USTECm     pos 2 / neg 2 of 4 active weeks -> MIXED (all-time avg $-0.49)
+    XAGUSDm    pos 2 / neg 3 of 5 active weeks -> DISABLE_CANDIDATE (all-time avg $-2.15)
+    XAUUSDm    pos 3 / neg 2 of 5 active weeks -> LEAN_POSITIVE (all-time avg $3.18)
+
+STEP 4 -- CLUSTER AGREEMENT SWEEP (K-Means quality filter)
+   floor  fills     WR%   avg_pnl   avg_R  TRENDING_G       MIXED
+     0.3    355    39.2     0.099   -0.08      -0.947       2.071
+     0.4    336    37.8    -0.053   -0.09      -1.211       2.173
+     0.5    315    37.8    -0.210   -0.10      -1.289       1.857
+     0.6    278    38.5    -0.570   -0.09      -1.826       1.928
+     0.7    238    39.5    -0.388   -0.06      -1.748       2.199
+     0.8    187    38.0    -0.638   -0.07      -1.983       1.560
+     0.9    130    37.7    -1.239   -0.08      -2.160       0.561
+
+STEP 5 -- ENTRY_QUALITY (cluster_spread) SWEEP
+  matched n=85; spread quantiles p25/p50/p75 = 0.004/0.030/0.836
+       floor  fills     WR%   avg_pnl
+       0.000     85    47.1     1.211
+       0.004     64    43.8     1.565
+       0.030     43    41.9     1.457
+       0.836     22    50.0     0.374
+
+STEP 6 -- HOLD TIME vs R-MULTIPLE
+  bucket         n     WR%   avg_pnl   avg_R   top exit reasons
+  0-2h         327    36.1    -0.410   -0.16   DECAYING_TIMEOUT=163, SL=126, DEAD_ER_CHURN=16
+  2-6h          31    74.2     5.021    0.83   DECAYING_TIMEOUT=23, SL=5, TP=1
+
+  exit                   n     WR%   avg_pnl   avg_R med_hold_h
+  DEAD_ER_CHURN         17    52.9     1.207    0.08       1.71
+  DEAD_OTHER             3    33.3    -1.003   -0.26       0.15
+  DEAD_ST_FLIP          13    15.4    -1.605   -0.24       0.16
+  DECAYING_TIMEOUT     186    57.0     1.834    0.24       1.15
+  SL                   131    11.5    -4.165   -0.72       0.61
+  TP                     8   100.0    28.665    3.13       1.27
+
+STEP 7 -- CONVICTION AT ENTRY x REGIME
+  bucket          TRENDING_GOL           MIXED
+    0-30          5.21/9         -2.17/5      
+   30-40         -0.86/13        -2.63/12     
+   40-50         -1.38/51         1.81/22     
+   50-60         -2.12/44         4.85/24     
+   60-70          0.23/46         2.30/32     
+   70-+          -1.43/70         1.73/30     
+
+STEP 8 -- FINDINGS SUMMARY
+  * Gate 5 LOCK candidates (pos in >=4 active wks, all-time avg>0): ['BTCUSDm']
+  * DISABLE candidates (neg in >=3 wks, all-time avg<0): ['ETHUSDm', 'EURGBPm', 'EURUSDm', 'GBPUSDm', 'USDJPYm', 'USOILm', 'XAGUSDm']
+  * Cluster agreement >=0.7 vs <0.7: avg $-0.388 (n=238) vs $0.949 (n=120) -> does NOT add value
+  * Optimal hold window (avg price-space R, n>=20): 2-6h (R=0.83)
+  * Conviction >=70 vs <40: $-0.479 (n=100) vs $-0.175 (n=39) -> NOT predictive
+  * DIRECTION ASYMMETRY is structural for this window: 416 BUY vs 20 SELL
+    entry lines across all symbol logs (MT5: 418 buy / 48 sell). The
+    book is effectively long-only; regime verdicts above are long-book
+    verdicts. Correlates with Gold's Aug-Sep uptrend -- a SELL-capable
+    gate may exist but almost never fires. Worth its own investigation.
+  * NOTE on Gate 5 verdicts: weekly cells are small (often n<10), so
+    LOCK/DISABLE flags are indicative, not final. BTCUSDm is the only
+    symbol positive in 4 of 5 active weeks with avg>0 all-time.
+

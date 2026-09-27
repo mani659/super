@@ -1,0 +1,89 @@
+==============================================================================
+GHOST SWING OUTCOME JOIN (MT5 API)
+Generated: 2026-09-22 22:35:13
+==============================================================================
+
+STEP 1 -- JOIN CLASSIFICATIONS TO FILLS
+  Classifications loaded: 1506
+  Date range: 2026-08-17 01:08:28 -> 2026-09-22 12:43:14
+  Audit fills (magic 202): 1145
+  Best offset: +0h (match rate: 549/1506 = 36.5%)
+  Matched arm-to-fill pairs: 549/1506 (36.5%)
+
+STEP 2 -- FETCH MT5 DEAL HISTORY (V1 terminal)
+  Closed positions fetched: 1804
+  Date range: 2026-08-03 01:05:12 -> 2026-09-22 21:07:19
+  SELL entries: 1803, BUY entries: 1
+  Final matched triplets: 549
+  Unmatched (no MT5 outcome): 957
+
+STEP 3 -- OUTCOME TABLE BY CLASSIFICATION
+
+  TABLE A -- By classification (N=5)
+  classification        n    WR%  avg_pnl  total_pnl med_hold
+  ------------------------------------------------------------
+  GENUINE_SWEEP       230  40.0%   -0.363    -83.480     4.3m
+  NEAR_SWEEP          108  36.1%   -0.990   -106.940     3.8m
+  RANDOM_BREAK        211  40.8%   -0.287    -60.500     4.2m
+  BASELINE (all)      549  39.5%   -0.457   -250.920     4.2m
+
+  TABLE B -- GENUINE_SWEEP by session
+  session           n    WR%  avg_pnl  total_pnl med_hold
+  --------------------------------------------------------
+  ASIAN           126  41.3%   -0.108    -13.670     4.1m
+  LONDON           32  46.9%   -0.084     -2.680     3.9m
+  NY_OVERLAP       35  37.1%   -0.902    -31.580     4.4m
+  NY_CLOSE         37  32.4%   -0.961    -35.550     5.7m
+
+  TABLE C -- GENUINE_SWEEP by h4_direction
+  h4_direction      n    WR%  avg_pnl  total_pnl med_hold
+  --------------------------------------------------------
+  UP              106  40.6%   -0.320    -33.930     4.0m
+  DOWN            124  39.5%   -0.400    -49.550     4.5m
+
+  TABLE D -- GENUINE_SWEEP by swing_age_bars
+  age_bucket            n    WR%  avg_pnl  total_pnl med_hold
+  ------------------------------------------------------------
+  Fresh (0-10)         74  43.2%   -0.084     -6.220     4.5m
+  Recent (11-30)       50  50.0%    0.202     10.120     4.2m
+  Mature (31-60)       52  34.6%   -0.768    -39.950     3.9m
+  Old (61+)            54  31.5%   -0.878    -47.430     4.7m
+
+  TABLE E -- GENUINE_SWEEP interaction grid (avg_pnl)
+  session        h4_dir        n  avg_pnl
+  ----------------------------------------
+  ASIAN          UP           56   -0.300
+  ASIAN          DOWN         70    0.045
+  LONDON         UP           14    0.095
+  LONDON         DOWN         18   -0.223
+  NY_OVERLAP     UP           16    0.316
+  NY_OVERLAP     DOWN         19   -1.928
+  NY_CLOSE       UP           20   -1.176
+  NY_CLOSE       DOWN         17   -0.708
+
+  TABLE F -- By classification (NET P&L including swap+commission)
+  classification        n  avg_net  total_net
+  --------------------------------------------
+  GENUINE_SWEEP       230   -0.363    -83.480
+  NEAR_SWEEP          108   -0.990   -106.940
+  RANDOM_BREAK        211   -0.287    -60.500
+
+STEP 4 -- FINDINGS
+==============================================================================
+
+FINDING 1: Does GENUINE_SWEEP outperform RANDOM_BREAK?
+  GENUINE_SWEEP: n=230, WR=40.0%, avg_pnl=$-0.363
+  NEAR_SWEEP:    n=108, WR=36.1%, avg_pnl=$-0.990
+  RANDOM_BREAK:  n=211, WR=40.8%, avg_pnl=$-0.287
+  GENUINE vs RANDOM difference: $-0.076/trade
+  >>> NEGATIVE: GENUINE_SWEEP underperforms by $0.076
+
+FINDING 2: Best performing subset within GENUINE_SWEEP
+  Best: NY_OVERLAP x UP (n=16, WR=50.0%, avg_pnl=$0.316)
+
+FINDING 3: Fresh vs Mature swing sweeps
+  Fresh (0-10 bars): n=74, WR=43.2%, avg_pnl=$-0.084
+  Mature (31+ bars): n=106, WR=33.0%, avg_pnl=$-0.824
+  >>> Fresh sweeps outperform mature by $0.740
+
+==============================================================================

@@ -1,0 +1,51 @@
+==============================================================================
+RISK GUARD COST-RULE REPLAY
+==============================================================================
+ledger            : C:\Users\ABRAR\Desktop\MT5Bot\Super\data\trade_ledger.csv
+ENTRY->EXIT pairs : 693
+cost threshold    : 2.50% of risk unit
+
+TEST 1 — does cost ratio predict P&L?  (the guard's entire premise)
+   cost bucket     n   mean $/tr       WR
+------------------------------------------
+      0.0-0.5%    68      -2.931    26.5%
+      0.5-1.0%   101       0.080    36.6%
+      1.0-2.5%   202      -0.720    36.1%
+      2.5-5.0%   113       0.074    39.8%
+     5.0-10.0%   128       0.936    39.1%
+        10.0%+    81      -0.089    40.7%
+
+  correlation(cost_frac, pnl) ALL  : +0.033   (n=693)
+  correlation(cost_frac, pnl) GOLD : +0.393   (n=56)
+
+  VERDICT: the premise is REFUTED in this book — higher cost-of-stop
+  cohorts did BETTER, not worse. A tighter threshold would cut the
+  good trades. Do not tighten max_cost_fraction.
+
+  Read TEST 2 with this in mind: if a profitable bot appears in the veto
+  column, enforce mode is REMOVING PROFIT, however good the average looks.
+
+TEST 2 — what mode=enforce would actually remove
+
+  Two different questions, and they can disagree:
+    avg quality : does removing the cohort RAISE mean $/trade?  (rank)
+    total $     : does removing it raise the SUM of the book?  (money)
+  A guard can improve average quality while destroying total profit, if the
+  cohort it removes was profitable. Both are reported.
+
+bot         n  veto n   veto%  veto $/tr  keep $/tr   d total $    avg   money
+--------------------------------------------------------------------------------
+ST        286     215   75.2%      0.745      4.885     -160.11 better   costs
+CAB       407     107   26.3%     -0.367     -2.278       39.23  worse   saves
+ALL       693     322   46.5%      0.375     -0.907     -120.88  worse   costs
+
+TEST 3 — cohorts the guard must NOT touch (gold, where it was measured)
+  CAB    n=  31  median stop $   82.40  median cost  0.32%  would-veto 0
+  ST     n=  25  median stop $   18.63  median cost  1.40%  would-veto 0
+  GHOST  n=0  (no matched gold pairs — its verdict rests on the broker export, not this ledger)
+
+==============================================================================
+DAY-7 RULE: flip to enforce only if the vetoed set is essentially all GHOST.
+If ST or CAB appear here, the threshold is selecting the wrong cohort and
+the guard must stay in log mode.
+==============================================================================

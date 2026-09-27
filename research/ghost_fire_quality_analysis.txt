@@ -1,0 +1,26 @@
+==============================================================================
+GHOST 202 FIRE QUALITY SPLIT ANALYSIS
+Generated: 2026-09-22 08:21:44
+==============================================================================
+
+STEP 1 -- EXTRACT GHOST_FIRE_QUALITY EVENTS
+  Total GHOST_FIRE_QUALITY events found: 140
+  Date range: 2026-09-21 04:26:56.660000 -> 2026-09-22 08:13:21.494000
+  committed_reversal_bars distribution:
+    0 bars: 11
+    1 bars: 98
+    2 bars: 29
+    3 bars: 2
+  trigger_bar_body_ratio quartiles:
+    min=0.008  Q1=0.190  median=0.397  Q3=0.615  max=0.989
+
+STEP 2 -- JOIN TO MT5 OUTCOMES
+  MT5 magic 202 closed positions loaded: 1217
+  Date range: 2026-08-23 22:31:51 -> 2026-08-14 20:54:12
+  Matched pairs: 0
+  Unmatched fire events: 140
+  Unmatched MT5 positions: 1217
+  Match rate: 0.0%
+
+  WARNING: Match rate < 20%. Likely cause: timestamp mismatch,
+  missing log window, or broker clock offset. Do not proceed.

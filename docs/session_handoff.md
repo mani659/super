@@ -1,64 +1,71 @@
-# Session Handoff Document: Super Bot (V1 / V2)
-
-**Date of Handoff:** Sep 12, 2026
-**Target Audience:** Incoming AI Models / Developers
-**Current Phase:** Week 9 — Entry Quality Data Collection + Research Logging
-
 ---
+# Session Handoff — Super Bot V1
+**Date:** Sep 28 2026
+**Phase:** Week 11 — First verified measurement week
 
-## 1. Project Overview
-The `Super` root directory houses the unified trading system, running the SuperTrend, Ghost Sniper, and CAB Super bots.
+## What changed pre-W11 (code fixes, not strategy changes)
 
-Two execution environments run in parallel:
-- **V1 (Live/Hardened):** Monolithic execution (`unified_runner.py`). All statistical gates hardcoded. Account 474167713.
-- **V2 (Validation/Shadow):** Modular Data-Bus architecture (`v2_unified_runner.py`, `v2/`). Outputs deep telemetry to `v2_trade_ledger.jsonl`.
+1. ghost_sniper.py — liquidity gate logging:
+   _get_liquidity_gap exception now logs at WARNING before
+   returning None. _evaluate_liquidity_gate fail-open paths
+   raised from DEBUG to WARNING. Gate logic unchanged.
+   Log tokens: GHOST_LIQ_GATE_EXCEPTION, GHOST_LIQ_GATE_FAILOPEN
 
-## 2. Current State (Sep 12 2026)
+2. cab_watcher.py — sl_dist_r fix:
+   IMMEDIATE_EXIT field changed from divide-by-self (always 1.0)
+   to sl_dist_pts = SL distance in price points. Field renamed
+   sl_dist_pts in log output.
 
-**Week 8 Actuals:**
-- Equity $6,504.41, week P&L −$166.05, max DD −35.0%
-- Ghost: 132 fills, SuperTrend: 67 at 37.3% WR, CAB: 58 at 18.1% WR (BUY collapse to 10.0%)
+3. config.json — CAB Track A:
+   XAUUSDm cab_atr_multiplier confirmed 3.5.
+   PROCESS RESTART REQUIRED for this to take effect.
+   Verify after restart: CAB XAUUSDm SL ≈ 420 points from entry.
 
-**P1 Resolved (Sep 12):** SL geometry mismatch — CLOSED.
-The 0.35×ATR SL is computed from M1 ATR but broker trade_stops_level (~100+ points) is wider. The SL guard widens automatically to broker minimum. Observed 1.50×atr_at_fill is correct behavior. The audit CSV `sl` column is the correct `risk_dist` denominator for all R-multiple and BE-lock calculations. BE-lock cohort analysis now unblocked.
+## W10 actuals
 
-**Three Building Opportunities (Deployed Sep 12):**
+Account: $6,440.83 (−$122.71 week, −35.6% from $10,000 inception)
+Ghost 202: 367 fills, 41.7% WR, −$121.79, avg −$0.33/tr
+  Session: ASIAN −$0.20, LONDON −$0.52, NY_OVERLAP −$2.60 (1 fill),
+           NY_CLOSE −$0.44. All sessions negative for first time.
+  H22 gate: operational (6,306 blocks, 0 fills in window)
+  Liquidity gate: not measurable (logging bug — fixed pre-W11)
+SuperTrend: 39 closes, 41.0% WR, +$11.65 (7th positive week)
+  Exit fix: not measurable (process ran pre-fix code all week)
+  EURGBPm: 11 trades, 18.2% WR, negative — W11 = potential disable
+CAB: 58 closes, 25.9% WR, −$18.63
+  BUY/SELL gap: 1.7pp (near-parity — directional bias closed)
+  IMMEDIATE_EXIT: 6 fires, sl_dist_r was bugged (fixed)
+  Track A: 2.5× ran all week (config fix applied, restart needed)
+  Track B: 7 fills (< 1 day coverage, not evaluable)
+  M5_CONTEXT: 41 entries, 68% had m5_bars_in_dir=0 (H21 signal)
 
-1. **SuperTrend: Win/Loss Classifier (LOGGING PHASE)**
-   ENTRY_QUALITY logging deployed W9. cluster_spread, cluster_consensus, er_at_entry captured at every ST entry. After n≥80/symbol on XAUUSDm and BTCUSDm, train classifier. If >60% accuracy, wire as entry quality gate in W11+.
+## W11 primary measurement targets
 
-2. **CAB: Immediate Exit + Simplified REAPER (DEPLOYED)**
-   IMMEDIATE_EXIT exits losing trades within first 2 hours when R ≤ −0.20 and no prior actions. Simplified REAPER: R ≤ −0.50 AND last closed H4 bar against position. Removed 7-condition triple gate that never fired. Post-W9: analyze fire rate and adjust thresholds.
+1. GHOST_LIQ_GATE_* lines visible in logs (Day 1 verify)
+2. GHOST_LIQ_GATE_PASS count ≥5 OR widen gap range in W12
+3. ST DECAYING shows /3 (confirms exit fix running)
+4. CAB IMMEDIATE_EXIT sl_dist_pts ≈420 (confirms Track A running)
+5. EURGBPm: if negative on n≥5 → disable before W12
 
-3. **Ghost: Replace the Entry, Not the Gate (LOGGING PHASE)**
-   GHOST_FIRE_QUALITY logs committed_reversal_bars and trigger_bar_body_ratio at every fire. After W9–W10 with n≥100 triggers, analyze whether committed_reversal_bars ≥ 2 separates winners. If yes, wire as replacement signal in W11.
+## Active building pipeline
 
-**W8 Audit Findings (F-A1–F-A6):**
-- F-A1: Adaptive ADX likely inert
-- F-A2: h4_direction_at_arm is fill-time not arm-time
-- F-A3: 3 session definitions coexist
-- F-A4: BE-lock threshold unvalidated at 1.0R
-- F-A5: Magic 204 doc error
-- F-A6: F6 drag estimate overstated
+| Build | Status | W11 target |
+|---|---|---|
+| Ghost liquidity gate | LIVE — first observable week | PASS count + avg P&L |
+| Ghost M15 dynamic TP | LIVE | M15_TP_TARGET hit rate |
+| ST exit fix (tolerance=3) | LIVE — first full week | pct_over_2h >20% |
+| CAB Track A (3.5× SL) | LIVE after restart | sl_dist_pts ≈420 |
+| CAB Track B OB shadow | SHADOW | ≥30 fills for analysis |
 
-**B1b Permanently Closed:** Three-regime H4 inversion n=834, Obs_WinRate 48.9%. Not worth reopening.
+## No code changes this week
 
-## 3. Active Directives (Do Not Violate)
-- **Bot Boundaries:** Never mix architectures between `Super` (V1/V2), `cab/`, and `cab_multi_pair/`. Strictly independent.
-- **Trading System Philosophy (Permanent):** The KnowledgeRegister exists strictly to gather raw logging data. Never block trades based on human liking. Filters must be statistically informed.
-- **No V1 code changes** without explicit user request.
+W11 is measurement only. All decisions at end-of-week.
+Incoming model: do not apply any fixes or parameters mid-week.
 
-## 4. Immediate Next Steps for Incoming Model
-- Run W9 data collection (Entry Quality logging, GHOST_FIRE_QUALITY).
-- Monitor for n≥80 ST entries and n≥100 Ghost triggers.
-- Post-W9: analyze P1 resolution impact on BE-lock cohort stats.
-- Do NOT apply code changes to V1 unless explicitly requested.
+## Key references
 
-## 5. Key References
-- `docs/MASTER_DEVELOPMENT_PLAN.md` — v1.6, Week 9 task board
-- `docs/roadmap.md` — v20, W8 row, F-A findings
-- `docs/todo_tracker.md` — v21, Week 9 active tasks
-- `docs/CLAUDE_ROLE.md` — v1.1, building opportunities, P1 resolved
-- `docs/strategy_knowledge_base.md` — H21 ACTIVE, retrospective
-- `docs/system_changelog.md` — Sep 9 entry
-- `docs/GHOST_SNIPER_RESEARCH_CONTROL_AUDIT.md` — 717-line control audit
+docs/MASTER_DEVELOPMENT_PLAN.md — v1.9, W11 task board
+docs/roadmap.md — findings registry
+docs/todo_tracker.md — W11 active tasks
+docs/WEEK11_TRADING_PLAN.md — daily monitoring checklist
+---

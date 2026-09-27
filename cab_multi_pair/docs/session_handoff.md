@@ -1,8 +1,8 @@
 # Session Handoff Document: CAB Multi-Pair Master
 
-**Date of Handoff:** 19 Sep 2026
+**Date of Handoff:** 26 Sep 2026
 **Target Audience:** Incoming AI Models / Developers
-**Current Phase:** LTF research logging ongoing; week Sep 13–19 net ≈ –$324; LiqSweptPrior all-zero; no live filters
+**Current Phase:** LTF research ongoing; post-gate ~96 closes, net ≈ –$302; Seg2 ≈ flat; no live filters. LiqSweptPrior still all-zero; FVG/Dist not promoted.
 
 ---
 
@@ -18,6 +18,7 @@ Week Sep 13–19 produced n=45 closes, net ≈ –$324 (improved from –$929 pr
 Key findings: BROKER_SL cohort (n=12, –$584, avgR –0.75R) is the primary loss driver. BE_Hit trades net +$504 vs non-BE trades net –$791. Management split dominates outcomes.
 
 See `docs/week_Sep13_19_summary.md` for full week analysis.
+See `docs/week_Sep20_26_summary.md` for Seg 2 (Sep 20–25) analysis and `docs/next_week_plan_multipair.md` for the week-ahead plan.
 
 ## 3. Active Directives (Do Not Violate)
 - **Bot Boundaries Mandate:** Never mix patches from `Super` (V1/V2) or the standalone single-pair `cab` bot into this repository. This system operates its own execution lifecycle and has its own risk constraints.

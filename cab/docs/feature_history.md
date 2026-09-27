@@ -67,6 +67,51 @@
 ### Key Observation
 Grid ADDON legs drove nearly all profit this segment. BASE legs were near-flat. This is segment-1-only — not a locked pattern. Formal sample (2 weeks or 30 closes) still incomplete.
 
+## [observation] - 2026-09-26 (Post-Gate Segment 2: Sep 20–25)
+
+### Runtime Behaviour — No Code Changes
+- **ENABLE_CONTINUATION=False** still active. Zero 9995552 deals Sep 20–25.
+- Inversion (9995551) and Grid (9995553) live and managing normally.
+- No parameter, filter, or risk changes during the segment.
+
+### Segment 2 Results (MT5 account 262924445)
+- 14 closed trades, net ≈ +$2,809 (11 winners / 3 losers).
+- Grid vector (9995553): n=10, net ≈ +$1,829, 10W/0L. Exit mix per
+  production log: 19× GRID_VWAP_TARGET harvest events, zero
+  GRID_KILL_ADX35 — VWAP-dominated, no ADX-kill repeat.
+- Inversion vector (9995551): n=4, net ≈ +$980, 1W/3L. BTCUSDm
+  +$1,336 trail winner against EURUSDm –$159 and GBPUSDm –$197
+  H1-structure scrapes.
+- Continuation: 0 entries (disabled by design).
+- No loss caps breached. All management operational.
+
+### Full-Window Status
+- Sep 13–25 combined: n=36, net ≈ +$4,224, 27W/9L.
+- Formal sample criteria met (30-close threshold passed, net ≥ $0).
+- Continue-as-is pending operator decision. No automatic code changes.
+
+### Key Observation
+Grid perfect 10/10 via VWAP this segment; Inversion still mixed (one
+trail runner paying for three small early cuts). Absence of an ADX-kill
+in Seg 2 does not retire the Seg 1 structural-risk finding — one quiet
+week is not proof. Theory 1/2 remain research-only
+(`docs/grid_delay_entry_research_notes.md`).
+
+## [observation] - 2026-09-26 (Post-gate full sample + offline verdicts)
+
+### Runtime Behaviour — No Code Changes
+- Post-gate full sample: n=36, net ≈+$4,224 (27W/9L, Sep 13–25).
+  Cont OFF throughout; Inv+Grid live and unchanged.
+- Grid-led (Seg 2: 10/10 via VWAP, zero ADX-kill).
+- Formal sample complete; continue-as-is. No automatic code changes.
+
+### Offline Backtest Verdicts — Research Only, No Live Code
+- Theory1 depth-only rejected: E[R] −0.114 (n=786 entered) vs live
+  BASE(+addon) E[R] +0.027 (n=1,633). Do not deploy live.
+- Inv B2 M15-align rejected (E[R] −0.006, misses 5/6 big winners).
+  B1 +1h neutral (+0.021, not deployed). No live Inv delay.
+- ZR/box remains out of scope. No new magics.
+
 ## [v2.1.2] - 2026-09-05 (M5 LTF Snapshot Telemetry — Diagnostic Only)
 
 ### Added

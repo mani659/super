@@ -1,0 +1,86 @@
+====================================================================================================
+GOLD (XAUUSDm) — COST vs EDGE BY SIGNAL TIMEFRAME
+V2 account 474228887 · broker ground truth + observed spread
+====================================================================================================
+
+STEP 1 — OBSERVED GOLD SPREAD (data/trade_ledger.csv spread_at_event)
+    n=1598  min=$0.100  p25=$0.260  median=$0.260  p75=$0.260  max=$0.480
+    -> use median $0.260 per round turn at 0.01 lot (1 oz)
+
+STEP 2 — GOLD ECONOMICS BY BOT, WITH ITS OWN SIGNAL TIMEFRAME
+
+    bot    signal TF       n     WR      net$  avg$/tr  med_SL$  spread/SL  med_hold
+    GHOST  M1           2034  50.3%   -819.89   -0.403    2.601     10.00%     0.06h
+    ST     M30            12  58.3%     21.09    1.758   13.686      1.90%     1.17h
+    CAB    H4             77  37.7%    114.64    1.489   79.952      0.33%     4.00h
+
+    (Ghost's initial stop is recovered as the 75th percentile of the broker SL
+     column: 75% of Ghost trades still carry the un-trailed stop, the median is
+     the break-even-locked $0.03. This independently confirms the BE lock fires.)
+
+STEP 3 — THE COST/BARRIER RATIO IS THE DECIDING VARIABLE
+    gold spread = $0.260 (constant). cost share of the risk unit:
+      GHOST   M1    stop $   2.601  ->  spread = 10.00% of risk   net $  -819.89  avg $-0.403/trade
+      ST      M30   stop $  13.686  ->  spread =  1.90% of risk   net $   +21.09  avg $+1.758/trade
+      CAB     H4    stop $  79.952  ->  spread =  0.33% of risk   net $  +114.64  avg $+1.489/trade
+
+    A tighter stop does not get more edge; it gets more COST. Cost is a fixed
+    dollar amount and the stop is the denominator.
+
+STEP 4 — HOW MUCH OF GHOST'S LOSS IS SPREAD?
+    Decomposed on realised dollars, not a scaled proxy. The MT5 profit column is
+    already spread-inclusive, so gross = net + one spread per trade.
+    sample: 239 Ghost trades
+      net of cost   : $  -62.60  = $-0.2619/trade
+      gross of cost : $  -20.70  = $-0.0866/trade
+      cost drag     : $  -41.90  = 67% of the loss
+
+    -> the M1 SIGNAL alone is about -$0.05/trade; cost multiplies the bleed by
+       ~5x. Cost is the dominant term, but the signal is not innocent either.
+
+STEP 5 — REQUIRED HIT RATE BY BARRIER GEOMETRY (spread-adjusted)
+    breakeven p = (loss + cost) / ((win + cost) + (loss + cost)) per bracket
+    bracket         gross payoff  net payoff   req hit  req w/ spread
+    1.5 : 1.0              1.500       1.500     40.0%          40.7%
+    2.0 : 1.0              2.000       2.000     33.3%          34.4%
+    2.5 : 1.0              2.500       2.500     28.6%          29.7%
+    1.0 : 1.0              1.000       1.000     50.0%          50.0%
+    (net column uses Ghost's M1 stop, where cost = 10% of risk)
+
+STEP 6 — THE MIRROR TEST: does Ghost's entry carry information at all?
+    decisive outcomes: TP=68  SL=134  (BE scratch=37, excluded)
+    realized barriers: win $4.336  loss $2.675  (payoff 1.621)
+    nominal bracket is 1.5R : 1.0R  ->  martingale P(win) = 1/2.5 = 40.0%
+    observed P(win) = 33.7%   bias = -6.3pp  z = -1.84  (binomial, n=202)
+
+    -> a small but real ANTI-edge. The mirror (same entry, sides and barriers
+       swapped) inherits a +6.3pp bias and a 1.0R target against a
+       1.5R stop. Its gross expectancy in ORIGINAL-R units:
+       p x 1.0R - (1-p) x 1.5R  where p = 66.3%
+       = +0.1584 R_orig  ->  $+0.424/trade at R_orig=$2.67
+
+    mirror economics scaled by k (barriers widen together):
+      x1  stop $   2.67 / target $   4.01  gross=$ +0.424  net=$ +0.164/trade
+      x2  stop $   5.35 / target $   8.02  gross=$ +0.847  net=$ +0.587/trade
+      x4  stop $  10.70 / target $  16.05  gross=$ +1.695  net=$ +1.435/trade
+      x6  stop $  16.05 / target $  24.07  gross=$ +2.542  net=$ +2.282/trade
+
+    READ THIS CAREFULLY: at native scale the mirror nets ~+$0.15/trade, i.e.
+    the inversion's gross edge ($0.42) is only 1.6x the $0.26 spread.
+    The signal HAS information; it does not have ENOUGH to pay the spread at
+    M1 barrier sizes. The k-scaling is an untested hypothesis (the bias may
+    decay as holds lengthen from ~4 min to hours). One flag-flip to test.
+
+STEP 7 — GOLD BY SIGNAL TIMEFRAME (the only A/B on the same instrument)
+    TF    bot          n      net$  avg$/tr  spread/SL
+    M1    GHOST     2034   -819.89   -0.403     10.00%
+    M30   ST          12     21.09    1.758      1.90%
+    H4    CAB         77    114.64    1.489      0.33%
+    TOTAL           2123   -684.16
+
+    M1 signal  : n= 2034  net=$  -819.89
+    M30/H4     : n=   89  net=$  +135.73
+
+STEP 8 — MINIMUM WORKABLE STOP (cost share <= 2.5% of the risk unit)
+    spread $0.260 / 0.025 = minimum stop $10.40
+    spread $0.260 / 0.015 = minimum stop $17.33  (1.5%, ST/CAB level)

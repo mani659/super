@@ -1,0 +1,169 @@
+==============================================================================
+GHOST 202 FIRE QUALITY SPLIT ANALYSIS v2
+Generated: 2026-09-22 08:31:09
+==============================================================================
+
+STEP 1 -- EXTRACT ALL GHOST_FIRE_QUALITY EVENTS
+
+  Events per log file:
+    logs/unified_runner.log: 27
+    logs/unified_runner.log.1: 26
+    logs/unified_runner.log.2: 33
+    logs/unified_runner.log.3: 4
+    logs/unified_runner.log.4: 12
+    logs/unified_runner.log.5: 27
+
+  Total after deduplication: 129
+  Date range: 2026-09-21 06:26:02.265000 -> 2026-09-22 08:30:00.053000
+
+  committed_reversal_bars distribution:
+    0 bars: 11 (8.5%)
+    1 bars: 89 (69.0%)
+    2 bars: 28 (21.7%)
+    3 bars: 1 (0.8%)
+
+  trigger_bar_body_ratio quartiles:
+    min=0.008  Q1=0.184  median=0.379  Q3=0.615  max=0.989
+
+  atr_at_fire: min=0.828  median=1.645  max=3.545
+
+STEP 2 -- JOIN FIRE EVENTS TO AUDIT CSV
+  Audit fills for magic 202: 1100
+  Date range: 2026-08-17 01:12:35.161000 -> 2026-09-22 08:30:00.488000
+
+  Clock offset used: +0h (match rate 88.4%)
+  Matched fire-to-fill pairs: 114
+  Unmatched fires: 15
+  Match rate: 88.4%
+
+STEP 3 -- JOIN AUDIT FILLS TO MT5 OUTCOMES
+  MT5 SNIPER_R positions loaded: 875
+  Date range: 2026-08-23 22:31:51 -> 2026-09-15 13:52:39
+
+  Triplets matched end-to-end: 0
+  Still open (no MT5 outcome yet): 114
+  Final analysis set: 0
+
+  WARNING: analysis set < 30. Low confidence in statistical tests.
+
+STEP 4 -- QUALITY SPLIT TABLES
+
+  TABLE A -- By committed_reversal_bars
+  bars |    n |    WR% |   avg_pnl |  total_pnl | med_hold
+  -----+------+--------+-----------+------------+---------
+     0 |    0 |   nan% |       nan |       0.00 |     nan
+     1 |    0 |   nan% |       nan |       0.00 |     nan
+     2 |    0 |   nan% |       nan |       0.00 |     nan
+     3 |    0 |   nan% |       nan |       0.00 |     nan
+
+  BASELINE (all): n=0, WR=nan%, avg=$nan
+
+  TABLE B -- By trigger_bar_body_ratio bucket
+    bucket |    n |    WR% |   avg_pnl |  total_pnl | med_hold
+  ---------+------+--------+-----------+------------+---------
+       LOW |    0 |   nan% |       nan |       0.00 |     nan
+       MID |    0 |   nan% |       nan |       0.00 |     nan
+      HIGH |    0 |   nan% |       nan |       0.00 |     nan
+
+  TABLE C -- Interaction grid (avg_pnl)
+  bars x bucket |    n |    WR% |   avg_pnl
+  -----+------+------+--------+----------
+     0 x  LOW |    0 |   nan% |       nan
+     0 x  MID |    0 |   nan% |       nan
+     0 x HIGH |    0 |   nan% |       nan
+     1 x  LOW |    0 |   nan% |       nan
+     1 x  MID |    0 |   nan% |       nan
+     1 x HIGH |    0 |   nan% |       nan
+     2 x  LOW |    0 |   nan% |       nan
+     2 x  MID |    0 |   nan% |       nan
+     2 x HIGH |    0 |   nan% |       nan
+     3 x  LOW |    0 |   nan% |       nan
+     3 x  MID |    0 |   nan% |       nan
+     3 x HIGH |    0 |   nan% |       nan
+
+STEP 5 -- SESSION AND DIRECTION SPLIT
+  Focus: committed_reversal_bars >= 2 vs 0-1
+
+  High quality (bars>=2): n=0
+  Low quality (bars<=1): n=0
+
+  --- HIGH QUALITY (bars>=2) ---
+       session |    n |    WR% |   avg_pnl
+  -------------+------+--------+----------
+         ASIAN |    0 |   nan% |       nan
+        LONDON |    0 |   nan% |       nan
+    NY_OVERLAP |    0 |   nan% |       nan
+      NY_CLOSE |    0 |   nan% |       nan
+
+     direction |    n |    WR% |   avg_pnl
+  -------------+------+--------+----------
+      UP_PROBE |    0 |   nan% |       nan
+    DOWN_PROBE |    0 |   nan% |       nan
+
+  --- LOW QUALITY (bars<=1) ---
+       session |    n |    WR% |   avg_pnl
+  -------------+------+--------+----------
+         ASIAN |    0 |   nan% |       nan
+        LONDON |    0 |   nan% |       nan
+    NY_OVERLAP |    0 |   nan% |       nan
+      NY_CLOSE |    0 |   nan% |       nan
+
+     direction |    n |    WR% |   avg_pnl
+  -------------+------+--------+----------
+      UP_PROBE |    0 |   nan% |       nan
+    DOWN_PROBE |    0 |   nan% |       nan
+
+STEP 6 -- STATISTICAL SIGNIFICANCE CHECK
+  Primary split: committed_reversal_bars 0 vs 2+
+
+  Cannot run permutation test: one or both groups empty.
+    group 0 bars: n=0
+    group 2+ bars: n=0
+
+STEP 7 -- DISTRIBUTION INSIGHT (valid regardless of match outcome)
+==============================================================================
+
+  a) committed_reversal_bars >= 2: 29/129 = 22.5%
+     (Fraction of fires with genuine sweep confirmation)
+
+  b) trigger_bar_body_ratio < 0.35: 63/129 = 48.8%
+     (Fraction with genuine wick-sweep candle)
+
+  c) BOTH >= 2 bars AND body_ratio < 0.35: 3/129 = 2.3%
+     (High-confidence sweep subset)
+
+  d) Typical Ghost 202 fire profile:
+     Most common bar count: 1 bars (89/129 fires)
+     Median body ratio: 0.379
+     Median ATR at fire: 1.645
+     Most common direction: UP_PROBE
+
+STEP 8 -- FINDINGS SUMMARY
+==============================================================================
+
+FINDING 1: Is committed_reversal_bars predictive?
+  INCONCLUSIVE -- analysis set too small (n=0)
+
+FINDING 2: Is trigger_bar_body_ratio predictive?
+  INCONCLUSIVE -- analysis set too small (n=0)
+
+FINDING 3: Best quality combination observed
+  No combination with n>=5 found
+
+FINDING 4: Session interaction with quality signal
+  INCONCLUSIVE -- no high quality (bars>=2) fills in analysis set
+
+FINDING 5: Distribution of fire quality across all events
+  29/129 (22.5%) fires have bars>=2
+  63/129 (48.8%) fires have body_ratio<0.35
+  3/129 (2.3%) fires have BOTH (high-confidence sweeps)
+  Most common profile: 1 bars, body_ratio median 0.379
+
+FINDING 6: Phase 3 go/no-go recommendation
+  committed_reversal_bars >= 2: n=0, avg_pnl=$nan
+  p-value: nan
+
+  >>> PAUSE Phase 3
+  No meaningful difference between quality buckets. Investigate at deeper level first.
+
+==============================================================================

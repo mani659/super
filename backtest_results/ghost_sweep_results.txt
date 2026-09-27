@@ -1,0 +1,132 @@
+==============================================================================
+GHOST 202 PARAMETER SWEEP -- FINDINGS REPORT
+Generated: 2026-09-21 21:37:54
+==============================================================================
+
+STEP 1 -- DATA LOAD & CLEAN
+  audit file : sniper_v51_live_audit.csv
+  mt5 file   : ReportHistory-474167713.html
+  raw 202 fills in audit       : 1037
+  unmatched (no MT5 outcome)   : 163
+  matched fills (analysis set) : 874
+  mt5 SNIPER_R closed positions: 875
+  date range (matched)         : 2026-08-24 01:31:51  ->  2026-09-15 16:52:38
+  broker-clock offset applied  : audit = MT5 + 3h (FLAGGED ASSUMPTION)
+
+  null counts per analysis column:
+    session      nulls=    0
+    side         nulls=    0
+    probe        nulls=    0
+    h4_dir       nulls=    0
+    atr          nulls=    0
+    conviction   nulls=    0
+    adx          nulls=    0
+    regime       nulls=    0
+    sl           nulls=    0
+    price        nulls=    0
+    profit       nulls=    0
+
+STEP 2 -- REGIME STRATIFICATION (weekly Gold net move)
+  thresholds: |net|>100 -> TRENDING ; |net|<50 -> RANGING ; else MIXED
+
+  week           net_move$   fills           class
+  2026-08-24        -52.07     251           MIXED
+  2026-08-31          7.95     266    RANGING_GOLD
+  2026-09-07        -71.35     232           MIXED
+  2026-09-14        -42.68     125    RANGING_GOLD
+
+  baseline avg P&L by regime sub-sample:
+  regime             fills     WR%     avg_pnl     tot_pnl
+  TRENDING_GOLD          0     nan         nan        0.00
+  RANGING_GOLD         391    46.0      -0.163      -63.85
+  MIXED                483    43.3      -0.319     -153.89
+  ALL                  874    44.5      -0.249     -217.74
+
+  relative fallback split (weeks by median |net move|, robustness only):
+  rel class          fills     WR%     avg_pnl     tot_pnl
+  HIGH_MOVE            483    43.3      -0.319     -153.89
+  LOW_MOVE             391    46.0      -0.163      -63.85
+  (median |net| = 47.38)
+  NOTE: no week cleared |net|>100 at the literal threshold;
+        the relative split is the only regime dimension available.
+
+STEP 3 -- ATR SWEEP (per regime)
+    thr   fills     WR%   avg_pnl    tot_pnl  RANGING_GOL        MIXED    HIGH_MOVE     LOW_MOVE
+    0.8     866    44.5    -0.251    -217.60       -0.160       -0.326       -0.326       -0.160
+    1.0     837    44.6    -0.255    -213.25       -0.153       -0.336       -0.336       -0.153
+    1.2     781    44.8    -0.247    -193.06       -0.132       -0.341       -0.341       -0.132
+    1.4     680    45.0    -0.263    -178.52       -0.167       -0.346       -0.346       -0.167
+    1.6     535    45.8    -0.229    -122.27       -0.094       -0.340       -0.340       -0.094
+    1.8     418    46.7    -0.208     -87.04       -0.188       -0.225       -0.225       -0.188
+    2.0     315    47.0    -0.238     -75.04       -0.338       -0.144       -0.144       -0.338
+    2.2     256    44.5    -0.399    -102.23       -0.437       -0.361       -0.361       -0.437
+    2.5     166    45.8    -0.363     -60.32       -0.258       -0.474       -0.474       -0.258
+
+STEP 4 -- SESSION SWEEP (per regime)
+  filter                           fills     WR%   avg_pnl  RANGING_GOL        MIXED    HIGH_MOVE     LOW_MOVE
+  All sessions (baseline)            874    44.5    -0.249       -0.163       -0.319       -0.319       -0.163
+  Remove NY_OVERLAP only             731    45.3    -0.153        0.011       -0.289       -0.289        0.011
+  Remove NY_CLOSE only               745    45.4    -0.212       -0.043       -0.338       -0.338       -0.043
+  Remove NY_OVERLAP+NY_CLOSE         602    46.5    -0.087        0.208       -0.308       -0.308        0.208
+  Keep ASIAN only                    447    46.1    -0.102        0.327       -0.419       -0.419        0.327
+  Keep ASIAN+LONDON                  602    46.5    -0.087        0.208       -0.308       -0.308        0.208
+
+STEP 5 -- CONVICTION SWEEP (per regime)
+  floor   fills     WR%   avg_pnl  RANGING_GOL        MIXED    HIGH_MOVE     LOW_MOVE
+     20     838    44.5    -0.245       -0.152       -0.322       -0.322       -0.152
+     25     763    45.1    -0.211       -0.141       -0.269       -0.269       -0.141
+     30     674    45.5    -0.226       -0.197       -0.252       -0.252       -0.197
+     35     548    46.5    -0.192       -0.236       -0.153       -0.153       -0.236
+     40     427    46.6    -0.145       -0.164       -0.126       -0.126       -0.164
+     45     324    48.1     0.011       -0.044        0.067        0.067       -0.044
+     50     205    48.8     0.107       -0.249        0.504        0.504       -0.249
+     55      89    56.2     0.480        0.538        0.431        0.431        0.538
+     60       0     nan       nan          nan          nan          nan          nan
+
+  monotonicity / trend check (avg_pnl vs conviction floor, per regime):
+    RANGING_GOLD   -> NON-MONOTONIC (rising overall)  (series: [np.float64(-0.15), np.float64(-0.14), np.float64(-0.2), np.float64(-0.24), np.float64(-0.16), np.float64(-0.04), np.float64(-0.25), np.float64(0.54)])
+    MIXED          -> NON-MONOTONIC (rising overall)  (series: [np.float64(-0.32), np.float64(-0.27), np.float64(-0.25), np.float64(-0.15), np.float64(-0.13), np.float64(0.07), np.float64(0.5), np.float64(0.43)])
+    HIGH_MOVE      -> NON-MONOTONIC (rising overall)  (series: [np.float64(-0.32), np.float64(-0.27), np.float64(-0.25), np.float64(-0.15), np.float64(-0.13), np.float64(0.07), np.float64(0.5), np.float64(0.43)])
+    LOW_MOVE       -> NON-MONOTONIC (rising overall)  (series: [np.float64(-0.15), np.float64(-0.14), np.float64(-0.2), np.float64(-0.24), np.float64(-0.16), np.float64(-0.04), np.float64(-0.25), np.float64(0.54)])
+
+STEP 6 -- ATR x SESSION INTERACTION
+  top-3 ATR thresholds (by avg_pnl, n>=20): [1.8, 1.6, 2.0]
+  top-2 session filters (by avg_pnl)      : ['Remove NY_OVERLAP+NY_CLOSE', 'Keep ASIAN only']
+
+    ATR  session filter                   fills     WR%   avg_pnl    tot_pnl
+    1.8  Remove NY_OVERLAP+NY_CLOSE         268    49.6     0.090      24.24
+    1.8  Keep ASIAN only                    207    48.8     0.040       8.24
+    1.6  Remove NY_OVERLAP+NY_CLOSE         353    47.9    -0.028      -9.84
+    1.6  Keep ASIAN only                    269    46.8    -0.075     -20.23
+    2.0  Remove NY_OVERLAP+NY_CLOSE         180    52.8     0.265      47.65
+    2.0  Keep ASIAN only                    147    51.7     0.184      27.02
+
+STEP 7 -- H4 DIRECTION STABILITY (per calendar week)
+  week                            UP                  DOWN               UNKNOWN
+                           n/WR%/avg             n/WR%/avg             n/WR%/avg
+  2026-08-24      109/   47/    0.14    142/   35/   -0.82                     -
+  2026-08-31      105/   39/   -0.62    161/   45/   -0.09                     -
+  2026-09-07      110/   39/   -0.60    122/   53/    0.11                     -
+  2026-09-14       41/   44/   -0.29     84/   57/    0.32                     -
+
+  all-time by direction:
+    UP       n=365   WR= 41.9%  avg= -0.350  tot= -127.81
+    DOWN     n=509   WR= 46.4%  avg= -0.177  tot=  -89.93
+    UNKNOWN  n=0     WR=  nan%  avg=    nan  tot=    0.00
+  week-to-week leading-direction flips: 1 of 3 transitions
+
+STEP 8 -- FINDINGS SUMMARY
+  * Best ATR threshold (avg_pnl max, >=30 fills/week): ATR>=1.8 -> 418 fills, WR 46.7%, avg $-0.208
+    NOTE: no ATR floor alone produces a positive avg_pnl; the ATR curve is
+          a shallow hump (best near 1.6-1.8) and never crosses zero.)
+  * Session filter improving avg_pnl in ALL literal regimes: Remove NY_OVERLAP only (avg $-0.153)
+    (also improves avg_pnl in BOTH relative-split classes: Remove NY_OVERLAP only)
+  * Conviction: no universal monotonic edge; response is flat-to-negative
+    below ~40 and turns positive above ~45 in every regime, strongest >=55.
+  * H4 direction: reasonably stable (1 of 3 week-to-week leading-direction flips)
+  * Best observed combination (Step 6 grid): ATR>=2.0 + Remove NY_OVERLAP+NY_CLOSE
+    n=180, WR 52.8%, avg $0.265, tot $47.65
+    -> theoretical max avg_pnl over this sample is $0.265/trade.
+    (The dominant driver is the session filter; ATR only shallowly
+     modulates it -- see Step 6, ATR 1.6/1.8/2.0 all move together.)
+

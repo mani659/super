@@ -1,0 +1,69 @@
+==============================================================================
+V2 EVIDENCE RATE  (account 474228887, from the broker export)
+==============================================================================
+window            : 2026-08-03 -> 2026-09-25  (53 days)
+total positions   : 3178   (60.0/day, 420 in a 7-day week)
+
+bot          n   /day   week    mean$      sd$     se$       t
+------------------------------------------------------------------------------
+GHOST     2034   38.4    269   -0.403    4.067   0.090   -4.47
+ST         237    4.5     31    0.308    6.986   0.454    0.68
+CAB        907   17.1    120   -0.274   14.576   0.484   -0.57
+ALL       3178   60.0    420   -0.313    8.651   0.153   -2.04
+
+==============================================================================
+WHAT 7 DAYS CAN RESOLVE  (80% power, alpha=0.05 two-sided)
+==============================================================================
+GHOST   n_week= 269  sd=$  4.067  -> a 7-day mean is only distinguishable from 0 if |mean| > $0.70/trade  ( 172% of its current |mean|)
+        to confirm its OWN measured edge ($0.403) at 80% power needs n=    799  =  20.8 days of this book
+ST      n_week=  31  sd=$  6.986  -> a 7-day mean is only distinguishable from 0 if |mean| > $3.50/trade  (1137% of its current |mean|)
+        to confirm its OWN measured edge ($0.308) at 80% power needs n=   4048  = 905.3 days of this book
+CAB     n_week= 120  sd=$ 14.576  -> a 7-day mean is only distinguishable from 0 if |mean| > $3.73/trade  (1360% of its current |mean|)
+        to confirm its OWN measured edge ($0.274) at 80% power needs n=  22145  = 1294.0 days of this book
+
+==============================================================================
+INVERTED-SHADOW RESOLUTION  (the highest-frequency signal available)
+==============================================================================
+Ghost signals/day     : 38.4   decisive (TP or SL) : 32.3/day
+decisive in 7 days    : 226
+
+Question A - is the mirror's hit rate above its barrier-implied null?
+  A 1.0REAL-favourable / 1.5REAL-adverse bracket has a null hit rate of
+  1.5/(1.0+1.5) = 60.0%. The measured real-book hit rate is 33.7%, so the
+  mirror should sit at 66.3%: an edge of +6.3pp.
+    + 6.3pp edge -> n=   460 decisive =  14.2 days
+    + 5.0pp edge -> n=   736 decisive =  22.8 days
+    +10.0pp edge -> n=   179 decisive =   5.5 days
+    +15.0pp edge -> n=    77 decisive =   2.4 days
+
+  -> the 6.3pp edge we are actually hunting needs ~2 weeks, not 1.
+     A 7-day window (226 decisive signals) is sized for large edges only:
+
+    edge + 6.3pp  needs    460  in 1 week: no
+    edge +10.0pp  needs    179  in 1 week: YES
+    edge +15.0pp  needs     77  in 1 week: YES
+    edge +20.0pp  needs     41  in 1 week: YES
+
+Question B - does the WIDE variant's EDGE exceed the spread in dollars?
+  Barriers scale with wide_mult but the $0.26 spread does not, so WIDE is
+  where the inversion could become a business - if the bias is
+  scale-invariant, which is the untested assumption.
+  NATIVE x1  favourable $ 2.60 adverse $ 3.90  gross EV +$0.41  net EV +$0.15  sd $ 3.07  -> n=  3315 = 102.6 days
+  WIDE   x4  favourable $10.40 adverse $15.60  gross EV +$1.64  net EV +$1.38  sd $12.29  -> n=   624 =  19.3 days
+
+==============================================================================
+PORTFOLIO EFFECT OF PUTTING GHOST BEHIND THE GUARD
+==============================================================================
+Ghost removes ~269 trades/week at $-0.403/trade
+  expected P&L improvement : +$108.29/week
+  1-sigma noise on that    :  $66.66
+  -> a single week is a 1.6-sigma event, i.e. the sign is readable but the SIZE is not
+  the existing verdict is already t=-4.47 on n=2034: this week is not what establishes it
+
+==============================================================================
+BOTTOM LINE
+==============================================================================
+  1 week  :   226 decisive shadow signals, ~420 positions
+  needed  : ~475 for the +6.3pp hit-rate question, ~670 for the WIDE dollar question
+  verdict : conformance = decidable in 7 days.
+            profitability = needs ~2 weeks for the inversion and a full month for the book.

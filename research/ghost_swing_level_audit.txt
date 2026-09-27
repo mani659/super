@@ -1,0 +1,118 @@
+==============================================================================
+GHOST SWING LEVEL AUDIT
+Generated: 2026-09-22 13:19:12
+==============================================================================
+
+STEP 1 -- LOAD PROBE ARM EVENTS
+  Total ARMED events: 1506
+  Total ORDER_FILL_V51 (magic 202): 1118
+  Matched arm-to-fill pairs: 957
+  Date range: 2026-08-17 01:08:28.496000 -> 2026-09-22 12:43:14.936000
+  Direction distribution: {'UP_PROBE': 1503, 'DOWN_PROBE': 3}
+
+STEP 2 -- FETCH M1 PRICE DATA
+  M1 bars fetched: 43284
+  Date range: 2026-08-10 01:09:00 -> 2026-09-22 13:19:00
+
+STEP 3 -- SWING LEVEL DETECTION
+
+  N=3:
+    GENUINE_SWEEP: 902 (59.9%)
+    NEAR_SWEEP: 252 (16.7%)
+    RANDOM_BREAK: 352 (23.4%)
+
+  N=5:
+    GENUINE_SWEEP: 608 (40.4%)
+    NEAR_SWEEP: 288 (19.1%)
+    RANDOM_BREAK: 610 (40.5%)
+
+  N=7:
+    GENUINE_SWEEP: 435 (28.9%)
+    NEAR_SWEEP: 261 (17.3%)
+    RANDOM_BREAK: 810 (53.8%)
+
+STEP 4 -- SWING LEVEL AGE ANALYSIS (N=5)
+  Total with age data: 1506
+  Median age: 25 bars
+    Fresh (0-10): 337 (22.4%)
+    Recent (11-30): 510 (33.9%)
+    Mature (31-60): 329 (21.8%)
+    Old (61-100): 330 (21.9%)
+
+STEP 5 -- SWING DISTANCE vs RANDOM BREAK PROFILE (N=5)
+  GENUINE_SWEEP (608 probes):
+    Mean ATR distance: 0.221
+    Median ATR distance: 0.204
+  RANDOM_BREAK (610 probes):
+    Mean ATR distance: 2.425
+    Median ATR distance: 1.938
+
+STEP 6 -- OUTCOME SPLIT BY CLASSIFICATION (N=5)
+
+  GENUINE_SWEEP: n=395
+    (Outcome data not in audit CSV — requires MT5 export join)
+
+  NEAR_SWEEP: n=183
+    (Outcome data not in audit CSV — requires MT5 export join)
+
+  RANDOM_BREAK: n=379
+    (Outcome data not in audit CSV — requires MT5 export join)
+
+STEP 7 -- EQUAL HIGH/LOW DETECTION (N=5)
+  GENUINE_SWEEP probes: 608
+  Equal high/low sweeps: 608 (100.0%)
+  Isolated swing sweeps: 0 (0.0%)
+
+STEP 8 -- OPTIMAL LOOKBACK ANALYSIS
+  Genuine sweep swing ages: n=608
+  Median: 26 bars
+  Mean: 35 bars
+  P25: 9 bars
+  P75: 57 bars
+  Lookback   5 bars captures 48/608 (7.9%) of genuine swings
+  Lookback  10 bars captures 171/608 (28.1%) of genuine swings
+  Lookback  15 bars captures 227/608 (37.3%) of genuine swings
+  Lookback  20 bars captures 271/608 (44.6%) of genuine swings
+  Lookback  30 bars captures 332/608 (54.6%) of genuine swings
+  Lookback  50 bars captures 425/608 (69.9%) of genuine swings
+  Lookback  75 bars captures 533/608 (87.7%) of genuine swings
+  Lookback 100 bars captures 608/608 (100.0%) of genuine swings
+
+STEP 9 -- FINDINGS SUMMARY
+==============================================================================
+
+FINDING 1: Genuine sweep rate
+  N=3: 902/1506 = 59.9% genuine sweeps
+  N=5: 608/1506 = 40.4% genuine sweeps
+  N=7: 435/1506 = 28.9% genuine sweeps
+
+FINDING 2: Swing level age profile
+  Median age of swept swing: 26 bars (26 minutes)
+  Probes sweep RECENT levels — lookback should be ~30 bars, not 5.
+
+FINDING 3: Outcome split by classification
+  Requires MT5 outcome join (audit CSV does not contain profit).
+  Pending fresh MT5 HTML export for full analysis.
+
+FINDING 4: Equal high/low concentration
+  Equal high groups: 2589 swing highs in clusters
+  Equal low groups: 2538 swing lows in clusters
+  (Detailed breakdown requires per-probe classification — see CSV)
+
+FINDING 5: Optimal lookback recommendation
+  Based on swing age distribution (P25=9, P75=57):
+  Recommended lookback: 45-70 bars
+  Current system uses 5 bars — likely too narrow.
+
+FINDING 6: Phase 3 design implication
+  N=3: genuine_sweep_rate=59.9%
+  N=5: genuine_sweep_rate=40.4%
+  N=7: genuine_sweep_rate=28.9%
+
+  Recommended Phase 3 adaptive swing detector:
+    Minimum lookback: 13 bars
+    Maximum lookback: 65 bars
+    N value for swing definition: 5 (balanced sensitivity)
+    Equal high/low detection: PRIORITIZE
+
+==============================================================================

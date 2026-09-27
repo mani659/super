@@ -2,9 +2,9 @@
 
 # Algo Trading — Development Tracker
 
-**Status:** Phase 2 Demo Testing — Week 10 (NY_OVERLAP Gate + USTECm Disable)
-**Version:** v22
-**Last Updated:** Sep 19 2026
+**Status:** Phase 2 Demo Testing — Week 11 (First verified measurement week)
+**Version:** v23
+**Last Updated:** Sep 28 2026
 
 ## Completed Tasks
 
@@ -443,6 +443,10 @@
 - [x] Probe investigation: all Sep 12 features confirmed deployed; all zero-count results explained
 - [x] Audit CSV gap explained: Ghost blocked by F6 Sep 16–19; no events = no writes
 
+### Pre-W10 Critical Fixes (Sep 22 2026)
+- [x] **S3 — cab_entry ATR fail-dangerous fallback FIXED**: _get_h4_atr() now returns Optional[float]. Returns None when KR snapshot is missing or atr_raw <= 0. run_cycle() blocks the entry with a WARNING log instead of proceeding at 8x wrong lot size. No test suite change required — existing 18 tests cover the guard path.
+- [x] **F-A3 — Session taxonomy unified**: ghost_sniper.get_session() is now the single canonical definition. shared_intelligence.py MPE session publishing and supertrend_bot._get_session() both updated to match exactly. SessionTag.OFF_HOURS enum value retained but no longer published. All future session attribution is consistent.
+
 ---
 
 ## Week 10 Active Tasks (Sep 22–26 2026)
@@ -484,6 +488,16 @@
 ---
 
 ## Deferred / Parked Items
+
+### Audit Findings — Phase C
+- [ ] **S1 — Layer 0 facts are intra-bar (not bar-canonical)**: MPE uses rates[-1] (forming bar). Fix: switch to rates[-2] (last closed bar) and key snapshot on source_bar_time advancement. Consequence: regime labels can drift within a 4h bar; offline reproduction is impossible; classifier training data is inconsistent. Phase C prerequisite.
+- [ ] **S2 — Layer 3 portfolio risk ceiling inert**: estimated_risk_pct formula is dimensionally wrong (% of price × 0.1 vs % of equity), lot size absent, account_equity unused. The ceiling requires 472 concurrent theses to trip at current lot sizes. Replace with a real equity-denominated, lot-aware ceiling. Phase C item.
+- [ ] **S4 — Staleness guard cannot detect stale bar**: guard compares snapshot.timestamp (wall clock) not source_bar_time advancement. A frozen feed republishes forever looking fresh. Fix: one-line change to compare source_bar_time. Fix together with S1.
+- [ ] **S6 — Circuit breaker never resets**: daily_start_equity sampled once at startup; reset_circuit_breaker() defined but never called. Breaker measures drawdown since process start, not since session start. Fix: call reset at midnight UTC or on each new trading day detected. Phase C item.
+- [ ] **S7 — Four lot sizing implementations**: supertrend_bot.py, cab_entry.py, cab/shared_utils.py, cab_multi_pair/utils.py each have independent implementations with different defaults. Risk-per-trade is not a single controllable number. Consolidate into one function in shared_utils.py in Phase C.
+- [ ] **S8 — Shadow thesis overwrite + no register reset**: virtual fills use fixed pseudo-ticket (999999 + magic); each new virtual fill overwrites the previous in the KR. KnowledgeRegister has no reset() API — state leaks between runs in same process. Fix in Phase C alongside classifier pipeline work.
+- [ ] **ATR SMA vs Wilder mismatch**: MPE publishes atr_raw computed with SMA rolling(14); MT5 iATR uses Wilder smoothing. All downstream 0.35×ATR and atr_multiplier stops are calibrated against the wrong series vs any MT5-based verification. Fix alongside S1 in Phase C.
+
 - [ ] **P1 [BLOCKER — ACTIVE]:** SL geometry mismatch. Code: SCALP_REV_SL_ATR_MULT=0.35. Observed: median broker SL = 1.50×atr_at_fill. Hypothesis: 0.35 is applied to H1 ATR (0.35×H1 ≈ 2.67 ≈ observed 2.673). Resolve by grepping ghost_sniper.py for which copy_rates_from_pos timeframe feeds the SL calculation. Blocks BE-lock and ATR gate work.
 - [x] **H4 Directional Bias Gate on Probe Arming**: IMPLEMENTED as F15 Sep 1 2026.
       Logs GHOST_ARM_BLOCKED_H4_DOWN. Only DOWN_PROBE gated.
@@ -531,3 +545,68 @@
       gate deferred until ratio cross-referenced against trade outcomes.
       H4 Macro Trend Filter concept absorbed into H9 with simpler
       implementation path.
+
+---
+
+## Week 11 Active Tasks (Sep 29 – Oct 3 2026)
+
+
+### Measurement only — no code changes this week
+
+
+- [ ] Daily: grep GHOST_LIQ_GATE_PASS count
+      Expected: nonzero within Day 1. Target >=5 total week.
+      Zero after Day 2 = gate too strict or wiring issue.
+
+
+- [ ] Daily: grep GHOST_LIQ_GATE_BLOCK count
+      Expected: substantially higher than PASS count (~9x).
+
+
+- [ ] Daily: grep M15_TP_TARGET in unified_runner.log
+      Expected: at least some using=M15_POOL decisions.
+
+
+- [ ] Daily: grep CAB_OB_VIRTUAL_FILL in cab_ob_shadow.log
+      Target: >=10 by end of week.
+
+
+- [ ] Daily: monitor pct_over_2h proxy
+      (grep DECAYING_TIMEOUT count vs total ST trades per day)
+      Target: DECAYING_TIMEOUT as % of total trades should
+      decrease vs W10 baseline.
+
+
+- [ ] Daily: grep IMMEDIATE_EXIT sl_dist_r in cab_watcher.log
+      Record sl_dist_r values. Target: consistently > 0.25.
+
+
+- [ ] Friday Sep 30: run st_weekly_symbol_monitor.py
+      Save: research/st_weekly_monitor_20260930.txt
+
+
+- [ ] Friday Sep 30: run cab_ob_shadow_analysis.py
+      Save: research/cab_ob_shadow_results.txt
+
+
+- [ ] Friday Sep 30: pull fresh MT5 HTML export
+      Date range: Sep 29 – Oct 3 2026, all magic numbers.
+
+
+- [ ] Friday Sep 30: upload all of the above to Claude session
+      for W11 analysis and W12 planning.
+
+
+### Completed in W10 research session (Sep 22-23 2026)
+
+
+- [x] Backtest parameter sweep — all three bots (874 fills)
+- [x] SMC liquidity map analysis — 549 triplets classified
+- [x] Ghost Phase 3 liquidity gate implemented (23/23 tests)
+- [x] Ghost M15 dynamic TP implemented
+- [x] SuperTrend exit fix — decaying_tolerance_bars 1→3 (12/12)
+- [x] CAB Track A — XAUUSDm atr_multiplier 2.5→3.5 (19/19)
+- [x] CAB Track B — order block shadow runner created
+- [x] Research session document created:
+      docs/RESEARCH_SESSION_SEP22_2026.md
+- [x] W11 trading plan created: docs/WEEK11_TRADING_PLAN.md

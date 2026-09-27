@@ -1,0 +1,381 @@
+========================================================================================================
+V2-ONLY PER-BOT EDGE & LEAK ANALYSIS — account 474228887
+R = signed(close-open)/|open-initial_sl|  (contract-size free)
+========================================================================================================
+
+parsed 3178 classified closed positions (2026-08-03 .. 2026-09-25)
+
+STEP 0 — VALIDATE THE DERIVED R AGAINST v2_exit_ledger.csv
+    overlapping tickets: 371
+    |derived_R - ledger_R|     median=0.0642  max=366.1000
+    |derived_net - ledger_USD| median=0.0000  max=0.1800
+    -> the broker export's SL column is the INITIAL stop, so derived R is usable
+
+STEP 1 — PER-BOT ECONOMICS (broker ground truth)
+
+  GHOST
+    all                                n= 2034  WR= 50.3%  net=$  -819.89  avg=$ -0.403  PF= 0.72  aw=$   2.08 al=$   2.94 flat=8
+      G_CACHE_V2 (magic-204 cache/grid) n=   32  WR= 43.8%  net=$   -32.87  avg=$ -1.027  PF= 0.44  aw=$   1.86 al=$   3.46 flat=1
+      G_REV_V2 (magic-202 reversal)    n= 1979  WR= 50.6%  net=$  -772.21  avg=$ -0.390  PF= 0.73  aw=$   2.09 al=$   2.95 flat=7
+      G_SCL_V2 (magic-201 scalp (shadow/virtual)) n=   23  WR= 30.4%  net=$   -14.81  avg=$ -0.644  PF= 0.36  aw=$   1.21 al=$   1.45 flat=0
+    R (all)                            n= 2033  meanR=+33.701  sdR=84.140  t=+18.06  medR=+1.000  min=-75.67 max=+1970.57
+
+  ST
+    all                                n=  237  WR= 43.5%  net=$    72.90  avg=$  0.308  PF= 1.24  aw=$   3.71 al=$   2.31 flat=0
+      ST_V2 (KMeans SuperTrend cluster) n=  237  WR= 43.5%  net=$    72.90  avg=$  0.308  PF= 1.24  aw=$   3.71 al=$   2.31 flat=0
+    R (all)                            n=  237  meanR=+0.539  sdR=4.646  t= +1.79  medR=-0.106  min= -2.70 max=+48.80
+
+  CAB
+    all                                n=  907  WR= 32.1%  net=$  -248.90  avg=$ -0.274  PF= 0.92  aw=$   9.47 al=$   4.89 flat=1
+      CAB_INV_V2 (H4 inversion)        n=  906  WR= 32.1%  net=$  -248.71  avg=$ -0.275  PF= 0.92  aw=$   9.47 al=$   4.89 flat=1
+      CAB_REV_CLOSE_V2 (reversal close) n=    1  WR=  0.0%  net=$    -0.19  avg=$ -0.190  PF= 0.00  aw=$   0.00 al=$   0.19 flat=0
+    R (all)                            n=  906  meanR=-0.000  sdR=0.413  t= -0.01  medR=-0.068  min= -1.03 max= +1.75
+
+  PORTFOLIO
+    all three bots                     n= 3178  WR= 44.6%  net=$  -995.89  avg=$ -0.313  PF= 0.84  aw=$   3.71 al=$   3.57 flat=9
+    R (all)                            n= 3176  meanR=+21.612  sdR=69.228  t=+17.59  medR=-0.066  min=-75.67 max=+1970.57
+
+STEP 2 — RISK UNIT AND R-MULTIPLE SHAPE
+    R here comes from v2_exit_ledger.csv Realized_R, which the bot computes against
+    the thesis initial_sl. (The broker export's SL column is the FINAL stop, so an
+    R derived from it is meaningless for anything that trailed or BE-locked.)
+
+  GHOST
+    Realized_R (ledger)                n=  240  meanR=-0.131  sdR=1.096  t= -1.86  medR=-1.000  min= -1.49 max= +1.50
+          wins>=+1R:   69  |R|<0.5:   38  <=-0.9R:  133
+    dollar risk / trade (ledger): median=$    2.59  mean=$    2.73  min=$1.33 max=$7.97  = 0.06% of $4,018 equity
+    entry ATR (ledger): median=1.690
+    ledger R distribution (0.25 bins, clipped at +/-2.0):
+      +1.50R    68 ################################
+      +1.00R     1 
+      +0.00R    37 #################
+      -0.25R     1 
+      -1.00R   127 ############################################################
+      -1.25R     5 ##
+      -1.50R     1 
+
+  ST
+    Realized_R (ledger)                n=  124  meanR=+0.119  sdR=0.951  t= +1.39  medR=+0.084  min= -2.23 max= +3.56
+          wins>=+1R:   14  |R|<0.5:   55  <=-0.9R:   25
+    dollar risk / trade (ledger): median=$    1.74  mean=$    4.18  min=$0.27 max=$28.75  = 0.04% of $4,018 equity
+    entry ATR (ledger): median=0.248
+    ledger R distribution (0.25 bins, clipped at +/-2.0):
+      +2.00R     7 ################
+      +1.75R     3 ######
+      +1.50R     2 ####
+      +1.25R     2 ####
+      +1.00R     1 ##
+      +0.75R    14 ################################
+      +0.50R    13 ##############################
+      +0.25R    16 ####################################
+      +0.00R    21 ################################################
+      -0.25R     9 ####################
+      -0.50R     5 ###########
+      -0.75R     4 #########
+      -1.00R    26 ############################################################
+      -2.00R     1 ##
+
+  CAB
+    Realized_R (ledger)                n=    7  meanR=+0.260  sdR=0.879  t= +0.78  medR=+0.764  min= -1.00 max= +1.01
+          wins>=+1R:    1  |R|<0.5:    1  <=-0.9R:    2
+    dollar risk / trade (ledger): median=$   16.93  mean=$   27.18  min=$6.29 max=$106.45  = 0.42% of $4,018 equity
+    entry ATR (ledger): median=0.700
+    ledger R distribution (0.25 bins, clipped at +/-2.0):
+      +1.00R     1 ####################
+      +0.75R     3 ############################################################
+      +0.50R     1 ####################
+      -1.00R     2 ########################################
+
+STEP 3 — IS THERE A STATISTICALLY REAL EDGE? (t on per-trade P&L)
+    t<0 means the losing edge is significant; |t|<2 means the result is indistinguishable
+    from zero at 95% confidence and cannot be sized at all.
+
+    GHOST  mean=$ -0.403  sd=$   4.07  se=$ 0.090  t= -4.47  SIGNIFICANT
+           hit=50.3%  payoff=0.707  breakeven hit needed=58.6%  gap=-8.3pp  Kelly f*=-0.1997
+           95% CI on mean $/trade: [-0.580, -0.226]
+           trades needed for |t|=2 at this effect size: 408
+
+    ST     mean=$ +0.308  sd=$   6.99  se=$ 0.454  t= +0.68  NOT significant
+           hit=43.5%  payoff=1.607  breakeven hit needed=38.4%  gap=+5.1pp  Kelly f*=+0.0828
+           95% CI on mean $/trade: [-0.582, +1.197]
+           trades needed for |t|=2 at this effect size: 2064
+
+    CAB    mean=$ -0.274  sd=$  14.58  se=$ 0.484  t= -0.57  NOT significant
+           hit=32.1%  payoff=1.938  breakeven hit needed=34.0%  gap=-1.9pp  Kelly f*=-0.0296
+           95% CI on mean $/trade: [-1.223, +0.674]
+           trades needed for |t|=2 at this effect size: 11286
+
+STEP 4 — CONCENTRATION: does the P&L survive removing the best trades?
+
+  GHOST: net=$-819.89  gross profit=$+2124.07
+    drop best   1 trades -> net=$  -879.00   (best-1 share of gross profit =   2.8%)
+    drop best   5 trades -> net=$  -928.40   (best-5 share of gross profit =   5.1%)
+    drop best  10 trades -> net=$  -983.18   (best-10 share of gross profit =   7.7%)
+    drop best  25 trades -> net=$ -1115.29   (best-25 share of gross profit =  13.9%)
+    drop best  50 trades -> net=$ -1298.91   (best-50 share of gross profit =  22.6%)
+    symbol concentration: top3 = XAUUSDm $-819.89
+    largest single trade: XAUUSDm sell $+59.11 (R=+1970.57)
+
+  ST: net=$+72.90  gross profit=$+382.61
+    drop best   1 trades -> net=$   +30.26   (best-1 share of gross profit =  11.1%)
+    drop best   5 trades -> net=$   -77.79   (best-5 share of gross profit =  39.4%)
+    drop best  10 trades -> net=$  -152.61   (best-10 share of gross profit =  58.9%)
+    drop best  25 trades -> net=$  -251.19   (best-25 share of gross profit =  84.7%)
+    drop best  50 trades -> net=$  -294.78   (best-50 share of gross profit =  96.1%)
+    symbol concentration: top3 = BTCUSDm $+31.72, XAUUSDm $+21.09, USOILm $+11.70
+    largest single trade: XAUUSDm buy $+42.64 (R=+44.66)
+
+  CAB: net=$-248.90  gross profit=$+2755.41
+    drop best   1 trades -> net=$  -356.65   (best-1 share of gross profit =   3.9%)
+    drop best   5 trades -> net=$  -731.89   (best-5 share of gross profit =  17.5%)
+    drop best  10 trades -> net=$ -1088.80   (best-10 share of gross profit =  30.5%)
+    drop best  25 trades -> net=$ -1733.16   (best-25 share of gross profit =  53.9%)
+    drop best  50 trades -> net=$ -2276.45   (best-50 share of gross profit =  73.6%)
+    symbol concentration: top3 = XAUUSDm $+114.64, USDJPYm $+32.32, USTECm $+16.05
+    largest single trade: XAGUSDm sell $+107.75 (R=+1.00)
+
+  ALL: net=$-995.89  gross profit=$+5262.09
+    drop best   1 trades -> net=$ -1103.64   (best-1 share of gross profit =   2.0%)
+    drop best   5 trades -> net=$ -1478.88   (best-5 share of gross profit =   9.2%)
+    drop best  10 trades -> net=$ -1835.79   (best-10 share of gross profit =  16.0%)
+    drop best  25 trades -> net=$ -2517.55   (best-25 share of gross profit =  28.9%)
+    drop best  50 trades -> net=$ -3131.15   (best-50 share of gross profit =  40.6%)
+    symbol concentration: top3 = USDJPYm $+35.68, ETHUSDm $+19.89, USTECm $+19.86
+    largest single trade: XAGUSDm sell $+107.75 (R=+1.00)
+
+STEP 5 — EXIT ECONOMICS PER BOT (v2_exit_ledger.csv)
+
+  GhostSniperV2  (n=240)
+    BROKER_SL           134 ( 55.8%)  sum=$  -358.39  avg=$ -2.675  avgR= -1.01
+    BROKER_TP            68 ( 28.3%)  sum=$  +294.82  avg=$ +4.336  avgR= +1.50
+    BROKER_BE_SCRATCH    37 ( 15.4%)  sum=$    +0.99  avg=$ +0.027  avgR= +0.01
+    GRID_TP|R+1.01        1 (  0.4%)  sum=$    +3.11  avg=$ +3.110  avgR= +1.01
+
+  SuperTrendBotV2  (n=124)
+    BROKER_TP            61 ( 49.2%)  sum=$  +282.86  avg=$ +4.637  avgR= +0.84
+    BROKER_SL            50 ( 40.3%)  sum=$   -99.29  avg=$ -1.986  avgR= -0.73
+    BROKER_BE_SCRATCH    13 ( 10.5%)  sum=$    +0.46  avg=$ +0.035  avgR= -0.00
+
+  CABSuperBotV2  (n=7)
+    BROKER_TP             5 ( 71.4%)  sum=$  +131.94  avg=$+26.388  avgR= +0.76
+    BROKER_SL             2 ( 28.6%)  sum=$   -43.44  avg=$-21.720  avgR= -1.00
+
+STEP 6 — HOLD TIME (capital efficiency + noise-stop diagnostic)
+
+  GHOST
+    0  <15m    n= 1910 ( 93.9%)  WR= 48.7%  net=$  -860.45  avg=$ -0.450
+    1  15-60m  n=  115 (  5.7%)  WR= 77.4%  net=$   147.72  avg=$  1.285
+    2  1-2h    n=    6 (  0.3%)  WR= 33.3%  net=$   -14.30  avg=$ -2.383
+    4  6-24h   n=    1 (  0.0%)  WR=  0.0%  net=$   -96.46  avg=$-96.460
+    5  >24h    n=    2 (  0.1%)  WR= 50.0%  net=$     3.60  avg=$  1.800
+    median hold=0.06h  mean=0.15h  pct<15m=93.9%
+
+  ST
+    0  <15m    n=   54 ( 22.8%)  WR= 18.5%  net=$   -23.72  avg=$ -0.439
+    1  15-60m  n=   42 ( 17.7%)  WR=  7.1%  net=$  -181.90  avg=$ -4.331
+    2  1-2h    n=  122 ( 51.5%)  WR= 62.3%  net=$   176.21  avg=$  1.444
+    3  2-6h    n=   16 (  6.8%)  WR= 68.8%  net=$    59.90  avg=$  3.744
+    4  6-24h   n=    2 (  0.8%)  WR=100.0%  net=$    33.32  avg=$ 16.660
+    5  >24h    n=    1 (  0.4%)  WR=100.0%  net=$     9.09  avg=$  9.090
+    median hold=1.00h  mean=1.26h  pct<15m=22.8%
+
+  CAB
+    0  <15m    n=   15 (  1.7%)  WR=  0.0%  net=$   -32.65  avg=$ -2.177
+    1  15-60m  n=   31 (  3.4%)  WR= 29.0%  net=$    34.20  avg=$  1.103
+    2  1-2h    n=   86 (  9.5%)  WR= 30.2%  net=$   -14.27  avg=$ -0.166
+    3  2-6h    n=  392 ( 43.2%)  WR= 10.5%  net=$ -1147.88  avg=$ -2.928
+    4  6-24h   n=  316 ( 34.8%)  WR= 55.1%  net=$   676.38  avg=$  2.140
+    5  >24h    n=   67 (  7.4%)  WR= 61.2%  net=$   235.32  avg=$  3.512
+    median hold=4.00h  mean=9.24h  pct<15m=1.7%
+
+STEP 7 — CONDITIONAL BREAKDOWN (net $/trade, n)
+
+  GHOST
+    by session:
+      NY_CLOSE   n=  378  WR= 45.2%  avg=$ -0.334  net=$  -126.08
+      LONDON     n=  332  WR= 50.3%  avg=$ -0.446  net=$  -148.17
+      NY_OVERLAP n=  298  WR= 44.3%  avg=$ -0.736  net=$  -219.27
+      ASIAN      n= 1026  WR= 53.9%  avg=$ -0.318  net=$  -326.37
+    by cluster:
+      METALS     n= 2034  WR= 50.3%  avg=$ -0.403  net=$  -819.89
+    by symbol:
+      XAUUSDm    n= 2034  WR= 50.3%  avg=$ -0.403  net=$  -819.89
+    by side:
+      sell       n= 2033  WR= 50.3%  avg=$ -0.400  net=$  -813.79
+
+  ST
+    by session:
+      ASIAN      n=  120  WR= 43.3%  avg=$ +0.316  net=$   +37.88
+      LONDON     n=   96  WR= 43.8%  avg=$ +0.382  net=$   +36.65
+      NY_CLOSE   n=    9  WR= 33.3%  avg=$ +0.467  net=$    +4.20
+      NY_OVERLAP n=   12  WR= 50.0%  avg=$ -0.486  net=$    -5.83
+    by cluster:
+      CRYPTO     n=   40  WR= 50.0%  avg=$ +1.081  net=$   +43.23
+      METALS     n=   26  WR= 53.8%  avg=$ +1.082  net=$   +28.14
+      ENERGY     n=   20  WR= 60.0%  avg=$ +0.585  net=$   +11.70
+      INDICES    n=   50  WR= 36.0%  avg=$ +0.076  net=$    +3.81
+      FX         n=  101  WR= 38.6%  avg=$ -0.138  net=$   -13.98
+    by symbol:
+      BTCUSDm    n=   13  WR= 61.5%  avg=$ +2.440  net=$   +31.72
+      XAUUSDm    n=   12  WR= 58.3%  avg=$ +1.758  net=$   +21.09
+      USOILm     n=   20  WR= 60.0%  avg=$ +0.585  net=$   +11.70
+      ETHUSDm    n=   27  WR= 44.4%  avg=$ +0.426  net=$   +11.51
+      XAGUSDm    n=   14  WR= 50.0%  avg=$ +0.504  net=$    +7.05
+      USTECm     n=   50  WR= 36.0%  avg=$ +0.076  net=$    +3.81
+      USDJPYm    n=   22  WR= 54.5%  avg=$ +0.153  net=$    +3.36
+      AUDNZDm    n=   23  WR= 43.5%  avg=$ +0.007  net=$    +0.17
+      EURUSDm    n=   13  WR= 23.1%  avg=$ -0.398  net=$    -5.17
+      EURGBPm    n=   32  WR= 37.5%  avg=$ -0.165  net=$    -5.29
+      GBPUSDm    n=   11  WR= 18.2%  avg=$ -0.641  net=$    -7.05
+    by side:
+      buy        n=  232  WR= 44.0%  avg=$ +0.321  net=$   +74.56
+      sell       n=    5  WR= 20.0%  avg=$ -0.332  net=$    -1.66
+
+  CAB
+    by session:
+      ASIAN      n=  281  WR= 38.8%  avg=$ +0.317  net=$   +88.96
+      NY_OVERLAP n=  208  WR= 29.3%  avg=$ -0.214  net=$   -44.49
+      LONDON     n=  186  WR= 33.3%  avg=$ -0.582  net=$  -108.31
+      NY_CLOSE   n=  232  WR= 25.4%  avg=$ -0.798  net=$  -185.06
+    by cluster:
+      INDICES    n=   74  WR= 32.4%  avg=$ +0.217  net=$   +16.05
+      ENERGY     n=   85  WR= 40.0%  avg=$ +0.076  net=$    +6.46
+      CRYPTO     n=  192  WR= 34.4%  avg=$ -0.178  net=$   -34.24
+      FX         n=  400  WR= 28.0%  avg=$ -0.194  net=$   -77.51
+      METALS     n=  156  WR= 35.3%  avg=$ -1.023  net=$  -159.66
+    by symbol:
+      XAUUSDm    n=   77  WR= 37.7%  avg=$ +1.489  net=$  +114.64
+      USDJPYm    n=   69  WR= 46.4%  avg=$ +0.468  net=$   +32.32
+      USTECm     n=   74  WR= 32.4%  avg=$ +0.217  net=$   +16.05
+      ETHUSDm    n=  100  WR= 34.0%  avg=$ +0.084  net=$    +8.38
+      USOILm     n=   85  WR= 40.0%  avg=$ +0.076  net=$    +6.46
+      AUDNZDm    n=   80  WR= 32.5%  avg=$ -0.159  net=$   -12.71
+      EURUSDm    n=   85  WR= 25.9%  avg=$ -0.207  net=$   -17.62
+      EURGBPm    n=   83  WR= 19.3%  avg=$ -0.299  net=$   -24.85
+      BTCUSDm    n=   92  WR= 34.8%  avg=$ -0.463  net=$   -42.62
+      GBPUSDm    n=   83  WR= 19.3%  avg=$ -0.658  net=$   -54.65
+      XAGUSDm    n=   79  WR= 32.9%  avg=$ -3.472  net=$  -274.30
+    by side:
+      buy        n=  443  WR= 37.2%  avg=$ +0.876  net=$  +388.19
+      sell       n=  464  WR= 27.2%  avg=$ -1.373  net=$  -637.09
+
+STEP 8 — RUNTIME GATE CENSUS (what the bots actually refuse to do)
+    Ghost ARMED (probe set)                         996
+    GHOST_ARM_BLOCKED_ST_LONG (F6 veto by ST)       408
+    GHOST_ARM_BLOCKED_H4_DOWN (F15)                   4
+    VIRTUAL_FILL (magic 201 shadow)                 496
+    Entry BLOCKED by KR Layer                        91
+    CAB OSI cross-bot block                          91
+    ROUTER APPROVED                                1384
+    ROUTER bucket risk-limit breach                2325
+    CAB Close BLOCKED (spread)                     8455
+    CAB OSI detected                                104
+    CAB Closed                                        0
+    Locked leg at BE                                169
+    CONT_TIGHTEN                                     40
+    PROTECTOR                                         7
+    Grid Protector BE                                 6
+    GRID 204 TP/STOP                                  2
+
+    bucket risk-limit breaches by bucket:
+      GOLD_SILVER        2325
+    router approvals by bot:
+      XAUUSDm via GhostSniperV2    890
+      USTECm via SuperTrendBotV2   50
+      EURUSDm via CABSuperBotV2    32
+      EURGBPm via SuperTrendBotV2  32
+      ETHUSDm via CABSuperBotV2    28
+      ETHUSDm via SuperTrendBotV2  27
+      XAUUSDm via CABSuperBotV2    26
+      BTCUSDm via CABSuperBotV2    25
+      EURGBPm via CABSuperBotV2    24
+      GBPUSDm via CABSuperBotV2    24
+      AUDNZDm via SuperTrendBotV2  23
+      USOILm via CABSuperBotV2     22
+      XAGUSDm via CABSuperBotV2    22
+      USDJPYm via SuperTrendBotV2  22
+      USTECm via CABSuperBotV2     21
+    router rejections (top reasons):
+
+STEP 9 — GHOST STOP-MANAGEMENT AUDIT: does the BE lock actually hold?
+    tickets with a logged BE lock: 169
+    tickets with a logged exit    : 370
+    both                          : 104
+
+    outcome of trades whose BE lock succeeded:
+      BROKER_TP            68 ( 65.4%)
+      BROKER_BE_SCRATCH    35 ( 33.7%)
+      BROKER_SL             1 (  1.0%)
+
+    outcome of trades that NEVER got a BE lock:
+      BROKER_SL           185 ( 69.5%)
+      BROKER_TP            66 ( 24.8%)
+      BROKER_BE_SCRATCH    15 (  5.6%)
+
+STEP 10 — CAB SOFTWARE-EXIT ECONOMICS (CABLegacy log lines)
+    OSI                n=  89  sum=$   +53.26  avg=$ +0.598
+    IMMEDIATE_EXIT     n=  38  sum=$   -87.70  avg=$ -2.308
+
+STEP 11 — GHOST BE-LOCK COUNTERFACTUAL
+    of 104 BE-locked trades with a recorded exit:
+      went on to full target (TP)   :   68 ( 65.4%)
+      held at break-even            :   35 ( 33.7%)
+      STILL took a full -1R stop    :    1 (  1.0%)  <-- locked SL cannot lose 1R
+    counterfactual: if those 1 trades had exited at break-even instead
+      the book gains 1 x $2.59 = $+2.59
+
+STEP 12 — DIRECTIONAL ASYMMETRY (structural, not market-driven)
+    Ghost probe emissions in the log window: UP_PROBE=996  DOWN_PROBE=0
+    GHOST  executed sides: sell=2033, buy=1
+    ST     executed sides: buy=232, sell=5
+    CAB    executed sides: sell=464, buy=443
+
+STEP 13 — CAPITAL ACCOUNTING (what each bot costs in risk vs returns)
+    bot         n  typ_loss$  risk_deployed$      net$  return_on_risk
+    GHOST    2034       2.64         5369.76   -819.89          -15.3%
+    ST        237       0.48          113.76     72.90           64.1%
+    CAB       907       1.15         1043.05   -248.90          -23.9%
+    TOTAL    3178                    6526.57   -995.89          -15.3%
+
+    risk-budget share and P&L share:
+      GHOST   82.3% of risk budget ->   82.3% of P&L
+      ST       1.7% of risk budget ->   -7.3% of P&L
+      CAB     16.0% of risk budget ->   25.0% of P&L
+
+STEP 14 — CONFIDENCE-ADJUSTED VIABILITY (can this bot be sized at all?)
+    one-sided 95% lower confidence bound on $/trade (t=1.65).
+    A bot can only be funded if LCB > 0.
+    GHOST  mean=$ -0.403  LCB=$ -0.552  UCB=$ -0.254  -> CONFIRMED NEGATIVE
+    ST     mean=$ +0.308  LCB=$ -0.441  UCB=$ +1.056  -> UNPROVEN -> cannot be sized
+    CAB    mean=$ -0.274  LCB=$ -1.073  UCB=$ +0.524  -> UNPROVEN -> cannot be sized
+
+    tail dependence (share of gross profit from the best k of n trades):
+      GHOST  best5=  5.1%  best10=  7.7%  best25= 13.9%  best50= 22.6%  (n=2034)
+      ST     best5= 39.4%  best10= 58.9%  best25= 84.7%  best50= 96.1%  (n=237)
+      CAB    best5= 17.5%  best10= 30.5%  best25= 53.9%  best50= 73.6%  (n=907)
+
+STEP 15 — FORMAL EDGE TESTS
+    (a) HIT-RATE vs REQUIRED HIT-RATE. For a bracket with realized payoff b,
+        breakeven hit = 1/(1+b). Binomial z against that null.
+      GHOST  n= 2034  payoff=0.707  required_hit= 58.6%  actual= 50.3%  margin= -8.3pp  z= -7.57  -> NEGATIVE, confirmed
+      ST     n=  237  payoff=1.607  required_hit= 38.4%  actual= 43.5%  margin= +5.1pp  z= +1.62  -> indistinguishable from a coin flip
+      CAB    n=  907  payoff=1.938  required_hit= 34.0%  actual= 32.1%  margin= -1.9pp  z= -1.24  -> indistinguishable from a coin flip
+
+    (b) MINIMUM-DETECTABLE-EDGE. CI on mean R per trade (ledger-based, has initial SL).
+        A tight CI lets a bot be REJECTED; a wide CI only means 'unproven'.
+      GHOST  n= 240  meanR=-0.131  sdR=1.096  95% CI=[-0.270, +0.007]R  max_plausible_edge=+0.007R/trade
+      ST     n= 124  meanR=+0.119  sdR=0.951  95% CI=[-0.049, +0.286]R  max_plausible_edge=+0.286R/trade
+      CAB    n=   7  meanR=+0.260  sdR=0.879  95% CI=[-0.391, +0.911]R  max_plausible_edge=+0.911R/trade
+      NOTE: the CAB row above draws on the 7 ledger rows only, because the V2
+      CAB bot barely writes to v2_exit_ledger.csv. Recovering R for CAB directly
+      from the broker export (its stop is NOT trailed, so the SL column stays at
+      the initial value) gives a far tighter bound, computed here separately:
+      CAB    n= 906  meanR=-0.0001  sdR=0.413  95% CI=[-0.0270, +0.0267]R
+             -> CAB's edge is REJECTABLE, not merely unproven: any edge
+                larger than 2.7% of risk per trade is excluded.
+
+    (c) DIRECTION AND DRIFT. A one-sided book on a drifting asset loses by
+        construction; the entry must beat the drift, not just the noise.
+      GHOST  buy: n=    1 net=$    -6.10  |  sell: n= 2033 net=$  -813.79
+      ST     buy: n=  232 net=$   +74.56  |  sell: n=    5 net=$    -1.66
+      CAB    buy: n=  443 net=$  +388.19  |  sell: n=  464 net=$  -637.09

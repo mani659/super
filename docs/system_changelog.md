@@ -4,6 +4,26 @@ This timeline maintains a strict historical record of all code modifications, bu
 
 ---
 
+## September 22, 2026 — Pre-W10 Critical Fixes
+
+### All Systems
+
+- **S3 FIX — cab_entry._get_h4_atr() fail-dangerous fallback removed**
+  - **Change:** _get_h4_atr() return type changed from float to Optional[float]. Returns None when KR snapshot is unavailable or atr_raw <= 0. run_cycle() blocks entry with WARNING log when atr is None.
+  - **Root cause:** Real H4 ATR on XAUUSDm ≈ 8 points. Fallback of 1.0 produced sl_dist = 1.0 × 2.5 = 2.5 points → lot ≈ 0.25 at $6,500 equity (vs correct ~0.03). Any KR snapshot outage silently applied ~8x intended position size.
+  - **Files:** cab_super/cab_entry.py lines 257-268 (_get_h4_atr), 535-541 (run_cycle None guard).
+
+- **F-A3 FIX — Session taxonomy unified to ghost_sniper.get_session() canonical**
+  - **Change:** shared_intelligence.py MPE session publishing and supertrend_bot._get_session() updated to match ghost_sniper.get_session() hour boundaries exactly: LONDON 8-11 UTC, NY_OVERLAP 12-15 UTC, NY_CLOSE 16-20 UTC, ASIAN all other hours. SessionTag.OFF_HOURS retained in enum but no longer published.
+  - **Root cause (F-A3 Sep 9 audit):** Three different session definitions coexisted. MPE filed hour 7 as LONDON (not ASIAN), hour 12 as LONDON (not NY_OVERLAP), hours 21-23 as OFF_HOURS (category absent from ghost). Any join of ghost audit CSV session tags to KR session tags misfiled ~17% of the clock — directly corrupting per-session attribution including H22 analysis.
+  - **Files:** core/shared_intelligence.py lines 113-121 (session block). core/supertrend_bot.py lines 588-600 (_get_session method).
+
+### Audit Findings Registered for Phase C
+
+The following findings from the Sep 22 2026 independent audit are registered but not fixed pre-W10. See todo_tracker.md Phase C items: S1 (intra-bar facts), S2 (Layer 3 inert), S4 (staleness guard), S6 (circuit breaker), S7 (four sizing implementations), S8 (shadow overwrite), ATR SMA vs Wilder mismatch.
+
+---
+
 ## September 9, 2026 — Research Control Audit & Supplement Integration
 
 ### All Systems (Documentation Only — No Code Changes)

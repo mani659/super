@@ -166,3 +166,21 @@ CSV columns, cleanup). Zero entry logic changes.
 
 ### Key Observation
 Logging pipeline works — all three LTF columns populate on new entries. No proof for promoting any flag to a live gate. LiqSweptPrior all-zero is a telemetry issue, not a trading signal.
+
+## [observation] - 2026-09-26 (Post-gate Segment 2: Sep 20–25)
+
+### Runtime Behaviour — No Code Changes
+- Segment 2: 51 positions closed in window, net ≈ +$22 (Seg 2 stopped
+  the bleeding; ~flat). Count basis: 50 opened in window + 1 EURGBPm
+  carry-over opened pre-window (+$33.25, closed Sep 21).
+- No entry-logic changes. No live filters from LTF flags. No ZR,
+  no flip, no ATR-breakout live, no standalone Grid copy.
+
+### LTF Flag Outcomes (descriptive only)
+- LiqSweptPrior still all-zero → treat as broken telemetry.
+- FVG/Dist: no bin shows a promotable edge → nothing promoted.
+
+### Key Observation
+[observation] 2026-09-26 — Post-gate multi_pair n=96, net ≈ −$302
+(Seg2 ≈ +$22). BROKER_SL primary drag. LTF flags: Liq still 0;
+FVG=1 not better; no live filters.

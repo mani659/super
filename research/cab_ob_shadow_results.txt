@@ -1,0 +1,10 @@
+==============================================================================
+CAB TRACK B SHADOW OUTCOME ANALYSIS
+Generated: 2026-09-24 20:54:39
+==============================================================================
+
+STEP 1 -- VIRTUAL FILLS PARSED: 0
+  No CAB_OB_VIRTUAL_FILL lines in C:\Users\ABRAR\Desktop\MT5Bot\Super\logs\cab_ob_shadow.log
+  Shadow runner has not logged fills yet — re-run after
+  2 weeks of shadow data accumulates (30+ fills).
+==============================================================================

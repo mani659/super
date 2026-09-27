@@ -1,0 +1,84 @@
+==============================================================================
+GHOST LIQUIDITY MAP ANALYSIS
+Generated: 2026-09-23 08:06:42
+==============================================================================
+
+STEP 1 -- BUILD LIQUIDITY MAP AT ARM TIME
+  Arm events loaded: 1506
+  Date range: 2026-08-17 01:08:28 -> 2026-09-22 12:43:14
+  M1 bars fetched: 43308 (2026-08-10 01:09:00 -> 2026-09-22 13:43:00)
+  Total arm events classified: 1506
+  REVERSAL_LIKELY: 637 (42.3%)
+  CONTINUATION_RISK: 749 (49.7%)
+  BALANCED: 120 (8.0%)
+  UNCLASSIFIED: 0 (0.0%)
+
+STEP 2 -- JOIN TO OUTCOMES
+  Audit fills (magic 202): 1173
+  MT5 closed positions: 1832
+  Matched triplets: 549/1506 (36.5%)
+
+STEP 3 -- OUTCOME TABLE BY LIQUIDITY CLASS
+
+  TABLE A -- Primary split
+  class                 n    WR%  avg_pnl  total_pnl
+  ----------------------------------------------------
+  REVERSAL_LIKELY     234  41.0%   -0.463   -108.300
+  CONTINUATION_RISK   274  38.7%   -0.462   -126.610
+  BALANCED             41  36.6%   -0.390    -16.010
+  BASELINE (all)      549  39.5%   -0.457   -250.920
+
+  TABLE B -- REVERSAL_LIKELY by session
+  session           n    WR%  avg_pnl
+  ------------------------------------
+  ASIAN           126  36.5%   -0.617
+  LONDON           37  67.6%    0.959
+  NY_OVERLAP       29  34.5%   -1.640
+  NY_CLOSE         42  35.7%   -0.440
+
+  TABLE C -- REVERSAL_LIKELY by h4_direction
+  direction         n    WR%  avg_pnl
+  ------------------------------------
+  UP               97  42.3%   -0.329
+  DOWN            137  40.1%   -0.558
+
+  TABLE D -- Distance gradient (REVERSAL_LIKELY only)
+  gap = above_dist - below_dist (ATR)
+  gap_bucket        n    WR%  avg_pnl
+  ------------------------------------
+  0-0.5            34  38.2%   -0.804
+  0.5-1.0          46  30.4%   -1.337
+  1.0-2.0          60  53.3%    0.503
+  2.0+             94  39.4%   -0.528
+
+STEP 4 -- EQUAL HIGH/LOW PREMIUM (within REVERSAL_LIKELY)
+  Nearest pool below is EQUAL LOW: n=63, WR=42.9%, avg_pnl=$-0.381
+  Nearest pool below is isolated:  n=171, WR=40.4%, avg_pnl=$-0.493
+
+STEP 5 -- FINDINGS
+==============================================================================
+
+FINDING 1: Does REVERSAL_LIKELY outperform CONTINUATION_RISK?
+  REVERSAL_LIKELY:   n=234, WR=41.0%, avg_pnl=$-0.463
+  CONTINUATION_RISK: n=274, WR=38.7%, avg_pnl=$-0.462
+  Difference: $-0.001/trade
+  >>> MECHANISM NOT CONFIRMED — investigate further
+
+FINDING 2: Distance gradient — does conviction level matter?
+  gap 0-0.5: n=34, WR=38.2%, avg=$-0.804
+  gap 0.5-1.0: n=46, WR=30.4%, avg=$-1.337
+  gap 1.0-2.0: n=60, WR=53.3%, avg=$0.503
+  gap 2.0+: n=94, WR=39.4%, avg=$-0.528
+  >>> Stronger conviction (bigger gap) improves outcomes
+
+FINDING 3: Equal low premium
+  Equal low: n=63, avg=$-0.381 | Isolated: n=171, avg=$-0.493 | diff=$0.112
+  >>> Equal lows carry a premium — prioritize stop-cluster magnets
+
+FINDING 4: Best combination (REVERSAL_LIKELY + session + H4)
+  Best: REVERSAL_LIKELY + LONDON + H4=UP (n=15, WR=80.0%, avg_pnl=$1.455)
+
+FINDING 5: Revised Ghost 202 entry rule (Phase 3 gate specification)
+  Fire Ghost 202 SELL only when: liquidity_class == REVERSAL_LIKELY (nearest sell-side pool strictly closer than nearest buy-side pool, N=5 swings, 100-bar map); session in {LONDON} (positive-expectancy sessions);  hard-block sessions {ASIAN, NY_CLOSE, NY_OVERLAP}; prefer nearest-below pool == EQUAL LOW (stop-cluster magnet); require pool-distance gap in 1.0-2.0 ATR bucket (conviction filter); probe_direction == UP_PROBE (Ghost 202 SELL reversal only).
+
+==============================================================================

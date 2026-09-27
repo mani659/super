@@ -1,0 +1,144 @@
+================================================================================
+CAB (cab_super, V1) PARAMETER SWEEP -- FINDINGS REPORT
+Generated: 2026-09-21 21:50:01
+================================================================================
+
+STEP 1 -- DATA EXTRACTION & CLEANING
+  mt5 exports : ReportHistory-474167713.html, archive_20260816/ReportHistory-474167713.html
+  cab_managed closed positions (deduped): 579  (raw 579)
+  date range  : 2026-08-07 11:00:25 -> 2026-09-18 15:00:29 (UTC)
+  symbols     : AUDNZDm, BTCUSDm, ETHUSDm, EURGBPm, EURUSDm, GBPUSDm, USDJPYm, USOILm, USTECm, XAGUSDm, XAUUSDm
+  BUY=281  SELL=298
+  baseline    : WR 29.5%  avg $-0.549  tot $-317.72
+  ATR reconstruction: |entry-SL|/atr_mult (per-symbol mults from config.json)
+  NOTE: cab_super's watch-layer close sends NO comment, so OSI/REAPER/
+        HARVESTER are not distinguishable in MT5 for this period --
+        see Step 3 mechanism table for the inferred split.
+
+STEP 2 -- REGIME STRATIFICATION (weekly Gold net move) + CLUSTERS
+  week          gold_net$  fills
+  2026-08-10        -9.08    133
+  2026-08-17        68.18     59
+  2026-08-24       -54.05    145
+  2026-08-31        44.02     70
+  2026-09-07       -37.06     81
+  2026-09-14         8.46     81
+
+  regime          fills     WR%   avg_pnl   tot_pnl
+  RANGING_GOLD      365    25.8    -1.107   -404.05
+  MIXED             214    36.0     0.403     86.33
+  [HIGH_MOVE   ]    274    33.6     0.427    117.05
+  [LOW_MOVE    ]    295    25.4    -1.464   -431.88
+  NOTE: no week cleared |net|>100 -> TRENDING_GOLD empty; relative
+        median split shown in brackets and used throughout.
+
+  regime x cluster baseline (WR% / avg_pnl / n):
+  cluster        RANGING_GOLD            MIXED        HIGH_MOVE         LOW_MOVE
+  METALS        73/  26/ -2.68    32/  34/ -1.29    44/  32/ -0.03    60/  27/ -3.84
+  CRYPTO        64/  33/ -1.55    47/  49/  1.61    55/  49/  1.53    52/  29/ -2.09
+  INDICES       69/  28/ -1.11    40/  40/  1.86    52/  37/  1.35    55/  27/ -1.27
+  FX           159/  22/ -0.21    95/  28/ -0.24   123/  26/ -0.30   128/  23/ -0.18
+
+STEP 3 -- HOLDING TIME & EXIT MECHANISM
+  mechanism             n    WR%   avg_pnl   tot_pnl avg_hold_h
+  MANAGED_WATCHER     386   24.9    -1.942   -749.56       8.72
+  OSI                  21    4.8    -1.335    -28.03       4.76
+  REVERSAL            129   27.1    -3.479   -448.77      12.61
+  SL_HIT               43   90.7    21.131    908.64      12.87
+
+  hold-time by mechanism x direction:
+  mechanism         dir      n    WR%   avg_pnl med_hold_h
+  MANAGED_WATCHER   BUY    177   25.4    -1.063       5.00
+  MANAGED_WATCHER   SELL   209   24.4    -2.686       4.00
+  OSI               BUY     11    9.1    -0.051       4.00
+  OSI               SELL    10    0.0    -2.747       4.00
+  REVERSAL          BUY     71   31.0    -2.966       4.00
+  REVERSAL          SELL    58   22.4    -4.106       4.00
+  SL_HIT            BUY     22   86.4    11.810       8.38
+  SL_HIT            SELL    21   95.2    30.896       3.83
+
+  hold-time by mechanism x regime (avg_pnl / n):
+  mechanism             RANGING_GOLD           MIXED       HIGH_MOVE        LOW_MOVE
+  MANAGED_WATCHER      -1.88/250       -2.05/136       -2.10/160       -1.85/219    
+  OSI                  -1.33/21                    -   -1.33/21                    -
+  REVERSAL             -6.20/68        -0.44/61        -1.98/69        -5.38/58     
+  SL_HIT               19.85/26        23.09/17        25.75/24        15.90/18     
+
+  winner vs loser mechanism mix (% of cohort):
+    WINNERS  MANAGED_WATCHER=56%  SL_HIT=23%  REVERSAL=20%  OSI=1%
+    LOSERS   MANAGED_WATCHER=71%  REVERSAL=23%  OSI=5%  SL_HIT=1%
+
+  NOTE: SL_HIT here is NOT a losing cohort -- CAB trails its SL (PROTECTOR
+        to BE+, HARVESTER trail), so an SL fill that was walked up into
+        profit still carries an '[sl ...]' exit comment. Read SL_HIT as
+        'trailing-stop exit', the profitable exit path. The un-tagged
+        MANAGED_WATCHER cohort is where the losses concentrate.
+
+STEP 4 -- H4 ATR SWEEP (XAUUSDm / Gold only -- thresholds are Gold-scale)
+  gold trades: 47  (atr reconstructed as |entry-SL|/2.5)
+  gold ATR distribution: min=22.4 p25=31.5 med=33.7 p75=37.1 max=42.6
+  NOTE: current Gold ATR runs far above the literal 5-20 grid, so that
+        grid does not discriminate here. A data-driven grid (ATR
+        quantiles) is run first; the literal grid follows for reference.
+  sweep grid: [5, 7, 9, 11, 13, 15, 17, 20, 22.4, 31.0, 33.0, 34.4, 38.1]
+    thr  fills     WR%   avg_pnl   tot_pnl  BUY_avg  SEL_avg  RANGING_GO       MIXED   HIGH_MOVE    LOW_MOVE
+      5     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+      7     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+      9     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+     11     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+     13     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+     15     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+     17     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+     20     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+   22.4     47    29.8    -0.255    -11.97    1.480   -1.656      -1.069       1.875       3.928      -2.851
+   31.0     37    24.3    -5.344   -197.74    0.674  -10.460      -6.871      -1.221      -1.571      -7.641
+   33.0     27    18.5    -6.862   -185.28    1.898  -13.871      -9.884      -0.818      -1.318     -12.010
+   34.4     19    26.3    -5.089    -96.69    7.872  -14.515      -9.294       2.120       0.460     -12.719
+   38.1     10    30.0    -5.455    -54.55    7.640  -14.185     -14.189      14.923       2.340     -13.250
+
+STEP 5 -- SESSION WINDOW SWEEP (UTC; CAB blocks 00:00-11:59)
+  window                        fills     WR%   avg_pnl  BUY_avg  SEL_avg
+  All unblocked (baseline)        409    28.4    -0.165   -1.016    0.633
+  Remove NY_OVERLAP (12-16)       285    26.0    -0.767   -1.023   -0.531
+  Keep NY_CLOSE+late (16-24)      285    26.0    -0.767   -1.023   -0.531
+  Keep 12-16 UTC only             124    33.9     1.219   -0.999    3.367
+
+  by regime (avg_pnl / n):
+  window                          RANGING_GOLD           MIXED       HIGH_MOVE        LOW_MOVE
+  All unblocked (baseline)       -0.49/290        0.63/119        0.67/179       -0.77/221    
+  Remove NY_OVERLAP (12-16)      -0.44/200       -1.54/85        -2.01/131        0.43/146    
+  Keep NY_CLOSE+late (16-24)     -0.44/200       -1.54/85        -2.01/131        0.43/146    
+  Keep 12-16 UTC only            -0.60/90         6.03/34         8.00/48        -3.11/75     
+
+STEP 6 -- BUY vs SELL STABILITY (per calendar week)
+  week          BUYn  BUY_WR  BUY_avg  SELn  SEL_WR  SEL_avg  gap_pp  gold_net
+  2026-08-03       6    50.0    2.518     4    25.0   -4.500    25.0       nan
+  2026-08-10      63    34.9   -0.541    70    34.3   -2.232     0.6     -9.08
+  2026-08-17      28    42.9    5.017    31    22.6   -5.501    20.3     68.18
+  2026-08-24      67    35.8   -0.980    78    38.5    2.371    -2.6    -54.05
+  2026-08-31      38    34.2   -1.166    32    18.8    2.254    15.5     44.02
+  2026-09-07      38    13.2   -1.866    43    25.6   -0.546   -12.4    -37.06
+  2026-09-14      41    19.5   -1.955    40    12.5   -1.675     7.0      8.46
+  weeks BUY>SELL: 5   weeks SELL>BUY: 2
+  BUY-SELL gap vs Gold weekly net: corr = +0.93 (+ = BUY leads when Gold rises).
+
+STEP 7 -- M5 CONTEXT ANALYSIS
+  M5 context matched to only 0 trades (<30).
+  M5_CONTEXT logging began W8 and only covers a few days of the live
+  log, which post-dates this MT5 export's window. SKIPPED per the
+  no-extrapolation rule. Re-run once the export covers the M5 period.
+
+STEP 8 -- FINDINGS SUMMARY
+  * Best H4 ATR floor (>5 fills/week): ATR>=5 -> n=47, WR 29.8%, avg $-0.255
+    (ATR is INVERTED for CAB Gold entries: raising the floor above ~31
+     collapses avg P&L to -$5/tr -- CAB does worst when Gold is most
+     volatile, the opposite of the Ghost ATR mindset.)
+  * Best session window: Keep 12-16 UTC only (avg $1.219, n=124)
+  * BUY/SELL all-time: BUY 31.0%WR $-0.496 | SELL 28.2%WR $-0.598
+    gap = 2.8 pp; BUY-led, 5 of 7 weeks share that lead
+  * Theoretical max on Gold (best ATR + best session): n=12, WR 50.0%, avg $11.404, tot $136.85
+  * Mechanisms: exit mix is dominated by MANAGED_WATCHER (untagged) and
+    SL_HIT because the watch layer does not write close comments.
+    Distinguishing OSI/REAPER/HARVESTER requires an export covering
+    the log window, or re-enabling the close-comment field.
+

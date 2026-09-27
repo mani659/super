@@ -140,6 +140,38 @@ have now been evaluated against W6 data — see status updates above.
 | F14 | Bot-instrument fit matrix (early, n=9–20 per symbol): BTCUSDm (+$5.87/tr, 84.6% WR), XAUUSDm (+$22.20/tr, 88.9% WR), XAGUSDm (+$4.46/tr, 45.5% WR) are positive. EURGBPm (-$0.20/tr, 18.2% WR), USDJPYm (-$0.33/tr, 33.3% WR), USOILm (-$0.47/tr, 46.2% WR) are marginal negative. | n=103 W4+W5 by symbol | REGISTERED. Insufficient n per symbol for Gate 5 lock. Continue accumulating. |
 | F16 | USTECm SuperTrend three consecutive negative weeks (W6 16.7% WR, W8 mixed negative, W9 28.6% WR n=7). Disable trigger met. | W6/W8/W9 data | IMPLEMENTED W10 — removed from config.json symbols. |
 
+### New Findings — Sep 22-23 2026 Research Session
+
+F-NEW-1 | Ghost liquidity gap 1.0-2.0 ATR |
+  Within REVERSAL_LIKELY classified arms, the pool distance
+  gap between nearest sell-side and buy-side liquidity in the
+  1.0-2.0 ATR range produces WR 53.3%, avg +$0.503 (n=60).
+  Gaps outside this range are negative. Non-monotonic —
+  both too-small and too-large gaps underperform.
+  Evidence: research/ghost_liquidity_map_results.txt Step 3 Table D.
+  Status: IMPLEMENTED W10 as Phase 3 liquidity gate.
+  Monitor: GHOST_LIQ_GATE_PASS avg_pnl W11.
+
+
+F-NEW-2 | SuperTrend hold time structural finding |
+  2-6h trades: WR 74.2%, avg +$5.021 (n=31).
+  0-2h trades: WR 36.1%, avg -$0.410 (n=327).
+  327 of 358 prior trades (91%) closed under 2h via
+  DECAYING_TIMEOUT. Exit architecture was destroying
+  the strategy's genuine edge.
+  Evidence: research/supertrend_sweep_results.txt Step 6.
+  Status: IMPLEMENTED W10 (decaying_tolerance_bars 1→3).
+  Monitor: pct_over_2h metric W11.
+
+
+F-NEW-3 | CAB momentum continuation finding |
+  BUY/SELL gap correlates +0.93 with Gold weekly direction.
+  SL_HIT (trailing stop) exits: WR 90.7%, avg +$21.13.
+  CAB is functioning as momentum continuation, not reversal.
+  Evidence: research/cab_sweep_results.txt Steps 3 and 6.
+  Status: PARTIAL — Track A wider SL implemented W10.
+  Track B order block shadow active W11.
+
 ---
 
 ## 4. Hypothesis Registry
@@ -162,6 +194,7 @@ have now been evaluated against W6 data — see status updates above.
 | **H22** | Ghost NY session drag hypothesis. W7 Ghost P&L by session: ASIAN +$0.36/tr, LONDON +$0.09/tr, NY_CLOSE -$0.98/tr, NY_OVERLAP -$2.32/tr. Directionally consistent with retired F2/F7 (NY problematic in W4). Session tags are not regime-conditional — potentially more stable than H4 direction as a predictor. | ✅ IMPLEMENTED W10 — gate blocks probe arming 12:00–15:59 UTC. Logs GHOST_ARM_BLOCKED_SESSION. Test T21 added, 21/21 passing. |
 | H17 | Intra-ASIAN time-of-day effect: 02:00-04:00 UTC better than 00:00-01:00 UTC within Ghost ASIAN session. | REGISTERED — thin sample | Accumulate across multiple weeks before evaluation. |
 | H18 | Early R-velocity as Ghost loss predictor: positions going negative within 30 minutes have elevated loss rate. KR already computes r_velocity for registered theses. | REGISTERED — not yet logged per fill | Add 30-minute outcome checkpoint to sniper audit log before evaluation. |
+| H-OB-1 | CAB Track B order block entry: H4 order block entries (last opposite candle before impulsive move) catch momentum continuation at move origin with better RR than two-bar inversion. Shadow implementation: magic 999666, cab_ob_shadow.py. Activation gate: 30+ virtual fills + positive avg R. | SHADOW MODE W11. Earliest live consideration W13. | Continue shadow logging; run research/cab_ob_shadow_analysis.py after 30+ fills. |
 
 ---
 
