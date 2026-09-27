@@ -3,6 +3,7 @@ from typing import List, Optional
 from v2.core.data_models import TradeSignal
 from v2.core.knowledge_register import KnowledgeRegister
 from v2.execution.mt5_gateway import MT5Gateway
+from v2.execution.risk_guard import RiskGuard, money_per_price_unit
 
 logger = logging.getLogger("OrderRouter")
 
@@ -24,7 +25,20 @@ class OrderRouter:
         self.assumed_risk_per_trade_pct = 1.0 
         
         # Raw Logging Mode: Bypasses all risk filters to allow edge validation
+        # (audit Sep 28 2026: this early-return also bypasses the risk-cost
+        # guard below, so flipping raw_logging_mode on blinds guard
+        # measurement entirely — no CSV rows, no vetoes. Keep False while
+        # the guard's log-mode week is being measured.)
         self.raw_logging_mode = False
+
+        # risk-cost-guard (Sep 27 2026): passive cost/risk filter, default mode
+        # "off" so behaviour is unchanged until config/config.json turns it on.
+        # Wired by the runner via attach_risk_guard(); None means "not present".
+        self.risk_guard: Optional[RiskGuard] = None
+
+    def attach_risk_guard(self, guard: RiskGuard) -> None:
+        """Runner-side wiring so the router stays constructible without config."""
+        self.risk_guard = guard
 
     def route_signal(self, signal: TradeSignal, current_drawdown_pct: float, max_drawdown_pct: float) -> bool:
         """
@@ -70,6 +84,17 @@ class OrderRouter:
                 )
                 return False
                 
+        # 2b. risk-cost-guard (Sep 27 2026): cost-of-stop and per-trade /
+        # per-symbol risk. Veto only — never modifies order math. In modes
+        # "off"/"log" this always returns allow=True.
+        if self.risk_guard is not None:
+            allow, reason, _detail = self.risk_guard.evaluate(signal)
+            if not allow:
+                logger.warning(
+                    f"[ROUTER VETO] {signal.symbol} | RISK_GUARD | {reason}"
+                )
+                return False
+
         logger.info(f"[ROUTER APPROVED] {signal.symbol} via {signal.bot_name}")
         return True
 
@@ -91,10 +116,13 @@ class OrderRouter:
             if risk_distance <= 0:
                 return self.assumed_risk_per_trade_pct
             si = self.gateway.symbol_info(pos.symbol)
-            if si is None or si.point <= 0 or si.trade_tick_size <= 0:
+            if si is None or si.point <= 0:
                 return self.assumed_risk_per_trade_pct
-            point_value = si.trade_tick_value / (si.trade_tick_size / si.point)
-            risk_money = (risk_distance / si.point) * point_value * float(pos.volume)
+            # risk-cost-guard: single canonical derivation, shared with RiskGuard.
+            usd_per_price_unit = money_per_price_unit(si)
+            if usd_per_price_unit <= 0:
+                return self.assumed_risk_per_trade_pct
+            risk_money = risk_distance * usd_per_price_unit * float(pos.volume)
             return (risk_money / equity) * 100.0
         except Exception:
             return self.assumed_risk_per_trade_pct

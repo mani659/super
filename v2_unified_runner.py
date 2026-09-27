@@ -30,6 +30,11 @@ from v2.execution.mt5_gateway import MT5Gateway
 from v2.execution.failover_heartbeat import FailoverHeartbeat
 from v2.execution.order_router import OrderRouter
 from v2.execution.trade_manager import TradeManager
+# Sep 27 2026 authorized change set (V2 only):
+#   R1 inverted_shadow  — mirrors Ghost's signals, places no orders
+#   R3 risk_guard       — cost-of-stop / per-trade / per-symbol entry veto
+from v2.execution.risk_guard import RiskGuard, load_risk_guard_config
+from v2.execution.inverted_shadow import InvertedGhostShadow
 
 # V2 Bot Modules
 from v2.bots.supertrend_bot import SuperTrendBot, SuperTrendConfig
@@ -249,7 +254,10 @@ def main():
         if os.environ.get(_env):
             account_cfg[_key] = os.environ[_env]
 
-    if not gateway.initialize(path=account_cfg.get("mt5_path") or args.mt5_path):
+    if args.mt5_path:
+        account_cfg["mt5_path"] = args.mt5_path
+
+    if not gateway.initialize(path=account_cfg.get("mt5_path")):
         logger.error("MT5 Initialization failed. Exiting.")
         return
 
@@ -301,6 +309,21 @@ def main():
     
     oracle = MarketOracle(gateway, kr, all_symbols)
     router = OrderRouter(gateway, kr)
+
+    # ── R3: cost-aware risk guard ────────────────────────────────────────────
+    # Default mode is "off" in config, so this is a no-op until config.json sets
+    # risk_guard.mode to "log" (measure, never veto) or "enforce".
+    risk_guard = RiskGuard(gateway, kr, SWITCHES_CONFIG_PATH)
+    router.attach_risk_guard(risk_guard)
+    _rg = load_risk_guard_config(SWITCHES_CONFIG_PATH)
+    logger.info(
+        f"RISK_GUARD_ACTIVE | mode={_rg['mode']} | "
+        f"max_cost_fraction={100*_rg['max_cost_fraction']:.2f}% | "
+        f"min_stop_distance={_rg['min_stop_distance']} | "
+        f"min_stop_atr_mult={_rg['min_stop_atr_mult']} | "
+        f"max_risk_per_trade={_rg['max_risk_per_trade_pct']}% | "
+        f"max_symbol_risk={_rg['max_symbol_risk_pct']}%"
+    )
     
     st_magics = {int(v["magic_number"]) for v in symbols_cfg.values() if "magic_number" in v}
     manager = TradeManager(gateway, kr, st_magics=st_magics)
@@ -314,12 +337,59 @@ def main():
             logger.warning(f"No magic number for {sym} in config.json, skipping SuperTrend.")
             continue
         magic = int(sym_cfg["magic_number"])
-        cfg = SuperTrendConfig(symbol=sym, magic_number=magic)
+        # ── ST config wiring (Sep 27 2026, authorized change R2) ─────────────
+        # Scope is deliberately narrow:
+        #   risk_percent : V1 PARITY. unified_runner.py:418 already reads this key
+        #     in V1; V2 ignored it, so every ST symbol ran a hard-coded 1.0%.
+        #     Wiring it de-risks BTCUSDm/ETHUSDm to their configured 0.5% and
+        #     leaves the rest at 1.0%.
+        #   st_sl_multiplier / st_tp_multiplier : OPT-IN overrides. NOTE the
+        #     pre-existing config keys `sl_multiplier`/`tp_multiplier` are NOT the
+        #     ones wired here, on purpose — V1 does not read them for SuperTrend
+        #     either, so binding them would silently widen every BTC/ETH/XAG stop
+        #     from 2.0x to 3.0xATR and their TP from 5.0x to 6.0xATR with no
+        #     evidence behind it. Only XAUUSDm sets st_sl_multiplier, at 2.5, which
+        #     is the single gold-scoped change the review called for. The ATR here
+        #     is ATR(M15) — the ENTRY log line tags the stop `SL_ATR=M15` — so 2.5
+        #     is a ~$17 stop on gold against the ~$13.69 the book had been running.
+        #   time_stop_hours : OPT-IN, default 0.0 = OFF, and left off on purpose.
+        #     The 2-6h bleed that motivated a time stop is a CAB-book result; on
+        #     ST's own book the 2-6h bucket is its BEST (n=31, +$5.02/trade), so
+        #     adding a time stop here would cut the profitable cohort.
+        #   m1_timing_probe : MEASURE-ONLY, default False.
+        cfg = SuperTrendConfig(
+            symbol=sym,
+            magic_number=magic,
+            risk_percent=float(sym_cfg.get("risk_percent", 1.0)),
+            sl_multiplier=float(sym_cfg.get(
+                "st_sl_multiplier", SuperTrendConfig.sl_multiplier)),
+            tp_safety_multiplier=float(sym_cfg.get(
+                "st_tp_multiplier", SuperTrendConfig.tp_safety_multiplier)),
+            time_stop_hours=float(sym_cfg.get("time_stop_hours", 0.0)),
+            m1_timing_probe=bool(sym_cfg.get("m1_timing_probe", False)),
+        )
         st_bots.append(SuperTrendBot(cfg, gateway, router, kr))
+        logger.info(
+            f"ST_CONFIG_EFFECTIVE | {sym} | risk_pct={cfg.risk_percent} | "
+            f"sl_mult={cfg.sl_multiplier} | tp_mult={cfg.tp_safety_multiplier} | "
+            f"time_stop_h={cfg.time_stop_hours} | m1_probe={cfg.m1_timing_probe}"
+        )
 
     # Ghost configurations (XAUUSDm)
     ghost_cfg = GhostConfig(symbol="XAUUSDm")
     ghost_bot = GhostBot(ghost_cfg, gateway, router, kr)
+
+    # ── R1: inverted-Ghost shadow ────────────────────────────────────────────
+    # Places no orders. Default enabled=false in config.
+    shadow = InvertedGhostShadow(gateway, SWITCHES_CONFIG_PATH)
+    ghost_bot.attach_shadow_tracker(shadow)
+    _sh = shadow._cfg
+    logger.info(
+        f"INVERTED_SHADOW_ACTIVE | enabled={_sh['enabled']} | "
+        f"wide_mult={_sh['wide_mult']} | "
+        f"min_stop_distance={_sh['min_stop_distance']} | "
+        f"max_hold_minutes={_sh['max_hold_minutes']}"
+    )
 
     # CAB configurations
     cab_bots = []
@@ -432,6 +502,19 @@ def main():
                     )
             except Exception as e:
                 logger.error(f"Ghost cycle error: {e}", exc_info=True)
+
+            # ── R1: advance the inverted-Ghost shadow on the live gold price ──
+            # Fail-safe: a shadow fault must never take down the trading loop.
+            # (Audit Sep 28 2026: tick UNCONDITIONALLY. on_signal() already
+            # refuses NEW legs while disabled, but open legs must keep
+            # resolving or they stall until re-enable. tick() is a no-op
+            # with no open legs, so this costs one stat call per loop.)
+            try:
+                _gt = gateway.symbol_info_tick(ghost_cfg.symbol)
+                if _gt:
+                    shadow.tick((float(_gt.bid) + float(_gt.ask)) / 2.0)
+            except Exception as e:
+                logger.debug(f"inverted shadow tick error: {e}")
                 
             # CAB (needs H4 data)
             # fix-switches (V1 parity): V1 gates CAB in the RUNNER, before the bot is
@@ -496,10 +579,39 @@ def main():
                         "unified", "EQUITY_HEARTBEAT",
                         r_multiple=round(acc.profit / max(acc.balance, 1), 4),
                     )
+                if shadow._cfg.get("enabled") or \
+                        shadow.stats.get("open_legs", 0) > 0:
+                    _st = shadow.stats
+                    logger.info(
+                        f"INVERTED_SHADOW_STATS | signals={_st['signals']} "
+                        f"resolved={_st['resolved']} open={_st['open_legs']} "
+                        f"dropped={_st['dropped']} skipped={_st['skipped']}"
+                    )
                 last_heartbeat_time = time.time()
                 
             if time.time() - last_isolation_check > 300:
                 check_magic_isolation_v2(gateway, config_data)
+
+                # Weekly-conformance telemetry (Sep 27 2026): one line per check so
+                # the change set's own counters are readable from the log without
+                # grepping the whole book. This is the week-1 acceptance instrument.
+                try:
+                    _rg2 = load_risk_guard_config(SWITCHES_CONFIG_PATH)
+                    logger.info(
+                        f"CONFORMANCE_SNAPSHOT | risk_guard_mode={_rg2['mode']} | "
+                        f"ghost202_switch={load_switches(SWITCHES_CONFIG_PATH)['ghost_grid']['202']} | "
+                        f"ghost201_switch={load_switches(SWITCHES_CONFIG_PATH)['ghost_grid']['201']} | "
+                        f"shadow_enabled={shadow._cfg.get('enabled')} | "
+                        f"shadow_signals={shadow.stats['signals']} | "
+                        f"shadow_resolved={shadow.stats['resolved']} | "
+                        f"st_gold_sl_mult={next((b.config.sl_multiplier for b in st_bots if b.config.symbol == 'XAUUSDm'), 'n/a')} | "
+                        f"st_gold_time_stop_h={next((b.config.time_stop_hours for b in st_bots if b.config.symbol == 'XAUUSDm'), 'n/a')} | "
+                        f"cab_enabled={load_switches(SWITCHES_CONFIG_PATH)['cab_enabled']} | "
+                        f"equity={acc.equity if acc else 0.0:.2f}"
+                    )
+                except Exception as _ce:
+                    logger.debug(f"conformance snapshot error: {_ce}")
+
                 last_isolation_check = time.time()
 
             # Sleep to maintain ~1 second loop

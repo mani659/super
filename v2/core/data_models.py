@@ -31,11 +31,17 @@ class TradeSignal:
     symbol: str
     bot_name: str
     magic_number: int
-    order_type: str       # "BUY" or "SELL"
+    order_type: str       # "BUY" or "SELL" (bots pass the mt5 int in practice)
     sl_price: float
     tp_price: float = 0.0
     layer_depth: int = 1
     context: str = ""     # e.g., "SNIPER_201"
+    # risk-cost-guard (Sep 27 2026): optional expected fill price and volume so
+    # OrderRouter's RiskGuard can compute stop distance, spread-cost ratio and
+    # proposed risk-in-%-of-equity BEFORE the order is sent. Both default to 0,
+    # which the guard reads as "unmeasured" rather than "zero risk".
+    price: float = 0.0
+    volume: float = 0.0
     
 @dataclass
 class TradeThesis:

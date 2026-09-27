@@ -74,6 +74,14 @@ class GhostBot:
         # Ghost Cache state
         self.ghost_cache: Optional[GhostCache] = None
 
+        # inverted-shadow (Sep 27 2026): optional read-only mirror tracker.
+        # Set by the runner via attach_shadow_tracker(). Never affects orders.
+        self.shadow_tracker = None
+
+    def attach_shadow_tracker(self, tracker) -> None:
+        """Runner-side wiring. The tracker places no orders and is fail-safe."""
+        self.shadow_tracker = tracker
+
     def _get_atr(self, df: pd.DataFrame, n: int = 14) -> float:
         """Helper to compute ATR precisely as V1 did."""
         df = df.copy()
@@ -335,6 +343,33 @@ class GhostBot:
                           
                 fill_price = tick.bid if dir_rev == mt5.ORDER_TYPE_SELL else tick.ask
 
+                # inverted-shadow (Sep 27 2026): mirror this signal. Deliberately
+                # placed at the SIGNAL point, before the gates below, so the shadow
+                # sample is not filtered by the leg cap, the spread guard, the
+                # router's vetoes or the enable switches. Places no order.
+                # (Audit Sep 28 2026: defensive `or 0.0` on every float — a KR
+                # outage leaves atr/conviction None, and without this the arg
+                # evaluation itself would raise BEFORE on_signal's guards, so
+                # the signal would vanish outside the skipped counter. Falsy
+                # entry/stop still lands in skipped via on_signal's guards.)
+                if self.shadow_tracker is not None:
+                    try:
+                        self.shadow_tracker.on_signal(
+                            real_side=(1 if dir_rev == mt5.ORDER_TYPE_BUY else -1),
+                            entry_price=float(fill_price or 0.0),
+                            real_stop=float(sl_rev or 0.0),
+                            atr=float(atr or 0.0),
+                            conviction=float(bs_conv or 0.0),
+                            symbol=self.config.symbol,
+                            meta={"probe": self.armed,
+                                  "h4": self.arming_h4_direction,
+                                  "regime": self.arming_m15_regime,
+                                  "conviction": round(float(bs_conv or 0.0), 2),
+                                  "adx": round(float(bs_adx or 0.0), 2)},
+                        )
+                    except Exception as _se:
+                        logger.debug(f"inverted shadow hook error: {_se}")
+
                 # Gate Logic
                 gate_202 = not (bs_adx > self.config.gate_202_adx_block or bs_conv > self.config.gate_202_conv_block)
                 gate_201 = True  # Scalp always open
@@ -405,7 +440,11 @@ class GhostBot:
                         bot_name="GhostSniperV2",
                         magic_number=sig["magic"],
                         order_type=sig["type"],
-                        sl_price=sig["sl"]
+                        sl_price=sig["sl"],
+                        # risk-cost-guard: lets OrderRouter price the stop
+                        # against the live spread before the order is sent.
+                        price=float(fill_price),
+                        volume=float(self.config.volume),
                     )
                     
                     if self.router.route_signal(ts, current_dd, max_dd):

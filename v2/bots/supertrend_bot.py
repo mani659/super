@@ -60,6 +60,26 @@ class SuperTrendConfig:
     er_dead: float = 0.20
     er_bars_for_dead: int = 3
     decaying_tolerance_bars: int = 1
+    # gold stop sizing (Sep 27 2026, authorized change R2). NOTE the ATR here is
+    # ATR(M15), not ATR(M30): the ENTRY log line tags the stop `SL_ATR=M15`, and
+    # `sl_multiplier` multiplies that. So 2.5 means a stop of 2.5 x ATR(M15) ~ $17
+    # on gold, against the 2.0 x ATR(M15) ~ $13.69 the book actually ran.
+    #   time_stop_hours : hard maximum hold. 0.0 = OFF, and OFF IS THE INTENDED
+    #     SETTING HERE — do not turn this on without new evidence.
+    #     The 2-6h bleed that motivated a time stop is a CAB-book result (392 of
+    #     907 CAB trades, 10.5% hit rate, the largest loss bucket). On ST's OWN
+    #     book the 2-6h bucket is its BEST (n=31, +$5.02/trade, R=0.83) and the
+    #     0-2h bucket is the weak one (-$0.41/trade, n=327). So a time stop on ST
+    #     would cut the profitable cohort. Flagged rather than silently applied:
+    #     this is the one recommendation in the set that does not survive transfer
+    #     from the book it was measured on.
+    #   m1_timing_probe : MEASURE-ONLY. Logs what an M1 pullback entry would have
+    #     saved/gained versus the immediate market fill, without changing
+    #     execution. Staged deliberately: an execution-delay state machine is a
+    #     much larger blast radius than a log line, so week 1 measures the offset
+    #     and week 2 decides whether to implement it.
+    time_stop_hours: float = 0.0
+    m1_timing_probe: bool = False
     # Regime urgency modifiers (V1 values)
     regime_exhaustion_si_penalty: float = 0.10
     regime_trending_with_si_bonus: float = 0.05
@@ -732,10 +752,25 @@ class SuperTrendBot:
                 self.trade_contexts[pos.ticket] = ctx
 
             tf_secs = self._timeframe_seconds()
-            bars_held = max(
-                0,
-                int((datetime.now() - ctx.entry_time).total_seconds() / tf_secs)
-            )
+            held_secs = (datetime.now() - ctx.entry_time).total_seconds()
+            bars_held = max(0, int(held_secs / tf_secs))
+
+            # gold-m30 time stop (R2). Hard cap on hold, applied BEFORE the SI/ER
+            # state machine. 0.0 disables it entirely and 0.0 is the intended
+            # setting: the evidence for a time stop comes from the CAB book, not
+            # this one (see the field comment in SuperTrendConfig).
+            if self.config.time_stop_hours > 0:
+                held_h = held_secs / 3600.0
+                if held_h >= self.config.time_stop_hours:
+                    logger.info(
+                        f"  #{pos.ticket} TIME_STOP | held={held_h:.2f}h "
+                        f">= {self.config.time_stop_hours:.2f}h"
+                    )
+                    if self._close_position(
+                        pos, f"TIME_STOP|{held_h:.2f}h"
+                    ):
+                        self.trade_contexts.pop(pos.ticket, None)
+                    continue
 
             si = self._compute_signal_integrity(ctx, supertrends, regime_data, df)
             er = self._compute_efficiency_ratio(df, bars=max(2, min(bars_held, 8)))
@@ -963,12 +998,42 @@ class SuperTrendBot:
 
         order_type = mt5.ORDER_TYPE_BUY if is_buy else mt5.ORDER_TYPE_SELL
 
+        # gold-m30 M1 timing probe (R2, MEASURE ONLY). On an M30 signal, look at
+        # the last few M1 bars and record what entering on the most recent
+        # pullback would have cost or saved versus the immediate market fill.
+        # Nothing below changes the order that is actually sent.
+        if self.config.m1_timing_probe:
+            try:
+                _m1 = self.gateway.copy_rates_from_pos(
+                    self.config.symbol, mt5.TIMEFRAME_M1, 0, 5
+                )
+                if _m1 is not None and len(_m1) >= 3:
+                    _m1 = pd.DataFrame(_m1)
+                    if is_buy:
+                        _ref = float(_m1["low"].iloc[-3:].min())
+                    else:
+                        _ref = float(_m1["high"].iloc[-3:].max())
+                    _offset = (ref_price - _ref) if is_buy else (_ref - ref_price)
+                    _bps = (abs(_offset) / ref_price * 10_000.0) if ref_price else 0.0
+                    logger.info(
+                        f"ST_M1_TIMING_PROBE | {self.config.symbol} | "
+                        f"dir={'BUY' if is_buy else 'SELL'} | "
+                        f"signal_ref={ref_price:.5f} | m1_pullback_ref={_ref:.5f} | "
+                        f"offset={_offset:+.5f} | offset_bps={_bps:.2f} | "
+                        f"would_be_better={'YES' if _offset > 0 else 'NO'}"
+                    )
+            except Exception as _m1e:
+                logger.debug(f"M1 timing probe error: {_m1e}")
+
         ts = TradeSignal(
             symbol=self.config.symbol,
             bot_name="SuperTrendBotV2",
             magic_number=self.config.magic_number,
             order_type=order_type,
-            sl_price=sl
+            sl_price=sl,
+            # risk-cost-guard: stop distance vs live spread, and proposed risk.
+            price=float(ref_price),
+            volume=float(volume),
         )
         if not self.router.route_signal(ts, current_dd, max_dd):
             return False
