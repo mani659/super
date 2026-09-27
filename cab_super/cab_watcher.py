@@ -755,10 +755,21 @@ def manage_fluid_logic():
                 if time_held_seconds < 7200:  # within first 2 hours
                     if _close_position(pos, f"IMMEDIATE_EXIT|R{current_r:+.2f}|held_{int(time_held_seconds/60)}min"):
                         done.add("IMMEDIATE_EXIT")
+                        # Track A exit-fix telemetry (Sep 26 2026): record SL
+                        # distance in price points. (Prior sl_dist_r divided
+                        # the SL distance by itself and always read 1.0.)
+                        # Compares 3.5x vs 2.5x room at IMMEDIATE_EXIT time.
+                        try:
+                            sym_info = _api().symbol_info(pos.symbol)
+                            _sl_dist_r = round(abs(pos.price_open - pos.sl) / sym_info.point, 1) \
+                                if sym_info else round(abs(pos.price_open - pos.sl), 5)
+                        except Exception:
+                            _sl_dist_r = "n/a"
                         logging.warning(
                             f"  * IMMEDIATE_EXIT #{pos.ticket} | "
                             f"R={current_r:+.2f} | "
                             f"held={int(time_held_seconds/60)}min | "
+                            f"sl_dist_pts={_sl_dist_r} | "
                             f"thesis not confirmed"
                         )
                         continue

@@ -424,6 +424,9 @@ def supertrend_thread(gateway: MT5Gateway, shared: SharedState,
                 si_weight_regime=sym_cfg.get("si_weight_regime", 0.25),
                 si_weight_adx=sym_cfg.get("si_weight_adx", 0.20),
                 si_weight_volume=sym_cfg.get("si_weight_volume", 0.15),
+                decaying_tolerance_bars=sym_cfg.get(
+                    "decaying_tolerance_bars",
+                    gs.get("decaying_tolerance_bars", 3)),
                 max_lot_demo_cap=gs.get("st_max_lot_demo_cap", 0.01),
             )
             bot = SuperTrendBot(cfg, gateway=gateway)
@@ -584,7 +587,8 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
                     daily_pairs, today = 0, date.today()
 
                 tick  = gateway.symbol_info_tick(gh.SYMBOL)
-                rates = gateway.copy_rates_from_pos(gh.SYMBOL, mt5.TIMEFRAME_M1, 0, 50)
+                # Phase 3 liquidity gate needs a 100-bar M1 map (was 50)
+                rates = gateway.copy_rates_from_pos(gh.SYMBOL, mt5.TIMEFRAME_M1, 0, 100)
                 if not tick or rates is None or len(rates) < 20:
                     stop.wait(GHOST_INTERVAL)
                     continue
@@ -822,6 +826,29 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
                             ghost_cache = None
                         else:
                             # Fire legs via existing send_order
+                            # Phase 3 liquidity gate (ghost-phase3-liquidity-gate)
+                            # Evidence: research/ghost_liquidity_map_results.txt
+                            # Step 3 Table D — gap 1.0-2.0 bucket: n=60,
+                            # WR 53.3%, avg +$0.503
+                            liq = gh._get_liquidity_gap(
+                                current_price, atr,
+                                rates.tolist() if hasattr(rates, "tolist") else rates)
+
+                            if not gh._evaluate_liquidity_gate(liq, current_price, log):
+                                armed = None
+                                ghost_cache = None
+                                stop.wait(gh.COOLDOWN_SECONDS)
+                                continue
+
+                            # Dynamic M15 TP target (Phase 3)
+                            m15_tp = gh._get_m15_liquidity_target(current_price, armed)
+                            tp_to_use = m15_tp if m15_tp > 0.0 else 0.0
+                            log.info(
+                                f"GHOST_TP_DECISION | "
+                                f"m15_target={m15_tp:.3f} | "
+                                f"using={'M15_POOL' if m15_tp > 0 else 'FLUID_OOB'}"
+                            )
+
                             dir_rev = (mt5.ORDER_TYPE_SELL if armed == "UP_PROBE"
                                        else mt5.ORDER_TYPE_BUY)
                             # fix-sltight: reads gh.SCALP_REV_SL_ATR_MULT (0.35,
@@ -853,7 +880,7 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
                             # Prioritize 202
                             # verified: reads gh.MAX_LEGS_PER_PROBE from ghost_sniper module constant
                             if gates[202] and switches["ghost_grid"]["202"] and legs_fired_this_probe < gh.MAX_LEGS_PER_PROBE and pos_count < MAX_GLOBAL_POSITIONS:
-                                success = gh.send_order(dir_rev, sl_rev, 0.0,
+                                success = gh.send_order(dir_rev, sl_rev, tp_to_use,
                                               gh.MAGIC_REVERSAL, "SNIPER_R",
                                               atr, armed, "REVERSAL", bs, gates)
                                 if success:
@@ -980,6 +1007,23 @@ def cab_entry_thread(gateway: MT5Gateway, shared: SharedState,
             f"heartbeat={'ON' if hb_path else 'OFF'}"
         )
 
+        # CAB Track B shadow runner (SMC order block, magic 999666).
+        # Shadow only: logs virtual fills, places NO real orders.
+        # Must never affect the Track A runner above — every call
+        # below is wrapped in try/except for that reason.
+        try:
+            from cab_super.cab_ob_shadow import CABOrderBlockShadow
+            cab_ob_shadow = CABOrderBlockShadow(
+                symbols=list(config_data.get("symbols", {}).keys()),
+                gateway=gateway,
+                heartbeat_path=hb_path,
+            )
+            log.warning("CAB Track B OB shadow runner: ONLINE")
+        except Exception as _ob_err:
+            cab_ob_shadow = None
+            log.warning(f"CAB Track B OB shadow: failed to init "
+                        f"({_ob_err}) — continuing without it")
+
         while not stop.is_set():
             cycle_start = time.time()
             try:
@@ -1000,6 +1044,14 @@ def cab_entry_thread(gateway: MT5Gateway, shared: SharedState,
                     log.debug("CAB entries blocked — global max positions limit reached")
                 else:
                     opened = runner.run_cycle_all()
+                    # CAB Track B shadow cycle — measurement only, never
+                    # touches Track A state. Fully guarded: any failure
+                    # here must not interrupt the existing runner.
+                    if cab_ob_shadow is not None:
+                        try:
+                            cab_ob_shadow.run_cycle()
+                        except Exception as _ob_e:
+                            log.debug(f"CAB OB shadow cycle error: {_ob_e}")
                     if opened:
                         log_session_event(
                             "cab", "ENTRY_FIRED",

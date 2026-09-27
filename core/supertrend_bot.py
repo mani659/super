@@ -239,7 +239,12 @@ class Config:
     er_dead:          float = 0.20
     er_bars_for_dead: int   = 3
 
-    decaying_tolerance_bars: int = 1
+    decaying_tolerance_bars: int = 3
+    # Raised from 1 to 3 (Sep 23 2026).
+    # Evidence: supertrend_sweep_results.txt Step 6 —
+    # 2-6h cohort WR 74.2% vs 0-2h WR 36.1%.
+    # One bar of DECAYING was cutting winners before
+    # they reached the profitable hold window.
 
     # ?????? Regime urgency modifiers (unchanged) ??????????????????????????????????????????????????????????????????????????????????????????????????????
     regime_exhaustion_si_penalty:  float = 0.10
@@ -268,8 +273,9 @@ class Config:
     #   partial_close_profit_atr_mult: 3.0 ??? 1.5  (???22pts on Gold, reachable)
     # tp_safety_multiplier: 10.0 ??? 5.0  (halved ??? ??10 ATR was never hit on M30;
     #   ??5 is still a safety ceiling but acts as a real outer bound at ~75pts)
-    # decaying_tolerance_bars: 1 ??? 1 (kept ??? but note this means 2 full bars
-    #   of DECAYING before close; acceptable for M30 breathe room)
+    # decaying_tolerance_bars: 1 → 3 (Sep 23 2026: was kept at 1 but that
+    #   cut winners before the 2-6h window; exit now fires after 4 full
+    #   bars of DECAYING — see dataclass comment above)
     enable_partial_close:           bool  = True
     si_partial_close_min:           float = 0.55   # BUG FIX: was 0.85 (never fires)
     partial_close_profit_atr_mult:  float = 1.5    # BUG FIX: was 3.0 (rarely reached)

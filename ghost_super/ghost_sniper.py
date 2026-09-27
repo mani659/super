@@ -376,6 +376,234 @@ def _get_h4_direction() -> str:
         return "UNKNOWN"
 
 # ─────────────────────────────────────────────
+#  PHASE 3 — LIQUIDITY GAP CLASSIFIER + M15 TP
+# ─────────────────────────────────────────────
+# Evidence: research/ghost_liquidity_map_results.txt (Step 3 Table D —
+# gap 1.0-2.0 ATR bucket: n=60, WR 53.3%, avg +$0.503) and
+# research/ghost_asian_session_check.txt (INCLUDE ASIAN in gap bucket).
+LIQ_MAP_LOOKBACK    = 100   # M1 bars for the liquidity map
+LIQ_SWING_N         = 5     # N bars each side for M1 swing definition
+LIQ_EQUAL_TOL_ATR   = 0.5   # two swings within this = equal high/low cluster
+LIQ_BALANCED_TOL    = 0.2   # |gap| <= this = BALANCED
+LIQ_MISSING_DIST    = 999.0 # sentinel when no pool found on a side
+LIQ_GATE_MIN_GAP    = 1.0   # gate passes only when 1.0 <= gap <= 2.0
+LIQ_GATE_MAX_GAP    = 2.0
+M15_TP_LOOKBACK     = 50    # M15 bars scanned for the TP pool
+M15_TP_SWING_N      = 3     # N bars each side for M15 swing definition
+M15_TP_MIN_DIST_ATR = 0.5   # TP must sit >=0.5xM1-ATR away (spread guard)
+
+def _extract_highs_lows(rates_m1):
+    """Return (highs, lows) float lists from M1 rates in any common shape:
+    numpy structured array (copy_rates_from_pos), .tolist() list-of-tuples
+    (time, open, high, low, close, ...), or list-of-dicts with high/low keys.
+    Raises ValueError on unrecognised/empty input."""
+    if rates_m1 is None:
+        raise ValueError("rates_m1 is None")
+    if isinstance(rates_m1, np.ndarray):
+        names = rates_m1.dtype.names
+        if not names or "high" not in names or "low" not in names:
+            raise ValueError("numpy rates lack high/low fields")
+        highs = [float(x) for x in rates_m1["high"]]
+        lows  = [float(x) for x in rates_m1["low"]]
+        if not highs:
+            raise ValueError("rates_m1 empty")
+        return highs, lows
+    rows = list(rates_m1)
+    if not rows:
+        raise ValueError("rates_m1 empty")
+    first = rows[0]
+    if isinstance(first, dict):
+        return ([float(r["high"]) for r in rows],
+                [float(r["low"])  for r in rows])
+    if len(first) < 4:
+        raise ValueError("rate rows too short")
+    # tuple row: (time, open, high, low, close, tick_volume, spread, real_volume)
+    return ([float(r[2]) for r in rows],
+            [float(r[3]) for r in rows])
+
+def _find_swing_highs(highs, n):
+    out = []
+    for i in range(n, len(highs) - n):
+        h = highs[i]
+        left_ok  = all(h > highs[j] for j in range(i - n, i))
+        right_ok = all(h > highs[j] for j in range(i + 1, i + n + 1))
+        if left_ok and right_ok:
+            out.append(h)
+    return out
+
+def _find_swing_lows(lows, n):
+    out = []
+    for i in range(n, len(lows) - n):
+        lo = lows[i]
+        left_ok  = all(lo < lows[j] for j in range(i - n, i))
+        right_ok = all(lo < lows[j] for j in range(i + 1, i + n + 1))
+        if left_ok and right_ok:
+            out.append(lo)
+    return out
+
+def _get_liquidity_gap(current_price: float, atr: float,
+                       rates_m1: list) -> dict:
+    """
+    Compute the liquidity gap metric at arm time.
+    Returns dict with keys:
+      nearest_below_dist_atr  (float)
+      nearest_above_dist_atr  (float)
+      gap_atr                 (float: above_dist - below_dist)
+      liquidity_class         (str: REVERSAL_LIKELY /
+                               CONTINUATION_RISK / BALANCED)
+      nearest_below_is_equal  (bool)
+    Returns None on any data error — caller must handle None
+    as a fail-open (do not block entry if this function fails).
+    """
+    try:
+        if atr is None or float(atr) <= 0:
+            return None
+        atr   = float(atr)
+        price = float(current_price)
+        highs, lows = _extract_highs_lows(rates_m1)
+        if len(highs) > LIQ_MAP_LOOKBACK:
+            highs = highs[-LIQ_MAP_LOOKBACK:]
+            lows  = lows[-LIQ_MAP_LOOKBACK:]
+        n = LIQ_SWING_N
+        if len(highs) < 2 * n + 1:
+            return None
+        above = sorted(h for h in _find_swing_highs(highs, n) if h > price)
+        below = sorted((l for l in _find_swing_lows(lows, n) if l < price),
+                       reverse=True)
+        tol = LIQ_EQUAL_TOL_ATR * atr
+        if above:
+            above_dist = (above[0] - price) / atr
+        else:
+            above_dist = LIQ_MISSING_DIST
+        if below:
+            nearest_below = below[0]
+            below_dist = (price - nearest_below) / atr
+            below_is_equal = any(abs(nearest_below - l) <= tol
+                                 for l in below[1:])
+        else:
+            below_dist = LIQ_MISSING_DIST
+            below_is_equal = False
+        gap = above_dist - below_dist
+        if gap > LIQ_BALANCED_TOL:
+            liq_class = "REVERSAL_LIKELY"
+        elif gap < -LIQ_BALANCED_TOL:
+            liq_class = "CONTINUATION_RISK"
+        else:
+            liq_class = "BALANCED"
+        return {
+            "nearest_below_dist_atr": round(below_dist, 5),
+            "nearest_above_dist_atr": round(above_dist, 5),
+            "gap_atr":                round(gap, 5),
+            "liquidity_class":        liq_class,
+            "nearest_below_is_equal": bool(below_is_equal),
+        }
+    except Exception as _liq_exc:
+        logger.warning(
+            f"GHOST_LIQ_GATE_EXCEPTION | {type(_liq_exc).__name__}: "
+            f"{_liq_exc} | price={current_price:.3f} atr={atr:.5f}"
+        )
+        return None
+
+def _evaluate_liquidity_gate(liq, current_price, log=None):
+    """
+    Phase 3 gate decision + logging. Shared by unified_runner's
+    ghost_hunter_thread and standalone run_hunter() so both loops —
+    and the unit tests — exercise identical logic and log strings.
+    Returns True  -> fire may proceed (PASS logged; fail-open when
+                     liq is None or malformed).
+    Returns False -> fire must be skipped (BLOCK logged).
+    """
+    _log = log if log is not None else logger
+    if liq is None:
+        _log.warning(
+            f"GHOST_LIQ_GATE_FAILOPEN | liq=None | "
+            f"price={float(current_price):.3f} — proceeding without gate"
+        )
+        return True
+    try:
+        gap       = float(liq["gap_atr"])
+        liq_class = liq["liquidity_class"]
+        below_dist = float(liq.get("nearest_below_dist_atr", LIQ_MISSING_DIST))
+        above_dist = float(liq.get("nearest_above_dist_atr", LIQ_MISSING_DIST))
+        below_is_equal = bool(liq.get("nearest_below_is_equal", False))
+    except (KeyError, TypeError, ValueError):
+        _log.warning(
+            f"GHOST_LIQ_GATE_FAILOPEN | malformed dict | "
+            f"price={float(current_price):.3f} — proceeding without gate"
+        )
+        return True
+    if liq_class == "REVERSAL_LIKELY" and LIQ_GATE_MIN_GAP <= gap <= LIQ_GATE_MAX_GAP:
+        _log.info(
+            f"GHOST_LIQ_GATE_PASS | "
+            f"class={liq_class} | "
+            f"gap={gap:.3f} ATR | "
+            f"equal_low={below_is_equal} | "
+            f"below_dist={below_dist:.3f} | "
+            f"above_dist={above_dist:.3f}"
+        )
+        return True
+    _log.info(
+        f"GHOST_LIQ_GATE_BLOCK | "
+        f"class={liq_class} | "
+        f"gap={gap:.3f} ATR | "
+        f"price={float(current_price):.3f}"
+    )
+    return False
+
+def _get_m15_liquidity_target(current_price: float,
+                               probe_direction: str) -> float:
+    """
+    Find the nearest M15 liquidity pool in the reversal direction.
+    For UP_PROBE (SELL reversal): find nearest M15 swing low below.
+    For DOWN_PROBE (BUY reversal): find nearest M15 swing high above.
+    Returns target price or 0.0 if none found (caller uses 0.0
+    to fall back to standard fluid TP).
+    Fail-open: any exception returns 0.0.
+    """
+    try:
+        price = float(current_price)
+        m15 = _api().copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_M15, 0,
+                                         M15_TP_LOOKBACK)
+        if m15 is None or len(m15) < 2 * M15_TP_SWING_N + 1:
+            return 0.0
+        highs, lows = _extract_highs_lows(m15)
+        # M1 ATR for the minimum-distance guard (skip guard if unavailable)
+        try:
+            m1 = _api().copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_M1, 0, 20)
+            m1_atr = (_get_atr(pd.DataFrame(m1))
+                      if m1 is not None and len(m1) >= 15 else 0.0)
+        except Exception:
+            m1_atr = 0.0
+        min_dist = M15_TP_MIN_DIST_ATR * m1_atr if m1_atr > 0 else 0.0
+        n = M15_TP_SWING_N
+        target = 0.0
+        if probe_direction == "UP_PROBE":
+            pools = sorted((l for l in _find_swing_lows(lows, n) if l < price),
+                           reverse=True)
+            for pool in pools:
+                if price - pool >= min_dist:
+                    target = float(pool)
+                    break
+        elif probe_direction == "DOWN_PROBE":
+            pools = sorted(h for h in _find_swing_highs(highs, n) if h > price)
+            for pool in pools:
+                if pool - price >= min_dist:
+                    target = float(pool)
+                    break
+        else:
+            return 0.0
+        if target > 0.0:
+            logger.info(
+                f"M15_TP_TARGET | direction={probe_direction} | "
+                f"target={target:.3f} | "
+                f"dist_pts={abs(target - price):.1f}"
+            )
+            return target
+        return 0.0
+    except Exception:
+        return 0.0
+
+# ─────────────────────────────────────────────
 #  EXECUTION ENGINE
 # ─────────────────────────────────────────────
 def send_order(order_type, sl, tp, magic, comment,
@@ -720,7 +948,8 @@ def run_hunter():
 
                 # ── Market data ─────────────────────────────────────────
                 tick  = _api().symbol_info_tick(SYMBOL)
-                rates = _api().copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_M1, 0, 50)
+                # Phase 3 liquidity gate needs a 100-bar M1 map (was 50)
+                rates = _api().copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_M1, 0, 100)
                 if not tick or rates is None or len(rates) < 20:
                     time.sleep(1)
                     continue
@@ -960,6 +1189,29 @@ def run_hunter():
                         bs_adx  = float(bs.get("adx", 0))
                         bs_conv = float(bs.get("conviction", 50))
 
+                        # ── Phase 3 liquidity gate (mirror of unified_runner) ──
+                        # Evidence: research/ghost_liquidity_map_results.txt
+                        # Step 3 Table D — gap 1.0-2.0 bucket: n=60,
+                        # WR 53.3%, avg +$0.503
+                        liq = _get_liquidity_gap(
+                            current_price, atr,
+                            rates.tolist() if hasattr(rates, "tolist") else rates)
+
+                        if not _evaluate_liquidity_gate(liq, current_price, logger):
+                            armed       = None
+                            ghost_cache = None
+                            time.sleep(COOLDOWN_SECONDS)
+                            continue
+
+                        # Dynamic M15 TP target (Phase 3)
+                        m15_tp    = _get_m15_liquidity_target(current_price, armed)
+                        tp_to_use = m15_tp if m15_tp > 0.0 else 0.0
+                        logger.info(
+                            f"GHOST_TP_DECISION | "
+                            f"m15_target={m15_tp:.3f} | "
+                            f"using={'M15_POOL' if m15_tp > 0 else 'FLUID_OOB'}"
+                        )
+
                         # ── SL geometry (v5.1 Slab C Grace) ─────────────
                         # fix-sltight: Scalp/Reversal legs widened from
                         # 0.2×ATR to SCALP_REV_SL_ATR_MULT (0.35×ATR) — see
@@ -997,7 +1249,7 @@ def run_hunter():
                         # We prioritize 202 (Reversal) over 201 (Scalp)
                         if gates[202] and legs_fired_this_probe < MAX_LEGS_PER_PROBE:
                             send_order(
-                                dir_rev, sl_rev, 0.0,
+                                dir_rev, sl_rev, tp_to_use,
                                 MAGIC_REVERSAL, "SNIPER_R",
                                 atr, armed, "REVERSAL", bs, gates,
                             )

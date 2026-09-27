@@ -313,6 +313,87 @@ class TestH22NYOverlapGate(unittest.TestCase):
 
         print("T21 PASS  H22 NY_OVERLAP gate: hours 12-15 blocked, others free")
 
+
+class TestPhase3LiquidityGate(unittest.TestCase):
+    """Phase 3 liquidity gate: CONTINUATION_RISK blocks, REVERSAL_LIKELY
+    with gap 1.0-2.0 passes. Mocks _get_liquidity_gap; exercises the real
+    _evaluate_liquidity_gate decision + logging; the `if allowed:`
+    conditional mirrors the loop wiring (blocked gate `continue`s past
+    the 202 send_order)."""
+
+    def setUp(self):
+        mt5_mock.reset_mock()
+        self.hunter = _load("ghost_sniper.py")
+
+    # T22
+    def test_22_liquidity_gate_blocks_continuation_risk(self):
+        hunter = self.hunter
+        blocked_liq = {
+            "nearest_below_dist_atr": 2.900,
+            "nearest_above_dist_atr": 1.400,
+            "gap_atr": -1.5,
+            "liquidity_class": "CONTINUATION_RISK",
+            "nearest_below_is_equal": False,
+        }
+        with patch.object(hunter, "_get_liquidity_gap",
+                           return_value=blocked_liq):
+            with patch.object(hunter, "send_order") as mock_send:
+                liq = hunter._get_liquidity_gap(4370.0, 2.0, [])
+                self.assertEqual(liq["liquidity_class"], "CONTINUATION_RISK")
+                with self.assertLogs("hunter", level="INFO") as cm:
+                    allowed = hunter._evaluate_liquidity_gate(
+                        liq, 4370.0, hunter.logger)
+                self.assertFalse(allowed)
+                self.assertTrue(
+                    any("GHOST_LIQ_GATE_BLOCK" in m for m in cm.output),
+                    "GHOST_LIQ_GATE_BLOCK must be logged")
+                if allowed:
+                    hunter.send_order(
+                        mt5_mock.ORDER_TYPE_SELL, 4372.0, 0.0,
+                        hunter.MAGIC_REVERSAL, "SNIPER_R",
+                        2.0, "UP_PROBE", "REVERSAL",
+                        {"conviction": 50, "adx": 30, "regime": "RANGING"},
+                        {201: True, 202: True},
+                    )
+                mock_send.assert_not_called()
+        print("T22 PASS  gate blocks CONTINUATION_RISK, 202 never sent")
+
+    # T23
+    def test_23_liquidity_gate_passes_reversal_likely(self):
+        hunter = self.hunter
+        pass_liq = {
+            "nearest_below_dist_atr": 0.800,
+            "nearest_above_dist_atr": 2.200,
+            "gap_atr": 1.4,
+            "liquidity_class": "REVERSAL_LIKELY",
+            "nearest_below_is_equal": False,
+        }
+        with patch.object(hunter, "_get_liquidity_gap",
+                           return_value=pass_liq):
+            with patch.object(hunter, "send_order") as mock_send:
+                liq = hunter._get_liquidity_gap(4370.0, 2.0, [])
+                self.assertEqual(liq["liquidity_class"], "REVERSAL_LIKELY")
+                with self.assertLogs("hunter", level="INFO") as cm:
+                    allowed = hunter._evaluate_liquidity_gate(
+                        liq, 4370.0, hunter.logger)
+                self.assertTrue(allowed)
+                self.assertTrue(
+                    any("GHOST_LIQ_GATE_PASS" in m for m in cm.output),
+                    "GHOST_LIQ_GATE_PASS must be logged")
+                if allowed:
+                    hunter.send_order(
+                        mt5_mock.ORDER_TYPE_SELL, 4372.0, 0.0,
+                        hunter.MAGIC_REVERSAL, "SNIPER_R",
+                        2.0, "UP_PROBE", "REVERSAL",
+                        {"conviction": 50, "adx": 30, "regime": "RANGING"},
+                        {201: True, 202: True},
+                    )
+                mock_send.assert_called_once()
+                args = mock_send.call_args[0]
+                self.assertEqual(args[3], hunter.MAGIC_REVERSAL)
+                self.assertEqual(args[3], 202)
+        print("T23 PASS  gate passes REVERSAL_LIKELY gap=1.4, 202 sent")
+
 if __name__ == "__main__":
 
 
@@ -329,11 +410,12 @@ if __name__ == "__main__":
         loader.loadTestsFromTestCase(TestF15DownProbeGate),
         loader.loadTestsFromTestCase(TestF6CrossBotGate),
         loader.loadTestsFromTestCase(TestH22NYOverlapGate),
+        loader.loadTestsFromTestCase(TestPhase3LiquidityGate),
     ])
     result = unittest.TextTestRunner(verbosity=0).run(suite)
     print("=" * 55)
     if result.wasSuccessful():
-        print(f"ALL {result.testsRun}/21 PASS — pu-gh-port + Change 1 complete")
+        print(f"ALL {result.testsRun}/23 PASS — pu-gh-port + Change 1 + Phase 3 gate complete")
     else:
         n = len(result.failures) + len(result.errors)
         print(f"{n} FAILURE(S)")
