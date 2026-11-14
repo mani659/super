@@ -70,6 +70,28 @@ started. The runner itself **stays down** (D10: nothing auto-restarts it).
 
 No `risk_percent` change. No guard enforcement. No live deploy.
 
+### D16 — No replacement entry yet; W18 is a build week
+
+A pre-registered screen of seven entry families (H4 momentum, short-term reversal,
+Donchian breakout, compression breakout, session/time-of-day, volatility regime,
+cross-sectional momentum) on the four retained symbols found **no entry with a stable
+positive expectancy in 2026**. Details: `docs/V2_ENTRY_RESEARCH_2026-11-14.md`.
+
+Key points, because they set expectations for the next fortnight:
+
+- Momentum has no stable sign: it lost through the Jan–Aug range and won in the Sep–Nov
+  trend. Fixed rules cannot know which regime they are in.
+- The naive t-statistic on overlapping forward returns overstates significance by ~5x
+  (USDJPYm: t = −7.5 naive, −1.3 on non-overlapping windows). Every large t in the screen
+  is of that kind.
+- One cell survived both halves and the drop-best-5% test — EURUSDm momentum in the
+  high-volatility tercile — but its block-bootstrap CI still includes zero and it amounts
+  to ~8–12 independent windows. **That is a hypothesis, not an edge.**
+
+W18 is therefore a build week: freeze at most two rule specs *before* testing, build a
+rolling walk-forward validator, and let the gate decide. No live capital moves.
+See `docs/V2_W18_PLAN.md`.
+
 ## What would reopen this
 
 A different entry — not a different exit on this one — cleared on the same harness with:
