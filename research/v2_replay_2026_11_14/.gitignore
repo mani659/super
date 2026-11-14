@@ -1,0 +1,3 @@
+# Replay artefact cache — decoded .hcc bars, reproducible from the terminal cache.
+# Regenerate with: python research/v2_replay_2026_11_14/hcc.py
+hcc_cache/

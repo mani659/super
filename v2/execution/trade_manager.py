@@ -10,8 +10,26 @@ import MetaTrader5 as mt5
 from v2.core.knowledge_register import KnowledgeRegister
 from v2.execution.grid_state import GridState
 from v2.execution.cab_legacy_manager import CABLegacyManager
+from v2.execution.risk_guard import money_per_price_unit
 
 logger = logging.getLogger("TradeManager")
+
+
+def _first_leg_risk_usd(gateway, pos) -> float:
+    """First-leg money risk for GridState: |entry - sl| x $/price-unit x vol.
+
+    0.0 when uncomputable (then GridState stays inactive rather than
+    measuring in price units)."""
+    try:
+        si = gateway.symbol_info(pos.symbol)
+        if si is None:
+            return 0.0
+        ppu = money_per_price_unit(si)
+        if ppu <= 0:
+            return 0.0
+        return abs(float(pos.price_open) - float(pos.sl)) * ppu * float(pos.volume)
+    except Exception:
+        return 0.0
 
 # ── V2 EXIT LEDGER (fix-v2-exit-ledger) ───────────────────────────────────────
 # V2 had no exit-side record of any kind. v2_trade_ledger.jsonl is written by
@@ -225,13 +243,26 @@ class TradeManager:
     def manage_open_positions(self, magic_number: int):
         """Processes all open positions matching the bot's magic number."""
         positions = self.gateway.positions_get()
+
+        # fix-v2-ledger-coverage (14 Nov 2026): the broker-close cleanup used to
+        # sit AFTER two early returns (no positions at all, or none with this
+        # magic). A close that flattened the book therefore never ran the
+        # recorder, which is why only 14 of 137 closes from 2-13 Nov reached
+        # v2_exit_ledger.csv. The cleanup must run on every management cycle,
+        # including the flat case.
+        #
+        # positions_get() returns () both for a genuinely empty book and for a
+        # failed call, so an independent positions_total() decides which case it
+        # is. On a failed fetch we return without touching the theses: treating
+        # "could not read" as "everything closed" would write false exit rows
+        # for live trades.
         if not positions:
-            return
-            
-        bot_positions = [pos for pos in positions if pos.magic == magic_number]
-        if not bot_positions:
-            return
-            
+            try:
+                if self.gateway.positions_total() > 0:
+                    return
+            except Exception:
+                return
+
         # Broker-close thesis cleanup — runs every management cycle
         try:
             live_tickets = {pos.ticket for pos in positions}
@@ -246,6 +277,10 @@ class TradeManager:
                 self.kr.unregister_trade_thesis(ticket)
         except Exception as e:
             logger.debug(f"KR broker-close cleanup error: {e}")
+
+        bot_positions = [pos for pos in positions if pos.magic == magic_number]
+        if not bot_positions:
+            return
 
         # DISPATCH LOGIC
         if magic_number in {201, 202, 204}:
@@ -269,7 +304,8 @@ class TradeManager:
             thesis = self.kr.get_entry_snapshot(pos.ticket)
             if not thesis: continue
             
-            grid.add_leg(pos.ticket, pos.price_open, pos.sl)
+            grid.add_leg(pos.ticket, pos.price_open, pos.sl,
+                         risk_usd=_first_leg_risk_usd(self.gateway, pos))
             
             # Individual leg Break Even lock at 1.0R — V1 parity
             # (V1 sniper_watcher.py BE_LOCK_R = 1.0, Change 9: was 0.5)
@@ -402,8 +438,16 @@ class TradeManager:
         if res and res.retcode == mt5.TRADE_RETCODE_DONE:
             closed = True
         elif res and res.retcode == 10013:
-            verify = self.gateway.positions_get(ticket=pos.ticket)
-            if not verify:
+            # Gateway has no ticket= filter — fetch all and match in Python.
+            # verify=None (fetch failed): do NOT mark closed — the position
+            # may still be live; the next cycle retries the close.
+            try:
+                _all = self.gateway.positions_get() or ()
+                verify = [p for p in _all
+                          if getattr(p, "ticket", None) == pos.ticket]
+            except Exception:
+                verify = None
+            if verify is not None and not verify:
                 closed = True
 
         if closed:

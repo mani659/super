@@ -162,6 +162,32 @@ class CABBot:
         is_bullish_inversion = bar2_bearish and bar1_bullish
         is_bearish_inversion = bar2_bullish and bar1_bearish
 
+        # ── Position management — runs on EVERY new H4 bar ───────────────────
+        # fix-exit-guillotine (14 Nov 2026): the previous version closed a long on
+        # the first bearish bar after entry. The entry bar is itself bullish, so
+        # is_bearish_inversion (bar2 bullish + bar1 bearish) was satisfied by a
+        # single down-bar: the "opposite signal" fired on the first adverse
+        # candle and the position died at the next H4 bar. Measured 2-13 Nov:
+        # 37 closes at ~4.00h, 0 winners, -$209.28 = 40% of all losses.
+        # An opposite signal now requires two consecutive H4 bars against the
+        # position. Otherwise the trade is carried by its SL and the BE/trailing
+        # management, which is where the only positive cohort came from.
+        # Management also no longer waits for an entry-pattern bar: it ran only
+        # inside the inversion branch before, so a position could sit unmanaged
+        # through bars with no inversion at all.
+        all_pos = self.gateway.positions_get(symbol=self.config.symbol)
+        my_pos = [p for p in (all_pos or []) if p.magic == self.config.magic_number]
+        if my_pos:
+            pos = my_pos[0]
+            is_buy_pos = (pos.type == 0)
+            opposite_signal = ((bar2_bearish and bar1_bearish) if is_buy_pos
+                               else (bar2_bullish and bar1_bullish))
+            self._last_h4_bar_time = bar1_time; self._save_state()
+            if opposite_signal:
+                self._close_position(pos)
+            return False
+
+        # ── Entry — an inversion is required ─────────────────────────────────
         if not (is_bullish_inversion or is_bearish_inversion):
             self._last_h4_bar_time = bar1_time; self._save_state()
             self._fire_attempt_bar_time = None
@@ -191,26 +217,6 @@ class CABBot:
             )
             return False
 
-        # Auto-Reversal Logic
-        all_pos = self.gateway.positions_get(symbol=self.config.symbol)
-        my_pos = [p for p in (all_pos or []) if p.magic == self.config.magic_number]
-        
-        if my_pos:
-            pos = my_pos[0]
-            is_buy_pos = (pos.type == 0)
-            
-            if (is_bullish_inversion and is_buy_pos) or (is_bearish_inversion and not is_buy_pos):
-                self._last_h4_bar_time = bar1_time; self._save_state()
-                return False
-            else:
-                if self._close_position(pos):
-                    time.sleep(0.5)
-                else:
-                    return False
-                    
-        if len(my_pos) >= self.config.max_positions:
-            return False
-
         # ── KR Layer 2 & 3: Hard Blocks — V1 parity ──────────────────────
         # cab_super/cab_entry.py checks is_entry_invalidated + portfolio
         # entry allowance before every entry. V2 previously had neither.
@@ -232,10 +238,8 @@ class CABBot:
             return False
 
         sl_dist = atr * self.config.atr_multiplier
-        lot = self._calculate_lot(sl_dist)
-        
         order_type = mt5.ORDER_TYPE_BUY if is_bullish_inversion else mt5.ORDER_TYPE_SELL
-        
+
         # Pre-calculate SL for Signal Routing
         if order_type == mt5.ORDER_TYPE_BUY:
             sl = tick.bid - sl_dist
@@ -243,7 +247,7 @@ class CABBot:
         else:
             sl = tick.ask + sl_dist
             fill_price = tick.bid
-            
+
         # SL guard (widen if too close)
         stops_dist = sym.trade_stops_level * sym.point
         buf = sym.point * 30
@@ -252,6 +256,12 @@ class CABBot:
         if order_type == mt5.ORDER_TYPE_SELL and (sl - fill_price) < stops_dist:
             sl = fill_price + stops_dist + buf
         sl = round(sl, sym.digits)
+
+        # Owner fix Oct 2026: size from the GUARDED stop distance, not the
+        # pre-guard one — sizing first then widening silently oversized every
+        # trade the guard touched (ST already orders it this way).
+        sl_dist = abs(fill_price - sl)
+        lot = self._calculate_lot(sl_dist)
 
         self._fire_attempt_count += 1
 
@@ -326,7 +336,18 @@ class CABBot:
             bot_name="CABSuperBotV2",
             magic_number=self.config.magic_number,
             order_type=order_type,
-            sl_price=sl
+            sl_price=sl,
+            # fix-guard-volume (14 Nov 2026): the signal is built without a
+            # volume, so risk_guard.evaluate() read 0.0 and logged no risk_usd /
+            # risk_pct_equity for any CAB entry — every row since 31 Oct 11:56
+            # has volume=0.0, which left the per-trade and per-symbol caps
+            # unmeasured. The lot is already computed above and the order
+            # request below sends exactly this value, so carrying it here is
+            # measurement only and cannot change what is sent to the broker.
+            volume=lot,
+            # W12 conviction carrier: CAB computes no conviction — 0.0 =
+            # unmeasured (never gating). Thesis placeholder 50.0 untouched.
+            conviction=0.0,
         )
         
         if self.router.route_signal(ts, current_dd, max_dd):
