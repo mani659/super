@@ -1,130 +1,115 @@
 # V2 — W18 plan (2026-11-16 → 2026-11-20)
 
-**Written:** 2026-11-14 (Sat). **Scope:** V2 only (`v2_unified_runner.py`, `v2/`,
-account 474228887, `config/v2_config.json`). CAB standalone and `cab_multi_pair/` untouched.
-**Market:** closed. Reopens **Sun 2026-11-15 ~22:00 UTC**.
+**Written:** 2026-11-14 (Sat). **Scope:** V2 only. CAB standalone and `cab_multi_pair/`
+untouched. **Market:** reopens **Sun 2026-11-15 ~22:00 UTC**.
 
-Companions: `docs/V2_OWNER_DECISION_2026-11-14.md` (D11–D16),
-`docs/V2_ENTRY_RESEARCH_2026-11-14.md` (why nothing is live).
+Companions: `docs/V2_ALPHA_PROGRAM_2026-11-14.md` (program and first results),
+`docs/V2_OWNER_DECISION_2026-11-14.md` (D11–D16).
 
 ---
 
-## 1. Where the bot stands
+## 1. State going in
 
-The CAB H4-inversion entry is **retired** (`switches.cab_enabled = false`). The runner is
-**down**. The book is down because the entry has no measurable edge, not because of a bug:
+- CAB H4-inversion entry **retired** (`switches.cab_enabled = false`), runner **down**.
+- Two families falsified with real data this week: H4 patterns (net −0.016R) and
+  cross-asset trend as *alpha* (ex-crypto SR 0.25, CI spans zero; 67% of P&L is crypto;
+  short leg −0.23).
+- New infrastructure now exists: 25-year 22-asset daily panel, 4h crypto panel, and a judge
+  (deflated Sharpe + PBO) that can say no.
 
-- entry: +0.011R gross, **−0.016R** net per trade, 95% CI [−0.024, −0.005], n = 7,495;
-- the 2-bar exit fix is a real bug fix and expectancy-neutral (−0.004R paired, t = −0.50);
-- 80 comparisons across momentum / reversal / breakout / session / volatility / cross-section
-  found **no** entry with a stable positive expectancy in 2026.
+**W18 is not a trading week. No live capital moves.**
 
-**W18 is therefore a build week, not a trading week. No live capital moves this week.**
+## 2. Objective
 
-## 2. The one thing W18 has to produce
+Move from "find an entry" to "build an allocator", starting with the one premium that is
+**missing from every test so far and is a first-order P&L term on CFDs: carry.**
 
-A **frozen, pre-registered rule** that either passes the gate in §5 on data nobody has
-looked at, or is discarded — plus the machinery to judge it. Not a parameter search. Not
-a green week. A decision that survives honest testing.
+Concretely, by Friday:
 
-The candidate to freeze first comes from the only surviving clue in the research:
-**EURUSDm H4 momentum gated on high volatility** (+0.491R IS / +1.252R OOS, drop-5% positive
-both halves, but `t_ind` = 1.0 and ~12 independent windows — a lead, not a result).
-
-W18 freezes it as a spec *before* testing, then tests it on the slice that was not used to
-formulate it.
+1. A carry dataset for the full broker universe (swap_long/swap_short per symbol), or, if
+   the terminal start is not approved, a documented fallback using public yield differentials
+   with its limitations stated.
+2. A carry-sorted book tested alone and combined with slow trend, through the same judge.
+3. A written pass/fail with the numbers, not a narrative.
+4. Shadow-mode scaffolding designed (not enabled) for whatever passes.
 
 ## 3. Schedule
 
-### Sun 15 Nov (market open)
-1. **Resolve the ETHUSDm position** (ticket 2768887375, long ~1950.76, SL 1829.44). Owner
-   chooses: close at the open, or let the broker SL stand. Nothing else manages it.
-2. Do **not** start the runner. `switches.cab_enabled = false` makes a start harmless but
-   pointless; the point of staying down is that no unvalidated rule touches the account.
+### Sun 15 Nov
+- Resolve the ETHUSDm position (ticket 2768887375, long ~1950.76, SL 1829.44): close at the
+  open or leave the broker SL. Nothing else manages it.
+- Owner decisions needed (§7 of the alpha program): demo balance, symbol universe, one
+  read-only terminal start. **No terminal start without an explicit yes.**
+- Do not start the runner.
 
-### Mon 16 Nov — freeze the spec
-Write `docs/V2_RULE_SPEC_2026-11-16.md` with, before any test:
+### Mon 16 Nov — freeze the carry spec
+Write `research/alpha/CARRY_SPEC.md` before touching data:
 
-- exact signal (EMA lengths, volatility measure, percentile window, gate threshold),
-- exact entry/exit mechanics (fill, stop multiple, hold cap, one position per symbol),
-- exact symbol set and cost assumption (guard `cost_pct_of_stop` median per symbol),
-- the acceptance gate (§5) copied verbatim,
-- the test window, chosen in advance and disjoint from the formulation window,
-- what result would make us **discard** the rule (not just what would make us keep it).
+- carry measure: annualised swap in % of notional per side, per symbol, at 1 lot;
+- ranking rule: long top-k positive carry, short bottom-k negative carry, k fixed in advance;
+- rebalance: monthly (cost tolerance is the whole point), vol-targeted to 10%;
+- cost model: spread at 1× and 3×, plus a slippage assumption stated explicitly;
+- test windows: 2016–2020 fit, 2021–2026 holdout, and a 3-era stability read;
+- **the discard condition**: what result would close the idea.
 
-Register **at most two** candidate rules. A third is how the last 25-config grid happened.
+If the terminal start is refused, freeze instead: trend + crypto CSMOM combination
+(Phase 2), which needs no broker data.
 
-### Tue 17 Nov — build the validator
-`research/v2_replay_2026_11_14/walkforward.py`:
+### Tue 17 Nov — build
+- `research/alpha/carry.py` (data pull + book construction) *or* `combo.py`.
+- Wire both into `stats.summarise` + `pbo_cscv`; no bespoke reporting.
+- Unit-test the ranking and vol-target code against a synthetic panel (a rule that cannot
+  be tested on known-answer data is not ready).
 
-- rolling fit (6 months) → test (next 1–2 months), stepped monthly across 2026;
-- reports mean net R, **`t_ind` on non-overlapping windows**, weekly-block bootstrap CI,
-  drop-best-5% mean, per-symbol and per-regime breakdown, and the trade count;
-- refuses to print a "pass" unless every gate in §5 clears;
-- reads only the cached bars; no terminal, no broker, no account.
+### Wed 18 Nov — run, and record
+Output verbatim into `docs/V2_W18_TEST_2026-11-18.md`: SR, CI, DSR, PBO, MDD, turnover,
+per-era split, cost sensitivity. **Pass or fail, no third option.**
 
-### Wed 18 Nov — run the frozen rules
-Run both candidates through the validator. Record the output verbatim in
-`docs/V2_W18_TEST_2026-11-18.md`, pass or fail. **A fail is a finished result** — it is
-written down and the rule is closed, not re-tuned.
+### Thu 19 Nov — shadow design (only if something passed)
+- Signal emitter that writes `WOULD_ENTER` rows; **no `order_send` in the module**, enforced
+  by a grep-based test, same shape as the gateway-port tests.
+- Behind a new `switches.*` flag defaulting to `false`.
 
-### Thu 19 Nov — shadow wiring (only if a rule passed)
-If, and only if, a candidate cleared the gate on Wednesday:
+If nothing passed: document the closed idea and move to P2/P3 on Friday's sheet.
 
-- add it as a **log-only** shadow (`signal` + `WOULD_ENTER` rows, no orders), behind a new
-  `switches.*` flag defaulting to `false`;
-- unit-test that the shadow path cannot call `order_send` (same shape as the existing
-  gateway-port tests);
-- no config change to `risk_percent`, no guard enforcement.
+### Fri 20 Nov — week read
+- Reconcile any manual ETH action against `v2/ReportHistory-474228887.html`.
+- One page: what passed, what died, what (if anything) trades Monday, and the next phase.
+- Update `docs/OWNER_CONTEXT.md` decision log (D17).
 
-If nothing passed: skip to Friday. The deliverable then is the write-up and the closed
-rules, which is a legitimate week's work.
+## 4. Deliverables
 
-### Fri 20 Nov — week close
-- Reconcile `v2/ReportHistory-474228887.html` for any manual action taken on the ETH
-  position; state the balance delta.
-- Update `docs/OWNER_CONTEXT.md` decision log with D16/D17.
-- Friday read answers one question: **does anything trade Monday, yes or no, and on what
-  evidence.** If the answer is no, say no.
-
-## 4. What this buys even if nothing passes
-
-| item | status after W18 |
+| artefact | exists after W18 |
 |---|---|
-| Honest P&L attribution | ledger now covers broker closes; guard now measures size |
-| Cost-aware book | 6 high-friction / min-lot symbols out; 4 remain, each ≤ 1.7% of R in spread |
-| A repeatable judge | walk-forward validator with an anti-overfit gate, reusable for any idea |
-| Exit-tuning dead end | closed with evidence (paired A/B, tail tests) |
-| Regime question | stated as a testable hypothesis instead of a hunch |
+| judge (DSR + PBO + bootstrap) | yes, reusable |
+| 25-year 22-asset panel | yes, cached |
+| carry book, tested | yes or a written reason it cannot be |
+| trend/carry/combined comparison | yes, one table |
+| shadow emitter | only if a rule passed |
+| live capital deployed | **no** |
 
-## 5. Acceptance gate (unchanged, now enforced by code)
+## 5. Gate (unchanged)
 
-A rule may go live only if **all** of these hold:
-
-1. `t_ind` on **non-overlapping** windows > 2, and weekly-block bootstrap CI excludes zero;
-2. mean net R > 0 after friction, in **both** the last two walk-forward test folds;
-3. still positive after dropping the best 5% of trades;
-4. ≥ 100 independent observations;
-5. one frozen parameter set — no neighbourhood search after the fact;
-6. a shadow-forward week with the live feed, logged, no orders.
+SR > 0 net of 2× costs, block-bootstrap CI excluding zero, **DSR > 0.9 with the true trial
+count**, **PBO < 0.5**, positive in at least 2 of 3 eras, MDD inside the drawdown budget,
+and a frozen spec written before the test. Then four weeks of shadow before demo live.
 
 ## 6. Not doing this week
 
-- No live trading, no relaunch, no "small size just to see".
-- No exit changes. Exits are closed as a research direction.
-- No new symbols. `EURGBPm`/`AUDNZDm` stay out; the six dropped stay out.
-- No `risk_percent` change; `risk_guard` stays `log`; enforcement still not approved.
-- No watchdog/scheduler/background service (D10). Nothing auto-restarts the runner.
-- No ADX filter (closed as non-monotone), no early flatten (closed by counterfactual).
+- No live trading, no relaunch, no "small size to see".
+- No H4 or intraday entries — that family is closed with evidence.
+- No exit tuning, no ADX, no early flatten.
+- No new symbols on the account without the owner's universe approval.
+- No `risk_percent` change; `risk_guard` stays `log`.
+- No watchdog or background service (D10).
 
-## 7. Risks carried in
+## 7. Risks
 
-1. **The EURUSDm lead is probably noise.** It cleared the tail test but not the independence
-   test. Expect it to fail; the week is designed to survive that.
-2. **One split is not validation.** The Sep–Nov window has already been seen in the
-   research pass. The validator's rolling folds are the defence, and if the rule only works
-   in Sep–Nov, that is the answer.
-3. **The account is idle.** No exposure also means no learning from live fills; that is
-   accepted for one week and is cheap compared with −$144 per fortnight.
-4. **Config is outside git.** Any config edit must be mirrored into the decision doc, or it
-   is lost. Backups: `.bak-2026-11-14-precabdrop`, `.bak-2026-11-14-pretire`.
+1. **Carry data may be unavailable offline.** Then W18 delivers the trend/CSMOM combination
+   instead, which is already fully measurable — the week still produces a result.
+2. **Swap on demo may not match live.** Exness demo swaps are indicative; a carry backtest
+   built on them is a statement about *this broker's demo*, not about FX carry in general.
+   Say so in the write-up rather than hiding it.
+3. **The temptation to tune.** Every phase has a pre-written discard condition for exactly
+   this reason. A failed rule is a successful week.
+4. **Config is outside git.** Any config edit must be mirrored into the decision doc.
