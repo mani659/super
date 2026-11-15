@@ -112,3 +112,51 @@ The harness is reproducible: `research/v2_replay_2026_11_14/`.
 - All changes uncommitted in the working tree. Backups:
   `config/v2_config.json.bak-2026-11-14-precabdrop` (before the symbol drops) and
   `config/v2_config.json.bak-2026-11-14-pretire` (before D15).
+
+---
+
+## D17 — the exit fix does not cover the path that manages live CAB positions
+
+**Decided 2026-11-15.** Recorded as a defect, not fixed live.
+
+`trade_manager.manage_open_positions()` dispatches magic `999555` to
+`CABLegacyManager.manage_fluid_logic()` (`v2/execution/trade_manager.py:294-295`). That
+manager closes on **OSI**: a *single*-bar H4 inversion
+(`v2/execution/cab_legacy_manager.py:327-342`), plus **REAPER** (R <= -0.50 and the last
+closed H4 bar against the position).
+
+The 2-bar exit rule fixed on 14 Nov lives in `v2/bots/cab_bot.py:183` and only runs for
+symbols present in the CAB config — which is now empty. **So the live management path for
+CAB tickets still contains the rule that produced the measured pathology** (37 closes at
+~4.00h, 0% WR, -$209.28). The 14 Nov fix is correct but out of scope for legacy tickets.
+
+Why not fixed today: the market opens within hours, this path has no unit test, and the
+exposure is 0.19% of equity. Changing live exit logic unvalidated, on a Sunday, is the wrong
+trade. Fix in W18 with a known-answer test on synthetic bars (same shape as
+`test_v2_cab_exit_rule.py`), then re-run the replay.
+
+**Predicted effect at the first H4 close after open** (computed from the terminal's own
+Friday bars, `research/alpha/predict_legacy_exits.py`):
+
+| symbol | R now | OSI | REAPER |
+|---|---|---|---|
+| AUDNZDm (buy) | -0.04 | **FIRE** | - |
+| USOILm (sell) | -0.03 | **FIRE** | - |
+| GBPUSDm (sell) | +0.19 | - | - |
+| USDJPYm (sell) | +0.19 | - | - |
+| XAGUSDm (sell) | +0.14 | - | - |
+
+i.e. two tickets are likely closed at roughly flat, three ride their SLs.
+
+## D18 — runner is up, and it is management-only
+
+Owner started the runner 2026-11-15 12:48 and reset the demo balance to **$100,000.00**.
+Every entry switch is `false`, so it **cannot open anything**; it manages the 5 legacy
+tickets and nothing else.
+
+Do **not** turn switches off to "stop it managing" — `false` blocks entries only, and that
+asymmetry is deliberate (the class of bug fixed in the previous session).
+
+**Stop the runner once those 5 tickets are flat.** With no positions it makes no decisions
+but still cycles every symbol roughly once a second, emitting `ENTRY BLOCKED` and growing
+`logs/v2_unified_runner.log` (~44 MB and climbing) for no information.

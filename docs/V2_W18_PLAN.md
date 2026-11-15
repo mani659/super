@@ -50,15 +50,19 @@ By Friday:
 ## 3. Schedule
 
 ### Sun 15 Nov (today)
-- **ETHUSDm ticket 2768887375** (long ~1950.76, SL 1829.44): close at the open or leave the
-  broker SL. Nothing manages it while the runner is down. Owner decision, recorded either way.
-- Financing pull **done** (241 symbols, read-only). Owner decisions 2 and 3 approved and
-  executed; decision 1 ($100k balance) still needs the Exness portal.
-- Do not start the runner.
+- **Owner changed account state:** balance now **$100,000.00** and the **runner is up**
+  (started 12:48). It cannot enter anything — every switch is `false` — but it *is* managing
+  the 5 legacy CAB tickets. Do not flip `cab_enabled` to "manage" them: management runs
+  regardless of that switch, and flipping it re-arms a retired entry.
+- **ETHUSDm 2768887375 is gone** (closed). The five remaining tickets are on symbols
+  deliberately dropped from the book (AUDNZDm, GBPUSDm, USDJPYm, USOILm, XAGUSDm). Worst
+  case if every SL fills: **$190.60 = 0.191% of equity**. Leave the SLs; if they should be
+  gone, flatten Monday during London, not into the Sunday open where spreads are widest.
+- Financing pull **done** (241 symbols, read-only). Owner decisions 1–3 all executed.
+- Do not re-enable any strategy this week.
 
 ### Mon 16 Nov — freeze the spec before touching data
 Write `research/alpha/SPECS_W18.md` and commit it **before** running anything:
-
 - **Spec A — beta test.** Long-only, 60d lookback, 10% vol target, monthly rebalance, 22
   assets, real swap + 1× and 2× spread. Benchmark: equal-weight static buy-and-hold of the
   same universe, matched to the same realised vol. Metric: **alpha vs that benchmark**,
@@ -70,6 +74,9 @@ Write `research/alpha/SPECS_W18.md` and commit it **before** running anything:
   dies if fewer than 100 usable events can be assembled from free sources.
 
 ### Tue 17 Nov — build
+- **D17 fix:** align `CABLegacyManager`'s OSI to the 2-bar rule, with a known-answer test on
+  synthetic bars committed first. This is the path that manages live CAB tickets; the 14 Nov
+  fix only touched `cab_bot.py`, which no longer runs.
 - `research/alpha/financing.py`: lift `load_carry` + the drag term out of `swap_impact.py`
   into one module any arm must call. **Synthetic known-answer test**: a 1-lot position at a
   known price with a known swap must produce the hand-computed annual drag (EURUSDm ≈

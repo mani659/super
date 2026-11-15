@@ -11,7 +11,9 @@ anything. It is deliberately blunt about what has failed.
 
 ## 0. The 60-second version
 
-- **V2 is not trading.** `switches.cab_enabled = false`, runner down, no live capital.
+- **V2 is not trading.** The runner is **up** (owner started it 2026-11-15) but every entry
+  switch is `false`, so it cannot open anything — the log prints `ENTRY BLOCKED` per symbol.
+  It manages 5 legacy CAB positions worth **0.19% of equity** at worst. No strategy is live.
 - **Four families have been tested and falsified** on real data: H4 inversion patterns,
   broad cross-asset trend as *alpha*, carry-by-harvesting, and the short-side pivot that was
   supposed to replace carry. Numbers in §4. The last two were killed *before* being built,
@@ -68,16 +70,48 @@ not one that produces activity.
 
 | item | value |
 |---|---|
-| runner | **down** — verified, no `terminal64`, no `python` process |
+| runner | **UP** since 2026-11-15 12:48 (owner started it; `python` PID 7428/10908, `terminal64` PID 18900) |
+| what it can trade | **nothing** — every entry switch is `false`; log shows `ENTRY BLOCKED ... supertrend_enabled=false` per symbol |
+| what it does do | manages the 5 legacy CAB positions as `[CABLegacy]` (M5 context + 2-bar exit rule). `false` blocks entries, not management — by design |
 | `switches.cab_enabled` | `false` (retired 2026-11-14, D15) |
 | `switches.supertrend_enabled` | `false` |
 | ghosts 201/202/204 | all `false` |
 | `risk_guard.mode` | `log` |
-| CAB symbol configs remaining | `ETHUSDm`, `EURUSDm`, `GBPUSDm`, `USDJPYm` |
+| CAB symbol configs remaining | none — `symbols` list is empty in config; entries retired |
 | dropped from book | `XAUUSDm`, `XAGUSDm`, `USOILm` (risk-fit), `EURGBPm`, `AUDNZDm` (friction), `BTCUSDm` (D6) |
-| account | 474228887, Exness-MT5Trial15, **demo**, balance **$3,471.67**, leverage 1:2000 |
-| open position | ETHUSDm ticket 2768887375, long ~1950.76, SL 1829.44, ~+$17 floating at last check |
+| account | 474228887, Exness-MT5Trial15, **demo**, balance **$100,000.00** (owner reset 2026-11-15), equity $100,017.14, margin $123.41, leverage 1:2000 |
+| open positions | **5 legacy CAB tickets, none on a retained symbol**, all with broker SLs — table below |
+| ETHUSDm 2768887375 | **closed/absent** as of 2026-11-15; reconcile the fill from the statement before drawing any conclusion |
 | config backups | `.bak-2026-11-14-precabdrop`, `.bak-2026-11-14-pretire` |
+
+### 3.1 The five legacy positions (measured, `research/alpha/legacy_exposure.py`)
+
+| ticket | symbol | side | lots | entry | SL | SL distance | loss if SL fills |
+|---|---|---|---|---|---|---|---|
+| 2768887309 | AUDNZDm | buy | 0.05 | 1.22661 | 1.22107 | 0.45% | $15.30 |
+| 2767490611 | GBPUSDm | sell | 0.03 | 1.32207 | 1.32817 | 0.46% | $18.30 |
+| 2767490694 | USDJPYm | sell | 0.03 | 159.862 | 160.736 | 0.55% | $16.42 |
+| 2768887207 | USOILm | sell | 0.01 | 87.632 | 91.041 | 3.89% | $34.09 |
+| 2767491050 | XAGUSDm | sell | 0.01 | 49.005 | 51.135 | 4.35% | $106.50 |
+
+Gross notional **$13,587** (13.6% of balance). Worst case if every SL fills:
+**$190.60 = 0.191% of $100k.** Floating at the owner's screenshot: **+$17.14**.
+So the position is bounded and small; the decision is about *who* closes it, not *whether*
+it is dangerous.
+
+Predicted at the first H4 close after open (`research/alpha/predict_legacy_exits.py`, from the
+terminal's Friday bars): **OSI closes AUDNZDm and USOILm at roughly flat**; GBPUSDm,
+USDJPYm and XAGUSDm do not trigger and stay on their SLs. This is a prediction from Friday's
+bars and will change once new bars form.
+
+Two of these (AUDNZDm, USOILm) are on symbols dropped for friction — they exist only
+because they were opened on Fri 13 Nov, before the retirement decision. Nothing re-opens
+them.
+
+**Balance discontinuity:** the $100k reset is a broker balance adjustment, not profit. The
+statement will show a large credit. Every historical dollar figure in §4 (−$144.39, −$209.28,
+−$258.32) was earned on a **$3,471.67** balance and must not be compared to post-reset
+dollars. From here, measure in R and in % of equity.
 
 **Commits (V2 work, newest first):**
 - `2113a28` — financing measured on 241 symbols; carry dead, short-side pivot falsified
@@ -96,7 +130,9 @@ Everything below is measured on this account's data. This is the state of knowle
 - 137 closes since 1 Nov: **−$144.39**, WR 22.6%, PF 0.72, all `CAB_INV_V2`.
 - Bot-initiated **−$258.32**; the 12 broker trailing stops were **+$114.55**.
 - **37 closes at ~4.00h, 0% WR, −$209.28 = 40% of all losses.** The exit fired on the
-  first adverse bar because a long's entry bar is itself bullish.
+  first adverse bar because a long's entry bar is itself bullish. Attributed on 2026-11-15 to
+  `CABLegacyManager`'s single-bar OSI, which is the path that actually owns magic 999555 —
+  the 2-bar rule patched in `cab_bot.py` covers a different path (see D17 and trap 11).
 - Ledger covered **14 of 137** closes; guard logged `volume=0.0` since 31 Oct 11:56.
 
 ### 4.2 The H4 inversion entry has no edge (replay, 7,495 entries, full-year bars)
@@ -214,15 +250,20 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 
 ## 7. Where we left off — ordered next actions
 
-1. **Sun open:** resolve ETHUSDm ticket 2768887375 (close it, or let the SL stand). It is
-   the only exposure and nothing manages it.
-2. **Owner:** set demo balance to $100k via the Exness portal. At $3.5k, `volume_min`
-   distorts every symbol decision; at $100k it stops mattering. Until then the "risk-fit"
-   exclusions in the config are an artefact of balance.
+1. **Legacy tickets (5, listed in §3.1):** they are managed by `CABLegacyManager`, whose OSI
+   is the **single-bar** rule (D17) — predicted to close AUDNZDm and USOILm at ~flat on the
+   first H4 print. If you want a deliberate exit instead, flatten Monday during London. Nothing
+   re-opens them; nothing is at risk beyond ~$191. Do **not** flip `cab_enabled` back to "get
+   them managed" — they are already managed (`false` blocks entries only).
+2. **Owner:** $100k balance is **done** (2026-11-15). From here, `volume_min` no longer
+   distorts symbol selection — the earlier "risk-fit" exclusions were an artefact of $3.5k.
+   **Stop the runner once the book is flat** (D18); it has nothing to do after that.
 3. **Mon 16 Nov:** freeze specs in `research/alpha/SPECS_W18.md` *before* testing:
    (a) **beta test** — long-only trend vs a vol-matched static buy-and-hold basket, real
    swap + 1×/2× spread; (b) **P3 preregistration** — event definitions and 1/3/5-day
    windows, data only. Include both discard conditions.
+   (c) **D17 fix** — align `CABLegacyManager`'s OSI to the 2-bar rule with a known-answer
+   test on synthetic bars. That is the only path that will ever manage a live CAB ticket.
 4. **Tue:** lift `swap_impact.py` into a reusable `financing.py` that any strategy arm must
    pass through, with a synthetic known-answer test (hand-computed EURUSDm drag, plus a
    zero-swap symbol case).
@@ -281,6 +322,15 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
    Every financing statement is about *this broker's demo*.
 9. **A green week is not evidence.** Two XAU tickets were 307% of W17's net.
 10. **~80 comparisons means expect max |t| ≈ 3.4 under the null.** A lone standout is noise.
+11. **There are two exit paths and only one was fixed.** `v2/bots/cab_bot.py` has the 2-bar
+    rule; `CABLegacyManager` (which owns magic 999555, i.e. every live CAB ticket) still
+    closes on a **single-bar** H4 inversion (`cab_legacy_manager.py:327-342`). Patching one
+    does not patch the other. Recorded as D17; the legacy path is still unpatched.
+12. **A balance reset is not profit.** The $100k demo balance is a broker adjustment; the
+    statement shows it as a credit. Historical dollar P&L was on $3,471.67 and is not
+    comparable. Measure in R and % of equity.
+13. **`ENTRY BLOCKED` in the log is not an error.** It is the switch working. The runner
+    cycling with no positions is pure log churn (D18).
 
 ---
 
@@ -323,13 +373,29 @@ A rule may go live only if **all** hold:
   neutral build, one benchmark test instead.
 - Docs: alpha program §9 (financing), W18 plan rewritten, this document created.
 
+**2026-11-15 (later) — owner changed the account state**
+- Owner set the demo balance to **$100,000.00** (broker adjustment, not profit) and **started
+  the runner**; `terminal64` + `python` up since 12:48, `v2_unified_runner.log` active.
+- Verified the runner **cannot enter**: `cab_enabled=false`, `supertrend_enabled=false`,
+  ghosts all false, CAB symbol list empty. Log shows `ENTRY BLOCKED` per symbol.
+- Found **5 legacy CAB tickets** still open (opened Fri 13 Nov, before retirement). All have
+  broker SLs and are managed by `[CABLegacy]`. Measured with
+  `research/alpha/legacy_exposure.py`: gross notional $13,587, worst case **$190.60
+  (0.191% of equity)**, floating +$17.14.
+- ETHUSDm ticket 2768887375 is **gone** (closed); reconcile from statement.
+- Recorded the balance discontinuity in §3.1: historical dollar P&L was on $3,471.67 and is
+  not comparable to post-reset dollars. Measure in R and % of equity from here.
+
 ---
 
 ## 12. Open questions for the owner
 
-1. **ETHUSDm ticket 2768887375** — close at the open, or let the broker SL stand?
-2. **Demo balance → $100k** — approved in principle; only the Exness portal can execute it.
-   Without it, symbol selection stays distorted by `volume_min`.
+1. **Five legacy tickets** (§3.1) — leave the broker SLs, or flatten them deliberately? My
+   reading: leave them. Worst case is $191 (0.19%), and closing into the Sunday open pays
+   the widest spread of the week. If you want them gone, Monday London is the cheap window.
+2. **Balance discontinuity acknowledged?** The $100k reset writes off the −$144 fortnight as
+   a measurement regime, not as a loss to recover. Confirm that is understood, because the
+   alternative — "trade until the old number is back" — is how accounts die.
 3. **Risk appetite for the first live rule.** The gate above implies a strategy with
    SR ≈ 0.5–0.8 and drawdowns of 15–25%. Is that acceptable, or do you want a lower-vol,
    lower-return profile?
