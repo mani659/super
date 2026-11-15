@@ -11,10 +11,10 @@ anything. It is deliberately blunt about what has failed.
 
 ## 0. The 60-second version
 
-- **V2 is not trading.** The runner is **down** (stopped 2026-11-15 13:06) and every entry
-  switch is `false`. A one-shot flatten job has closed 3 of the 5 legacy CAB tickets and is
-  retrying the last 2 (metals/energy open later than FX); worst case they were worth
-  **0.19% of equity**. No strategy is live, and none will be until a rule clears §10.
+- **V2 is not trading, and the book is flat.** The runner is **down** (stopped 2026-11-15
+  13:06) and every entry switch is `false`. The 5 legacy CAB tickets were flattened on
+  16 Nov for a net **−$0.01** (see §3.1); worst case had been 0.19% of equity. No strategy
+  is live, and none will be until a rule clears §10.
 
 - **The $100k is a measuring instrument, not capital at work.** It exists so min-lot size
   stops distorting symbol selection (at $3.5k, 0.01 lots of gold was 2.7% risk and forced six
@@ -80,8 +80,8 @@ not one that produces activity.
 | item | value |
 |---|---|
 | runner | **DOWN** — stopped 2026-11-15 13:06 (owner started it 12:48; stopped so the retired single-bar OSI could not act at open) |
-| flatten job | **running** — `tools/close_all.py --execute --wait-open` (PID 12884, log `logs/manual_flatten.log`); retries every 30s, deadline 16h |
-| book | **2 open** at 01:16 — XAGUSDm +$13.75, USOILm −$1.16 (metals/energy open later than FX). Three closed: USDJPYm +1.97, GBPUSDm −2.91, AUDNZDm −8.00 = **−$8.94 realised** |
+| flatten job | **finished 2026-11-16 02:05** — `logs/manual_flatten.log` ends `RESULT: flat`; `positions_total=0`, `orders_total=0`, margin 0 |
+| book | **flat** — all 5 legacy tickets closed. Realised net **−$0.01** from the deals, not from snapshots: +1.97, −2.91, −8.00, +3.13, +5.80 |
 | what it can trade | **nothing** — every entry switch is `false`; log shows `ENTRY BLOCKED ... supertrend_enabled=false` per symbol |
 | what it does do | **nothing** — the runner is down, so nothing manages anything. While it *was* up it managed the legacy CAB tickets as `[CABLegacy]`, whose live OSI is still the single-bar rule (D17), one more reason it was stopped |
 | `switches.cab_enabled` | `false` (retired 2026-11-14, D15) |
@@ -90,8 +90,8 @@ not one that produces activity.
 | `risk_guard.mode` | `log` |
 | CAB symbol configs remaining | none — `symbols` list is empty in config; entries retired |
 | dropped from book | `XAUUSDm`, `XAGUSDm`, `USOILm` (risk-fit), `EURGBPm`, `AUDNZDm` (friction), `BTCUSDm` (D6) |
-| account | 474228887, Exness-MT5Trial15, **demo**, balance **$99,991.06** at 01:16 16 Nov, equity $100,003.65, leverage 1:2000 |
-| open positions | **2 legacy CAB tickets** (XAGUSDm, USOILm), both on broker SLs — table below; 3 already closed by the flatten job |
+| account | 474228887, Exness-MT5Trial15, **demo**, balance **$99,999.99**, equity $99,999.99, margin $0.00, leverage 1:1000 (as measured by `account_info()` on 16 Nov — the 1:2000 figure in earlier notes was wrong) |
+| open positions | **none** — flat since 2026-11-16 02:05, and nothing can open (`ENTRY BLOCKED` on every symbol) |
 | ETHUSDm 2768887375 | **closed/absent** as of 2026-11-15; reconcile the fill from the statement before drawing any conclusion |
 | config backups | `.bak-2026-11-14-precabdrop`, `.bak-2026-11-14-pretire` |
 
@@ -102,8 +102,8 @@ not one that produces activity.
 | 2768887309 | AUDNZDm | buy | 0.05 | 1.22661 | 1.22107 | 0.45% | $15.30 | **closed −$8.00** (OSI, 01:06 16 Nov) |
 | 2767490611 | GBPUSDm | sell | 0.03 | 1.32207 | 1.32817 | 0.46% | $18.30 | **closed −$2.91** (flatten, 01:05) |
 | 2767490694 | USDJPYm | sell | 0.03 | 159.862 | 160.736 | 0.55% | $16.42 | **closed +$1.97** (flatten, 01:05) |
-| 2768887207 | USOILm | sell | 0.01 | 87.632 | 91.041 | 3.89% | $34.09 | open — market closed, job retrying |
-| 2767491050 | XAGUSDm | sell | 0.01 | 49.005 | 51.135 | 4.35% | $106.50 | open — market closed, job retrying |
+| 2768887207 | USOILm | sell | 0.01 | 87.632 | 91.041 | 3.89% | $34.09 | **closed +$3.13** (flatten, 02:01) |
+| 2767491050 | XAGUSDm | sell | 0.01 | 49.005 | 51.135 | 4.35% | $106.50 | **closed +$5.80** (flatten, 02:05) |
 
 Gross notional **$13,587** (13.6% of balance). Worst case if every SL fills:
 **$190.60 = 0.191% of $100k.** Floating at the owner's screenshot: **+$17.14**.
@@ -126,9 +126,31 @@ thing that would have managed them is the exit rule that measured 0% win rate. L
 open is exposure with no thesis. `tools/close_all.py --execute --wait-open` is doing it; the
 runner is stopped so nothing else competes.
 
+**Outcome (2026-11-16 02:05): flat, for −$0.01.** All five closed; the realised total from the
+deal history is +1.97 −2.91 −8.00 +3.13 +5.80 = **−$0.01**. The worst case never happened, the
+floating +$17 at the Sunday open did not survive to the metals session, and the cost of
+removing a book managed by a broken rule was one cent. Note the snapshot profits printed during
+the flatten are *pre-trade* floats (XAG was logged +5.30 and realised +5.80); deals are the
+authority, always.
+
 Two of these (AUDNZDm, USOILm) are on symbols dropped for friction — they exist only
 because they were opened on Fri 13 Nov, before the retirement decision. Nothing re-opens
 them.
+
+### 3.2 Verified closes (from `history_deals_get`, not from snapshots)
+
+| 16 Nov time | ticket | symbol | lots | close price | profit |
+|---|---|---|---|---|---|
+| 01:05:12 | 2767490694 | USDJPYm | 0.03 | 159.75700 | **+1.97** |
+| 01:05:41 | 2767490611 | GBPUSDm | 0.03 | 1.32304 | **−2.91** |
+| 01:06:31 | 2768887309 | AUDNZDm | 0.05 | 1.22372 | **−8.00** |
+| 02:01:26 | 2768887207 | USOILm | 0.01 | 87.31900 | **+3.13** |
+| 02:05:27 | 2767491050 | XAGUSDm | 0.01 | 48.88900 | **+5.80** |
+| | | | | **net** | **−0.01** |
+
+Zero swap and zero commission on every closing deal. Balance 100,000.00 → **99,999.99**. The
+whole exercise cost one cent, which is the correct price for removing exposure that a retired
+rule was managing.
 
 **Balance discontinuity:** the $100k reset is a broker balance adjustment, not profit. The
 statement will show a large credit. Every historical dollar figure in §4 (−$144.39, −$209.28,
@@ -272,11 +294,10 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 
 ## 7. Where we left off — ordered next actions
 
-1. **Flatten job is running** (`tools/close_all.py --execute --wait-open`, PID 12884). It has
-   closed 3 of 5 and is retrying XAGUSDm and USOILm every 30 s until their session opens or
-   the 16 h deadline passes. Verify with `Get-Content logs\manual_flatten.log -Tail 20`; it
-   must end with `RESULT: flat`. If it ends `NOT FLAT`, the remaining ticket keeps its broker
-   SL and needs a manual close (re-run `tools/close_all.py --execute`).
+1. **Flatten — done, verified.** `logs/manual_flatten.log` ends `RESULT: flat`; the deals for
+   all five tickets are in the audit below; `positions_total=0`, `orders_total=0`. Nothing is
+   left to close and nothing needs watching overnight. Do not re-run `tools/close_all.py`
+   "to be sure" — the account is flat and a re-run only proves the script starts.
 2. **Owner:** $100k balance is **done** (2026-11-15). From here, `volume_min` no longer
    distorts symbol selection — the earlier "risk-fit" exclusions were an artefact of $3.5k.
    **Runner stays down** (D18/D19); do not restart it to "manage" anything, because there
@@ -448,6 +469,19 @@ A rule may go live only if **all** hold:
   deadline. Balance 01:16 = $99,991.06, equity $100,003.65, 2 open.
 - Recorded two traps (§9.14, §9.15) rather than only patching the symptom.
 - Committed with the D19 addendum in `docs/V2_OWNER_DECISION_2026-11-14.md`.
+
+**2026-11-16 02:05 — flatten complete: flat for one cent**
+- `RESULT: flat`. All five tickets closed across two sessions (FX 01:05–01:06, energy/metal
+  02:01–02:05), which is the per-symbol "market open" fact again.
+- Realised from deal history: +1.97 −2.91 −8.00 +3.13 +5.80 = **−$0.01**. Zero swap, zero
+  commission on the closes. Balance 100,000.00 → 99,999.99, equity equal, margin 0.
+- Snapshot profits are pre-trade floats and must be ignored for the record: XAG printed
+  +5.30 on the close line and realised +5.80. The deals table in §3.2 is the authority.
+- Account is now a clean measuring instrument: **flat, runner down, nothing can open.**
+- Corrected a long-standing note error: leverage is **1:1000**, not 1:2000, per
+  `account_info()`.
+- Monday's research work is committed and frozen (`SPECS_W18.md` at `acf6028`); Tuesday's
+  `financing.py` + 16 known-answer checks landed early (`ac53786`).
 
 ---
 

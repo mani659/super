@@ -223,3 +223,37 @@ $100,003.65, two positions open.
   correct; the reporting killed it. Test the formatter, not only the order path.
 - "Market open" is **per symbol**, not a timestamp. The per-symbol retry loop was right for
   the wrong-looking reason, and it is why FX closed while metals waited.
+
+
+### D19 outcome, 2026-11-16 02:05 — flat, for one cent
+
+`tools/close_all.py` exited with `RESULT: flat`. All five tickets closed, across two sessions:
+FX at 01:05–01:06, energy and metal at 02:01–02:05. Verified from `history_deals_get`, not from
+the pre-trade snapshots:
+
+| ticket | symbol | close | profit |
+|---|---|---|---|
+| 2767490694 | USDJPYm | 159.75700 | +1.97 |
+| 2767490611 | GBPUSDm | 1.32304 | -2.91 |
+| 2768887309 | AUDNZDm | 1.22372 | -8.00 |
+| 2768887207 | USOILm | 87.31900 | +3.13 |
+| 2767491050 | XAGUSDm | 48.88900 | +5.80 |
+| | | **net** | **-0.01** |
+
+Zero swap, zero commission on the closes. Balance 100,000.00 -> 99,999.99, equity equal,
+margin 0, `positions_total=0`, `orders_total=0`.
+
+Three things worth keeping:
+
+1. **The worst case never happened, and the best case did not either.** Worst case on the SLs
+   was $190.60 (0.19%); floating at the Sunday open was +$17.14. Both were noise around zero.
+   That is the argument for closing on thesis, not on P&L: the decision was right because the
+   manager was broken, not because the number looked good.
+2. **Snapshot profit is not realised profit.** XAG was logged `profit_at_snapshot +5.30` and
+   realised +5.80. Any P&L taken from a position snapshot is an estimate; deals are the record.
+3. **A one-shot job that waits is still a one-shot job.** It ran 13 hours, closed on two
+   different schedules, and exited. It never started the runner and needs no supervision now.
+
+The account is now a clean measuring instrument: flat, runner down, every entry switch `false`.
+Nothing trades until a rule clears the gate in `V2_ALPHA_PROGRAM_2026-11-14.md` section 10 and
+`research/alpha/SPECS_W18.md`.
