@@ -289,11 +289,15 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    2 of 3 eras, DSR > 0.90 at **N=80**, PBO < 0.50 on the 12-cell grid, MDD within −25%), the
    fail rule (close the trend family, no re-parameterisation), and the P3 preregistration with
    its ≥100-event discard condition.
-4. **Tue:** lift `swap_impact.py` into a reusable `financing.py` that any strategy arm must
-   pass through, with a synthetic known-answer test (hand-computed EURUSDm drag, plus a
-   zero-swap symbol case). **Also Tue:** D17 fix — align `CABLegacyManager`'s OSI to the 2-bar
-   rule with a known-answer test on synthetic bars. It is the only path that will ever manage
-   a live CAB ticket, and it is still single-bar in the code that owns magic 999555.
+4. **Tue — partly done (2026-11-16):** `research/alpha/financing.py` exists with
+   `test_financing.py` (16 checks, passing), written *before* any arm uses it. Known answers:
+   EURUSDm −5.6 pts/day at 1.1021 = **−1.8546%/yr = $2,044/yr per lot** (hand-computable);
+   zero-swap is exactly zero; a charged short costs the same formula; unmapped symbols cost
+   zero (documented optimistic bias); nat gas is dropped as a unit artefact. `swap_impact.py`
+   now delegates to it and reproduces its recorded output **identically** — verified, not
+   assumed. **Remaining Tue work:** D17 fix — align `CABLegacyManager`'s OSI to the 2-bar
+   rule with a known-answer test on synthetic bars. That is the only path that will ever
+   manage a live CAB ticket, and it is still single-bar in the code that owns magic 999555.
 5. **Wed:** run the beta test, record output verbatim in `docs/V2_W18_TEST_2026-11-18.md`.
    Expect either "beats beta" or "is beta"; both are results.
 6. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet.

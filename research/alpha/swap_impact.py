@@ -8,6 +8,10 @@ of notional, while the short side pays zero. At a 10% vol target the book runs
 This script re-runs the same book with the broker's measured carry attached
 and reports the difference. Symbols without a broker equivalent get zero carry,
 which flatters the result - the real drag is larger, not smaller.
+
+Since 2026-11-16 the conversion and the drag term live in financing.py, which
+has hand-checked known-answer tests. This script delegates to it; its output was
+verified identical after the change.
 """
 import os
 import sys
@@ -17,44 +21,24 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import data  # noqa: E402
+import financing  # noqa: E402
 import stats  # noqa: E402
 
 BROKER_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "broker_symbols.csv")
 
-# panel asset -> broker symbol (Exness Standard)
-MAP = {
-    "BTC-USD": "BTCUSDm", "ETH-USD": "ETHUSDm",
-    "GC=F": "XAUUSDm", "SI=F": "XAGUSDm", "HG=F": "XCUUSDm",
-    "CL=F": "USOILm", "NG=F": "XNGUSDm",
-    "^GSPC": "US500m", "^NDX": "USTECm", "^GDAXI": "DE30m",
-    "^FTSE": "UK100m", "^N225": "JP225m",
-    "EURUSD=X": "EURUSDm", "GBPUSD=X": "GBPUSDm", "USDJPY=X": "USDJPYm",
-    "AUDUSD=X": "AUDUSDm", "USDCAD=X": "USDCADm", "USDCHF=X": "USDCHFm",
-    "DX-Y.NYB": "DXYm",
-}
+# panel asset -> broker symbol. The mapping and the carry conversion live in
+# financing.py so there is exactly one implementation of both.
+MAP = financing.MAP
 
 
-def load_carry(max_abs=0.30):
-    """Annual carry per panel asset. Anything beyond +/-30%/yr is treated as a
-    unit/quote artefact (nat gas and oil shorts come back at -206% and -72%
-    with this broker's point convention) and dropped rather than silently
-    shaping the result."""
-    b = pd.read_csv(BROKER_CSV).set_index("symbol")
-    out, dropped = {}, []
-    for panel_sym, broker_sym in MAP.items():
-        if broker_sym not in b.index:
-            continue
-        cl = float(b.loc[broker_sym, "carry_long_ann"])
-        cs = float(b.loc[broker_sym, "carry_short_ann"])
-        if abs(cl) > max_abs or abs(cs) > max_abs:
-            dropped.append((panel_sym, cl, cs))
-            continue
-        out[panel_sym] = (cl, cs)
+def load_carry(max_abs=financing.MAX_ABS_ANNUAL):
+    """Annual carry per panel asset, from financing.py, with drops printed."""
+    carry, dropped = financing.carry_map(BROKER_CSV, MAP, max_abs=max_abs)
     if dropped:
         print("dropped as implausible (unit artefact):")
         for k, cl, cs in dropped:
             print(f"  {k:<10} L={cl * 100:>+9.2f}%  S={cs * 100:>+9.2f}%")
-    return out
+    return carry
 
 
 def run(panel, carry, lookback, target=0.10, vol_win=60, cap=2.0,
@@ -81,10 +65,8 @@ def run(panel, carry, lookback, target=0.10, vol_win=60, cap=2.0,
     cost = turn * spread * cost_mult
 
     if use_swap:
-        cl = pd.Series({c: (carry.get(c, (0.0, 0.0))[0]) for c in panel.columns})
-        cs = pd.Series({c: (carry.get(c, (0.0, 0.0))[1]) for c in panel.columns})
-        # carry is negative when it is a charge; cost = -carry on the held side
-        drag = (w.clip(lower=0) * (-cl) + (-w.clip(upper=0)) * (-cs)) / 365.0
+        # financing.daily_drag returns a positive cost, so it subtracts below
+        drag = financing.daily_drag(w, carry)
     else:
         drag = 0.0
 
