@@ -160,3 +160,35 @@ asymmetry is deliberate (the class of bug fixed in the previous session).
 **Stop the runner once those 5 tickets are flat.** With no positions it makes no decisions
 but still cycles every symbol roughly once a second, emitting `ENTRY BLOCKED` and growing
 `logs/v2_unified_runner.log` (~44 MB and climbing) for no information.
+
+---
+
+## D19 — flatten the legacy book at open, and keep the runner down
+
+**Decided 2026-11-15 13:06.** This supersedes D18's "stop it once flat" ordering.
+
+The five open tickets are exposure with no thesis: the entry is retired, four of the five
+symbols were deliberately dropped from the book, and the only manager left is the single-bar
+OSI measured at 0% win rate (D17). Letting a retired rule decide the exits on a Sunday open
+is not a decision, it is an accident. So:
+
+1. **Runner stopped** (PIDs 7428/10908) before the open, so nothing competes for management.
+2. **`tools/close_all.py --execute --wait-open`** (PID 7788) closes every position and exits.
+   * dry-run verified first (it lists the book and sends nothing);
+   * `positions_get()` is disambiguated with `positions_total()`;
+   * the symbol's supported filling mode is used, not an assumed IOC;
+   * markets that are still closed (retcode 10018) are retried every 60 s, with each failure
+     reason logged once rather than every minute;
+   * **it is a one-shot**: it never starts the runner and it exits flat or at the deadline.
+     Not a watchdog, so D10 is untouched.
+3. Verification: `logs/manual_flatten.log` must end with `RESULT: flat`. Anything else leaves
+   a ticket on its broker SL and needs a manual close.
+
+**What the $100k is for.** Not trading. It removes the min-lot distortion that forced six
+"risk-fit" exclusions at $3.5k (0.01 lots of gold was 2.7% risk), so symbol selection and a
+20-leg book can be measured honestly. It changes what can be measured, not what is traded.
+Nothing is deployed to it, and if the research produces nothing that clears the gate, the
+correct outcome is $100k flat — not $100k busy.
+
+**Abort:** `Stop-Process -Id 7788`. The positions then keep their broker SLs, which is the
+state they were in before this decision.

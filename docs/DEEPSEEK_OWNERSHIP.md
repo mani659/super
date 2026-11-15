@@ -11,9 +11,15 @@ anything. It is deliberately blunt about what has failed.
 
 ## 0. The 60-second version
 
-- **V2 is not trading.** The runner is **up** (owner started it 2026-11-15) but every entry
-  switch is `false`, so it cannot open anything — the log prints `ENTRY BLOCKED` per symbol.
-  It manages 5 legacy CAB positions worth **0.19% of equity** at worst. No strategy is live.
+- **V2 is not trading.** The runner is **down** (stopped 2026-11-15 13:06) and every entry
+  switch is `false`. A one-shot flatten job is closing the 5 legacy CAB tickets at the next
+  market open; worst case they were worth **0.19% of equity**. No strategy is live.
+
+- **The $100k is a measuring instrument, not capital at work.** It exists so min-lot size
+  stops distorting symbol selection (at $3.5k, 0.01 lots of gold was 2.7% risk and forced six
+  "risk-fit" exclusions that were artefacts of balance). It changes what can be *measured*,
+  not what is *traded*. If research produces no rule that clears the gate, the correct
+  outcome is $100k sitting flat.
 - **Four families have been tested and falsified** on real data: H4 inversion patterns,
   broad cross-asset trend as *alpha*, carry-by-harvesting, and the short-side pivot that was
   supposed to replace carry. Numbers in §4. The last two were killed *before* being built,
@@ -70,7 +76,8 @@ not one that produces activity.
 
 | item | value |
 |---|---|
-| runner | **UP** since 2026-11-15 12:48 (owner started it; `python` PID 7428/10908, `terminal64` PID 18900) |
+| runner | **DOWN** — stopped 2026-11-15 13:06 (owner started it 12:48; stopped so the retired single-bar OSI could not act at open) |
+| flatten job | **running** — `tools/close_all.py --execute --wait-open` (PID 7788, log `logs/manual_flatten.log`); retries every 60s, deadline 16h, exits flat or non-zero |
 | what it can trade | **nothing** — every entry switch is `false`; log shows `ENTRY BLOCKED ... supertrend_enabled=false` per symbol |
 | what it does do | manages the 5 legacy CAB positions as `[CABLegacy]` (M5 context + 2-bar exit rule). `false` blocks entries, not management — by design |
 | `switches.cab_enabled` | `false` (retired 2026-11-14, D15) |
@@ -100,9 +107,14 @@ So the position is bounded and small; the decision is about *who* closes it, not
 it is dangerous.
 
 Predicted at the first H4 close after open (`research/alpha/predict_legacy_exits.py`, from the
-terminal's Friday bars): **OSI closes AUDNZDm and USOILm at roughly flat**; GBPUSDm,
-USDJPYm and XAGUSDm do not trigger and stay on their SLs. This is a prediction from Friday's
-bars and will change once new bars form.
+terminal's Friday bars): OSI would close AUDNZDm and USOILm at roughly flat; GBPUSDm,
+USDJPYm and XAGUSDm would not trigger and would stay on their SLs.
+
+**Decision (2026-11-15 13:06): flatten them all instead, and stop the runner.** The strategy
+is retired, four of the five symbols were deliberately dropped from the book, and the only
+thing that would have managed them is the exit rule that measured 0% win rate. Leaving them
+open is exposure with no thesis. `tools/close_all.py --execute --wait-open` is doing it; the
+runner is stopped so nothing else competes.
 
 Two of these (AUDNZDm, USOILm) are on symbols dropped for friction — they exist only
 because they were opened on Fri 13 Nov, before the retirement decision. Nothing re-opens
@@ -250,14 +262,14 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 
 ## 7. Where we left off — ordered next actions
 
-1. **Legacy tickets (5, listed in §3.1):** they are managed by `CABLegacyManager`, whose OSI
-   is the **single-bar** rule (D17) — predicted to close AUDNZDm and USOILm at ~flat on the
-   first H4 print. If you want a deliberate exit instead, flatten Monday during London. Nothing
-   re-opens them; nothing is at risk beyond ~$191. Do **not** flip `cab_enabled` back to "get
-   them managed" — they are already managed (`false` blocks entries only).
+1. **Flatten job is running** (`tools/close_all.py --execute --wait-open`, PID 7788). At the
+   next session open it closes all 5 tickets and exits. Verify with
+   `Get-Content logs\manual_flatten.log -Tail 20`; it must end with `RESULT: flat`. If it ends
+   `NOT FLAT`, the remaining ticket keeps its broker SL and needs a manual close.
 2. **Owner:** $100k balance is **done** (2026-11-15). From here, `volume_min` no longer
    distorts symbol selection — the earlier "risk-fit" exclusions were an artefact of $3.5k.
-   **Stop the runner once the book is flat** (D18); it has nothing to do after that.
+   **Runner stays down** (D18/D19); do not restart it to "manage" anything, because there
+   will be nothing to manage.
 3. **Mon 16 Nov:** freeze specs in `research/alpha/SPECS_W18.md` *before* testing:
    (a) **beta test** — long-only trend vs a vol-matched static buy-and-hold basket, real
    swap + 1×/2× spread; (b) **P3 preregistration** — event definitions and 1/3/5-day
@@ -385,6 +397,15 @@ A rule may go live only if **all** hold:
 - ETHUSDm ticket 2768887375 is **gone** (closed); reconcile from statement.
 - Recorded the balance discontinuity in §3.1: historical dollar P&L was on $3,471.67 and is
   not comparable to post-reset dollars. Measure in R and % of equity from here.
+
+**2026-11-15 13:06 — flattening, and the runner stopped**
+- Stopped the runner (PIDs 7428/10908) so the retired single-bar OSI could not act at open.
+- `tools/close_all.py --execute --wait-open` (PID 7788) is closing all 5 legacy tickets at the
+  next open, then exiting. Dry-run path and the `--magic 999555` filter both verified first.
+- Reason for closing rather than managing: the strategy is retired, four of the five symbols
+  were dropped from the book, and the surviving manager is the rule measured at 0% win rate.
+- `tools/close_all.py` is a one-shot: it never starts the runner and exits when flat or at the
+  deadline, so it is not a watchdog (D10 unaffected).
 
 ---
 
