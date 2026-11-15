@@ -31,8 +31,10 @@ anything. It is deliberately blunt about what has failed.
   now measured.
 - **Next action:** the short-side/market-neutral pivot is *also* falsified (§4.5b), so W18
   now tests one thing: whether the only surviving configuration (long-only trend with
-  crypto, SR 0.80 after financing) beats a volatility-matched static buy-and-hold basket.
-  If it does not, it is beta and the bot should not trade it. Gate in §10.
+  crypto, SR 0.80 after financing) beats a volatility-matched always-long benchmark.
+  **The spec is frozen** (`research/alpha/SPECS_W18.md`, 2026-11-16) before any run, with
+  discard conditions and a DSR hurdle at N=80. If it does not beat the benchmark, it is beta
+  and the bot should not trade it.
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -279,15 +281,19 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    distorts symbol selection — the earlier "risk-fit" exclusions were an artefact of $3.5k.
    **Runner stays down** (D18/D19); do not restart it to "manage" anything, because there
    will be nothing to manage.
-3. **Mon 16 Nov:** freeze specs in `research/alpha/SPECS_W18.md` *before* testing:
-   (a) **beta test** — long-only trend vs a vol-matched static buy-and-hold basket, real
-   swap + 1×/2× spread; (b) **P3 preregistration** — event definitions and 1/3/5-day
-   windows, data only. Include both discard conditions.
-   (c) **D17 fix** — align `CABLegacyManager`'s OSI to the 2-bar rule with a known-answer
-   test on synthetic bars. That is the only path that will ever manage a live CAB ticket.
+3. **Mon 16 Nov — done:** `research/alpha/SPECS_W18.md` is **frozen** (committed before any
+   run). It fixes: the exact candidate (long-only trend, 22 assets, 60d, 10% target, real
+   swap), the causal vol-matched benchmark B1 (always-long, same sizing), the endpoint
+   (`alpha_t = S − B1` daily, block-bootstrap CI + t-ind on non-overlapping 5-day sums), the
+   pass rule (alpha > 0 with CI excluding zero at 1× **and** 2× spread, t-ind > 2, positive in
+   2 of 3 eras, DSR > 0.90 at **N=80**, PBO < 0.50 on the 12-cell grid, MDD within −25%), the
+   fail rule (close the trend family, no re-parameterisation), and the P3 preregistration with
+   its ≥100-event discard condition.
 4. **Tue:** lift `swap_impact.py` into a reusable `financing.py` that any strategy arm must
    pass through, with a synthetic known-answer test (hand-computed EURUSDm drag, plus a
-   zero-swap symbol case).
+   zero-swap symbol case). **Also Tue:** D17 fix — align `CABLegacyManager`'s OSI to the 2-bar
+   rule with a known-answer test on synthetic bars. It is the only path that will ever manage
+   a live CAB ticket, and it is still single-bar in the code that owns magic 999555.
 5. **Wed:** run the beta test, record output verbatim in `docs/V2_W18_TEST_2026-11-18.md`.
    Expect either "beats beta" or "is beta"; both are results.
 6. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet.
