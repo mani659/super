@@ -1,0 +1,341 @@
+# DeepSeek ownership — V2 trading bot
+
+**Last updated:** 2026-11-15 (Sun), before the Sunday market open.
+**Role:** delegated owner-operator of the V2 bot. This document is the handoff: if the
+session ends, the next agent (or the human owner) resumes from here without re-deriving
+anything. It is deliberately blunt about what has failed.
+
+**Read §0 and §7 first.** Everything else is evidence.
+
+---
+
+## 0. The 60-second version
+
+- **V2 is not trading.** `switches.cab_enabled = false`, runner down, no live capital.
+- **Four families have been tested and falsified** on real data: H4 inversion patterns,
+  broad cross-asset trend as *alpha*, carry-by-harvesting, and the short-side pivot that was
+  supposed to replace carry. Numbers in §4. The last two were killed *before* being built,
+  which is the gate doing its job.
+- **The cost structure of this account is the binding constraint, not signal quality.**
+  Long positions pay 4–9%/yr financing; shorts pay zero; positive carry is never passed
+  through. High-frequency trading pays spread instead. Both sides of that trade-off are
+  now measured.
+- **Next action:** the short-side/market-neutral pivot is *also* falsified (§4.5b), so W18
+  now tests one thing: whether the only surviving configuration (long-only trend with
+  crypto, SR 0.80 after financing) beats a volatility-matched static buy-and-hold basket.
+  If it does not, it is beta and the bot should not trade it. Gate in §10.
+- **Owner actions pending:** resolve the open ETHUSDm ticket at the Sunday open; set the
+  demo balance to $100k (approved, but only the broker portal can do it).
+
+---
+
+## 1. Role and authority
+
+I act as owner-operator with standing authority to add/delete strategies, change code and
+config on V2, and to decide *not* to trade. The goal is a bot that compounds real capital,
+not one that produces activity.
+
+**Owner has explicitly approved:**
+- demolishing and rebuilding the strategy set — the old books are not sacred;
+- a demo balance of $100k (removes the min-lot distortion that forced 6 symbols out);
+- the full broker universe instead of the 10-symbol whitelist;
+- one read-only terminal start to read `symbol_info()` (done 2026-11-15, §4.5).
+
+**Owner has explicitly not approved:**
+- enforcement in `risk_guard` (stays `log`);
+- any change to `risk_percent`;
+- live capital on an unvalidated rule.
+
+---
+
+## 2. Non-negotiable constraints
+
+1. **Scope is V2 only.** `v2_unified_runner.py`, `v2/`, `config/v2_config.json`.
+   `cab/` (standalone) and `cab_multi_pair/` are untouched — not read, not edited.
+2. **Honesty rules.** The broker statement is authoritative over any ledger. No edge claim
+   from an outlier week. A green week is not a deploy signal. If something fails, it is
+   written down and closed, not re-tuned.
+3. **Nothing auto-restarts** (D10). No watchdog, scheduler or background service. The
+   runner starts only when a human starts it.
+4. **Config is outside git** (`.gitignore:79`, it holds credentials). Every config edit must
+   be mirrored into a dated decision doc or it is lost.
+5. **Terminal start safety.** This terminal has no saved chart profiles, so no EA can
+   auto-load. `mt5.initialize()` is safe here; it is still only done on explicit approval.
+
+---
+
+## 3. Exact current state
+
+| item | value |
+|---|---|
+| runner | **down** — verified, no `terminal64`, no `python` process |
+| `switches.cab_enabled` | `false` (retired 2026-11-14, D15) |
+| `switches.supertrend_enabled` | `false` |
+| ghosts 201/202/204 | all `false` |
+| `risk_guard.mode` | `log` |
+| CAB symbol configs remaining | `ETHUSDm`, `EURUSDm`, `GBPUSDm`, `USDJPYm` |
+| dropped from book | `XAUUSDm`, `XAGUSDm`, `USOILm` (risk-fit), `EURGBPm`, `AUDNZDm` (friction), `BTCUSDm` (D6) |
+| account | 474228887, Exness-MT5Trial15, **demo**, balance **$3,471.67**, leverage 1:2000 |
+| open position | ETHUSDm ticket 2768887375, long ~1950.76, SL 1829.44, ~+$17 floating at last check |
+| config backups | `.bak-2026-11-14-precabdrop`, `.bak-2026-11-14-pretire` |
+
+**Commits (V2 work, newest first):**
+- `4d66a2f` — financing measured on 241 symbols; carry dead, short-side pivot falsified
+  before build; W18 rewritten around a benchmark test; this document created
+- `13d4615` — alpha program: 25-year data, DSR/PBO judge, trend falsified as alpha
+- `b7ff024` — entry screen: no edge in 7 families; W18 build week (D16)
+- `1815766` — retire CAB entry; exit guillotine, ledger, guard telemetry fixes
+
+---
+
+## 4. Evidence ledger
+
+Everything below is measured on this account's data. This is the state of knowledge.
+
+### 4.1 The live book lost money for structural reasons (D11–D15)
+- 137 closes since 1 Nov: **−$144.39**, WR 22.6%, PF 0.72, all `CAB_INV_V2`.
+- Bot-initiated **−$258.32**; the 12 broker trailing stops were **+$114.55**.
+- **37 closes at ~4.00h, 0% WR, −$209.28 = 40% of all losses.** The exit fired on the
+  first adverse bar because a long's entry bar is itself bullish.
+- Ledger covered **14 of 137** closes; guard logged `volume=0.0` since 31 Oct 11:56.
+
+### 4.2 The H4 inversion entry has no edge (replay, 7,495 entries, full-year bars)
+| arm | gross | net | 95% CI | WR | PF |
+|---|---|---|---|---|---|
+| OLD (live rule) | +0.011R | **−0.016R** | [−0.024, −0.005] | 31.6% | 0.89 |
+| NEW (2-bar exit fix) | +0.007R | −0.019R | [−0.038, −0.001] | 36.3% | 0.92 |
+| SL-only | +0.319R | +0.292R | [+0.215, +0.356] | 22.1% | 1.37 |
+
+Paired NEW−OLD = **−0.004R (t = −0.50)**; the fix is correct but expectancy-neutral.
+The SL-only arm collapses to −0.094R after dropping the best 5% of trades.
+
+### 4.3 Seven entry families, no edge (D16)
+Momentum, reversal, Donchian breakout, compression breakout, session, volatility regime,
+cross-sectional momentum — on the 4 retained symbols, 2026. Best cell (EURUSD high-vol
+momentum) has a bootstrap CI including zero and ~8–12 independent windows. **Nothing
+passed.** The naive t overstated significance ~5× (USDJPY t = −7.5 vs `t_ind` = −1.3).
+
+### 4.4 Cross-asset trend: real, but it is crypto beta — and financing removes it
+25 years, 22 assets, daily, 60d lookback, 10% vol target, costs on turnover:
+
+| variant | SR | 95% CI | DSR | MDD |
+|---|---|---|---|---|
+| spread only | +0.65 | [+0.25, +1.01] | 0.98 | −16.5% |
+| **+ real broker swap** | **+0.48** | [+0.09, +0.85] | 0.85 | −21.7% |
+| + swap, 2× costs | +0.41 | [+0.01, +0.77] | 0.74 | −23.9% |
+| ex-crypto, spread only | +0.25 | [−0.15, +0.64] | 0.35 | −16.5% |
+| **ex-crypto, + swap** | **+0.01** | [−0.39, +0.40] | 0.05 | −21.7% |
+
+Decomposition: crypto = **67.3%** of P&L, long leg SR **+0.98**, short leg SR **−0.23**,
+crypto-only SR 1.01 versus **0.79 for buy-and-hold BTC**. Alpha vs SPX +4.21%/yr (t 3.90),
+beta −0.03 — real but describing history, not a mechanism.
+
+Financing drag = **1.02%/yr = 26% of gross**. Ex-crypto, the edge is exactly zero.
+
+### 4.5 The account's cost structure (measured 2026-11-15 from `symbol_info()`)
+
+Swap as annual % of notional, long / short, 241 tradable symbols pulled:
+
+| symbol | long | short |
+|---|---|---|
+| BTCUSDm | **−9.11%** | 0.00% |
+| ETHUSDm | −9.13% | 0.00% |
+| USTECm | −8.32% | 0.00% |
+| US500m | −7.83% | 0.00% |
+| DE30m | −6.19% | 0.00% |
+| XAUUSDm | −4.43% | 0.00% |
+| XAGUSDm | −4.57% | 0.00% |
+| EURUSDm | −1.85% | 0.00% |
+| USDJPYm | 0.00% | −3.18% |
+| GBPUSDm | −0.36% | −0.39% |
+
+**The pattern is one-sided: positive carry is zeroed out, negative carry is charged in
+full.** EURUSD long −1.85%/yr matches the EUR/USD rate differential exactly — the broker
+passes through the *cost* and keeps the *credit*. This is normal market-maker behaviour
+and it means **carry is not harvestable on this account**. The planned "carry phase" is
+therefore dead before it starts; see §6.
+
+### 4.5b The replacement pivot is falsified too — the legs, separated
+
+"Shorts pay no financing, so build short-side/market-neutral" was the next plan. Measured
+on the same book before spending a week building it:
+
+| leg | spread only | + real swap | 95% CI | DSR |
+|---|---|---|---|---|
+| long-only, 22 assets | +0.96 | **+0.80** | [+0.41, +1.17] | 1.00 |
+| long-only, ex-crypto | +0.52 | **+0.27** | [−0.10, +0.66] | 0.38 |
+| short-only, 22 assets | — | **−0.19** | [−0.60, +0.15] | 0.00 |
+| short-only, ex-crypto | — | **−0.25** | [−0.68, +0.17] | 0.00 |
+
+Shorts are untaxed **and unprofitable**. Longs are profitable **and taxed**, and ex-crypto
+the tax is exactly the edge. The only survivor is long-only including crypto — SR 0.80,
++3.69%/yr, MDD −11.7% — which is crypto beta with a trend filter, not alpha.
+
+Spread as % of R at 2.5–3.5×ATR stops: XAU 8.8%, EURGBP 6.1%, AUDNZD 4.6%, EUR/USD/JPY
+1.7%, XAG 1.4%, ETH 0.9%, USOIL 0.7%, BTC 0.3%.
+
+### 4.6 Frequency: high-frequency loses, certainly
+Crypto 4h TSMOM with a 1-day lookback: **SR −1.44 (t = −4.36)**. 30-day lookback: +0.86.
+Costs, not signal, decide this. Independent confirmation of the −$144 fortnight.
+
+---
+
+## 5. Why the direction changed (trader → allocator)
+
+Three measurements led here, and each is documented above:
+
+1. **Power.** 10 months × 4 symbols gives ~150 independent 4-day observations. Nothing can
+   be concluded at that size. The 25-year panel gives 5,000–8,000.
+2. **Cost ratio.** At H4, spread is 1–9% of the gross edge. At monthly rebalance it is
+   immaterial. The account's only structural advantage is patience.
+3. **Financing asymmetry.** Any long-biased book pays 4–9%/yr. It must be charged in every
+   backtest from now on, not bolted on later.
+
+So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols and a
+4-hour candle.
+
+---
+
+## 6. Plan
+
+| phase | work | gate |
+|---|---|---|
+| **P0** ✅ | data + judge (DSR/PBO); H4 patterns and broad trend falsified | done |
+| **P0.5** ✅ | broker spec pull: 241 symbols, real swaps, spreads, min lots | done |
+| **P1** W18 | **benchmark test**: does long-only trend (the only survivor after financing) beat a vol-matched static buy-and-hold basket? Plus `financing.py` + known-answer test, plus P3 event-table collection | alpha > 0 vs benchmark, CI excluding zero, gate §10 |
+| **P2** W19 | combine survivors, correlation-aware, vol target, walk-forward 2013→2026 | combo beats each leg |
+| **P3** W20 | text/event drift (the only place an LLM adds information, not code) | n ≥ 100 events, survives costs |
+| **P4** W21 | 4-week shadow, log-only | tracks backtest |
+| **P5** W22+ | demo live 0.25× size | 40+ trades within shadow CI |
+
+**Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
+
+---
+
+## 7. Where we left off — ordered next actions
+
+1. **Sun open:** resolve ETHUSDm ticket 2768887375 (close it, or let the SL stand). It is
+   the only exposure and nothing manages it.
+2. **Owner:** set demo balance to $100k via the Exness portal. At $3.5k, `volume_min`
+   distorts every symbol decision; at $100k it stops mattering. Until then the "risk-fit"
+   exclusions in the config are an artefact of balance.
+3. **Mon 16 Nov:** freeze specs in `research/alpha/SPECS_W18.md` *before* testing:
+   (a) **beta test** — long-only trend vs a vol-matched static buy-and-hold basket, real
+   swap + 1×/2× spread; (b) **P3 preregistration** — event definitions and 1/3/5-day
+   windows, data only. Include both discard conditions.
+4. **Tue:** lift `swap_impact.py` into a reusable `financing.py` that any strategy arm must
+   pass through, with a synthetic known-answer test (hand-computed EURUSDm drag, plus a
+   zero-swap symbol case).
+5. **Wed:** run the beta test, record output verbatim in `docs/V2_W18_TEST_2026-11-18.md`.
+   Expect either "beats beta" or "is beta"; both are results.
+6. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet.
+7. **Fri:** week read; update the decision log; state plainly whether anything trades.
+
+**Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
+
+---
+
+## 8. Reproduce
+
+```powershell
+# terminal-cache replay (H4 bars, .hcc decode) — offline, no terminal
+.\venv\Scripts\python.exe research\v2_replay_2026_11_14\hcc.py
+.\venv\Scripts\python.exe research\v2_replay_2026_11_14\paired.py
+.\venv\Scripts\python.exe research\v2_replay_2026_11_14\robust.py
+.\venv\Scripts\python.exe research\v2_replay_2026_11_14\tailcheck.py
+
+# cross-asset research (free data, cached under research/alpha/cache/)
+.\venv\Scripts\python.exe research\alpha\data.py
+.\venv\Scripts\python.exe research\alpha\screen_tsmom.py
+.\venv\Scripts\python.exe research\alpha\robust_tsmom.py
+
+# broker specs + financing (starts the terminal read-only, shuts it down)
+.\venv\Scripts\python.exe research\alpha\broker_pull.py
+.\venv\Scripts\python.exe research\alpha\swap_impact.py
+
+# tests
+foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
+```
+
+---
+
+## 9. Traps — hard-won, do not rediscover
+
+1. **`.hcc` is not a flat record stream.** 60-byte `MqlRates` records, but daily sections
+   start at arbitrary byte offsets (last EURUSDm section ≡ 9 mod 60). A flat walk sees ~4%.
+   Use the section-aware extractor in `research/v2_replay_2026_11_14/hcc.py`.
+2. **`positions_get()` returns `()` for both "flat" and "failed".** Always disambiguate with
+   `positions_total()` before writing exit records.
+3. **The ledger is not P&L truth.** It covered 14/137 closes. Use the statement
+   (`v2/ReportHistory-474228887.html`).
+4. **Overlapping forward returns overstate t by ~5×.** Always report `t_ind` on
+   non-overlapping windows alongside the naive t.
+5. **Deflated Sharpe must be computed on the per-period scale.** Putting the expected-max
+   benchmark on the annualised scale returns 0.00 for every long sample (bug fixed; see
+   `stats.deflated_sharpe`).
+6. **Swap is quoted in points/day and is easy to get 1000× wrong.** Correct conversion is
+   `swap_points × point × 365 / price`. Sanity check: EURUSDm ≈ −1.85%/yr.
+7. **Two symbols return implausible swaps** (nat gas −206%/yr, oil short −72%/yr). Treat
+   >30%/yr as a unit artefact and exclude, with a printed warning.
+8. **Demo swaps are indicative.** These are Exness demo rates; a live account may differ.
+   Every financing statement is about *this broker's demo*.
+9. **A green week is not evidence.** Two XAU tickets were 307% of W17's net.
+10. **~80 comparisons means expect max |t| ≈ 3.4 under the null.** A lone standout is noise.
+
+---
+
+## 10. Decision gate (applies to every future rule)
+
+A rule may go live only if **all** hold:
+
+1. mean net R > 0 **after real financing and 2× spread**;
+2. `t_ind` > 2 on non-overlapping windows, and block-bootstrap CI excludes zero;
+3. **DSR > 0.9** with the true trial count;
+4. **PBO < 0.5**;
+5. positive after dropping the best 5% of trades;
+6. positive in ≥ 2 of 3 eras (2002–2010, 2011–2018, 2019–2026);
+7. a frozen spec written before the test, with a stated discard condition;
+8. **if the book is long-biased: alpha > 0 versus a volatility-matched static buy-and-hold
+   basket** — otherwise the rule is beta and should be replaced by owning the asset;
+9. 4 weeks of shadow (no orders) tracking the backtest;
+10. demo live at 0.25× size for 40+ trades.
+
+---
+
+## 11. Session log
+
+**2026-11-13/14 — review and repair**
+- Decoded `.hcc`, recovered 2026 M1 for 10 symbols, built the H4 replay.
+- Found and fixed: exit guillotine, ledger coverage, guard volume.
+- Retired CAB entry (D15), dropped 6 symbols (D12/D14), wrote D11–D16.
+- Commits `1815766`, `b7ff024`.
+
+**2026-11-15 — alpha program started**
+- Built free-data layer (22 assets daily 2001→2026; 10 pairs 4h 2017→2026) and the judge
+  (deflated Sharpe + PBO).
+- TSMOM replicates at SR 0.65, then decomposes to crypto-only; ex-crypto 0.25.
+- Pulled all 241 broker symbols read-only. **Found the one-sided swap structure**, which
+  removes carry as a strategy and takes 26% of the trend book's gross (ex-crypto → zero).
+- Commit `13d4615`.
+- **Then tested the replacement pivot before building it** (`swap_impact.py --side`):
+  short-only −0.19/−0.25 (free but unprofitable), long-only ex-crypto 0.27 (CI spans zero,
+  DSR 0.38), long-only with crypto 0.80. So W18 was rewritten again — no carry book, no
+  neutral build, one benchmark test instead.
+- Docs: alpha program §9 (financing), W18 plan rewritten, this document created.
+
+---
+
+## 12. Open questions for the owner
+
+1. **ETHUSDm ticket 2768887375** — close at the open, or let the broker SL stand?
+2. **Demo balance → $100k** — approved in principle; only the Exness portal can execute it.
+   Without it, symbol selection stays distorted by `volume_min`.
+3. **Risk appetite for the first live rule.** The gate above implies a strategy with
+   SR ≈ 0.5–0.8 and drawdowns of 15–25%. Is that acceptable, or do you want a lower-vol,
+   lower-return profile?
+4. **Time budget.** The programme is 4–8 weeks to a shadow-tested rule. Confirm that a
+   month of "no trades, only research" is acceptable — the alternative is trading noise.
+5. **Is "hold crypto, sized by volatility" actually unacceptable to you?** That is the only
+   configuration that has survived costs and financing so far, and it may turn out to be
+   beta rather than a strategy. If you would rather own BTC directly than pay a bot to
+   approximate it, say so — it changes what W19 should build.

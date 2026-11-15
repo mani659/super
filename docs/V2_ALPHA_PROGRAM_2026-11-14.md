@@ -127,10 +127,11 @@ Three properties, and each is a direct consequence of a measurement above:
    exposure, and *declare* the long bias instead of pretending it is neutral. A short leg
    that loses money should not be in the book just because the textbook says "long/short".
 
-The missing piece is **carry**: the swap/financing rate is a first-order P&L term on CFDs,
-it is entirely absent from every backtest so far, and it is a documented risk premium that
-is *not* a trend proxy. On this account it is directly measurable — `symbol_info()` exposes
-`swap_long` / `swap_short` per symbol.
+The last candidate was **carry**: the swap/financing rate is a first-order P&L term on CFDs,
+it is absent from every backtest above, and it is a documented risk premium that is not a
+trend proxy. `symbol_info()` exposes `swap_long` / `swap_short` per symbol, so it is directly
+measurable here. It was measured on 2026-11-15 across all 241 tradable symbols — and the
+answer is no. §9 has the numbers.
 
 ---
 
@@ -139,8 +140,8 @@ is *not* a trend proxy. On this account it is directly measurable — `symbol_in
 | phase | window | work | gate to pass |
 |---|---|---|---|
 | **P0** ✅ | done | data + stats + falsify H4 patterns and broad trend | (informational) |
-| **P1** | W18 | carry: pull swap for the full symbol universe, build carry-sorted FX/metal book, test alone and with trend | SR > 0.3 net, DSR > 0.9, PBO < 0.5, positive in 2 of 3 eras |
-| **P2** | W19 | combine trend + carry with correlation-aware weights; vol target 10%; walk-forward 2013→2026 | combo SR > each component, MDD < 20%, gate above |
+| **P1** | W18 | **benchmark test**: does long-only trend (the only arm that survives financing) beat a vol-matched static buy-and-hold basket? Plus reusable `financing.py`, plus P3 event-table collection | alpha > 0 vs benchmark with CI excluding zero, gate §10 |
+| **P2** | W19 | combine whatever survives P1 with correlation-aware weights; vol target 10%; walk-forward 2013→2026 | combo SR > each component, MDD < 20%, gate above |
 | **P3** | W20 | the LLM-native question: does text add information? Tag a public news archive (central-bank statements, CPI/NFP prints) and test 1–3 day drift | drift survives costs, n ≥ 100 events, stable across eras |
 | **P4** | W21 | shadow: log-only signals on the live feed for 4 weeks, no orders | shadow tracks backtest within tolerance |
 | **P5** | W22+ | demo live, 0.25× size, then scale with the same risk caps | 40+ trades, live SR within CI of shadow |
@@ -165,26 +166,31 @@ closed, not tuned.**
    to $100k.** This is a demo setting, reversible, and it removes the single biggest
    distortion in the current config.
 2. **Swap data needs one read-only terminal session.** `symbol_info()` is a terminal API.
-   No EA is needed and no order is sent, but the terminal does start. Owner approval
-   required, because D10 says nothing starts it automatically.
+   No EA is needed and no order is sent, but the terminal does start. **Done 2026-11-15**
+   on owner approval: 241 tradable symbols pulled, terminal shut down again; no chart
+   profiles exist on this install, so nothing can auto-load.
 3. **Data proxies are imperfect.** Spot FX has no carry, continuous futures have no roll.
-   The trend result is therefore a *lower bound* on futures trend and an *unknown* for
-   FX carry. Carry must be measured from the broker, not inferred.
+   Broker swap was the fix for that gap, and it turned out to close the question rather than
+   open it — see §9. The trend result is a *lower bound* on futures trend and, on this
+   broker, an unreachable one for long-biased books.
 4. **Demo fills are optimistic.** Exness demo fills at the touch with no slippage model.
    Any live-readiness claim needs a slippage assumption; the 4×-cost column is the hedge.
 
 ---
 
-## 7. What I need from you (three decisions)
+## 7. Decisions — status
 
-1. **Demo balance → $100k.** Makes min-lot irrelevant and lets a 20-leg book exist.
-2. **Symbol universe.** Approve pulling the full broker list (indices, metals, energies, FX,
-   crypto) instead of the current 10-symbol whitelist — a diversified book needs the breadth.
-3. **One terminal start (read-only)** to read `symbol_info()` swaps and contract specs, or
-   defer carry to W19 and stay fully offline this week.
+All three were answered on 2026-11-15.
 
-Until all three are answered, the work continues offline on the existing panels and the
-runner stays down.
+| # | decision | status |
+|---|---|---|
+| 1 | demo balance → $100k | **approved**, but only the Exness portal can execute it — still pending as an owner action |
+| 2 | full broker universe | **approved and done**: 241 tradable symbols pulled read-only |
+| 3 | one read-only terminal start for `symbol_info()` | **approved and done**; terminal shut down afterwards, no orders, no EA |
+
+What that bought: the swap table in §9, which removed carry as a strategy and removed the
+trend book's apparent edge. The remaining owner action is the balance change; the work
+continues offline on the existing panels either way, and the runner stays down.
 
 ---
 
@@ -196,3 +202,103 @@ runner stays down.
 - I will not tune a rule until it passes. The gate is the deliverable, not the strategy.
 - I will not promise a profitable bot this month. I will promise that no rule reaches live
   capital without surviving the judge above — which is a different and more useful promise.
+
+---
+
+## 9. Financing, measured: carry is dead and the neutral pivot is falsified
+
+This section was written *after* §5's original P1. The plan said "pull the broker's swap
+rates and build a carry book". The rates were pulled (241 tradable symbols, read-only
+`symbol_info()`, terminal shut down). The result does not support a carry book, and it also
+removes the short-side/market-neutral pivot that was going to replace it.
+
+### 9.1 What the broker actually charges
+
+Swap is quoted in **points per day**. Annualised as a fraction of notional:
+`swap_points x point x 365 / price`. Sanity check: EURUSDm comes out at -1.85%/yr, which
+matches the EUR/USD rate differential - so the conversion is right and the number is real.
+
+| symbol | long | short |
+|---|---|---|
+| BTCUSDm | **-9.11%** | 0.00% |
+| ETHUSDm | -9.13% | 0.00% |
+| USTECm | -8.32% | 0.00% |
+| US500m | -7.83% | 0.00% |
+| DE30m | -6.19% | 0.00% |
+| XAGUSDm | -4.57% | 0.00% |
+| XAUUSDm | -4.43% | 0.00% |
+| USDCHFm | 0.00% | -4.48% |
+| USDJPYm | 0.00% | -3.18% |
+| EURUSDm | -1.85% | 0.00% |
+| GBPUSDm | -0.36% | -0.39% |
+
+**The structure is one-sided: positive carry is zeroed, negative carry is charged in full.**
+Not a single symbol on this account pays the holder a credit. Two symbols came back with
+absurd values (nat gas -206%/yr long, oil -72%/yr short) and are treated as unit artefacts
+and excluded, with a printed warning.
+
+Consequence: **carry cannot be harvested here.** The premium exists in the market and the
+market-maker keeps it. The planned P1 carry book is therefore cancelled before it was built -
+which is the gate working, not a wasted week.
+
+### 9.2 What that does to the trend book
+
+Same 60-day / 10%-target book as §3, now with real financing on the held side:
+
+| variant | SR | 95% CI | t | ret/yr | MDD | DSR |
+|---|---|---|---|---|---|---|
+| 22 assets, spread only | +0.65 | [+0.25, +1.01] | 3.66 | +3.96% | -16.5% | 0.98 |
+| **22 assets, + real swap** | **+0.48** | [+0.09, +0.85] | 2.71 | +2.94% | -21.7% | 0.85 |
+| 22 assets, + swap, 2x costs | +0.41 | [+0.01, +0.77] | 2.31 | +2.50% | -23.9% | 0.74 |
+| ex-crypto, spread only | +0.25 | [-0.15, +0.64] | 1.27 | +1.15% | -16.5% | 0.35 |
+| **ex-crypto, + real swap** | **+0.01** | [-0.39, +0.40] | 0.05 | +0.04% | -21.7% | 0.05 |
+| ex-crypto, + swap, 2x costs | -0.08 | [-0.48, +0.31] | -0.40 | -0.36% | -23.9% | 0.02 |
+
+Financing drag **+1.02%/yr = 26% of gross** at a mean gross exposure of 0.98x. The book is
+long 56% of the time, and that is exactly the side that pays.
+
+### 9.3 The legs, separated - this is the part that kills the pivot
+
+The replacement plan was "short-side and market-neutral slow strategies, because shorts pay
+zero financing". Measured:
+
+| leg | spread only | + real swap | CI | DSR |
+|---|---|---|---|---|
+| long-only, 22 assets | +0.96 | **+0.80** | [+0.41, +1.17] | 1.00 |
+| long-only, ex-crypto | +0.52 | **+0.27** | [-0.10, +0.66] | 0.38 |
+| short-only, 22 assets | - | **-0.19** | [-0.60, +0.15] | 0.00 |
+| short-only, ex-crypto | - | **-0.25** | [-0.68, +0.17] | 0.00 |
+
+Two things are true at once, and they point in opposite directions:
+
+1. **Shorts are free but they do not work.** -0.19 to -0.25 with the CI covering zero in a
+   book that pays no financing on that side. Being untaxed does not create an edge.
+2. **Longs work but they are taxed.** The entire P&L of the trend family is the long leg,
+   and it pays 4-9%/yr for the privilege. Ex-crypto it does not survive the tax: 0.27 with
+   the CI touching zero, DSR 0.38 - fails the gate.
+
+The only configuration that clears financing is **long-only including crypto: SR 0.80,
++3.69%/yr, MDD -11.7%** - and that is not alpha. It is crypto beta wearing a trend filter:
+crypto is 67% of the family's P&L, crypto-only is 1.01 versus **0.79 for simply holding BTC**,
+and the reason it survives a -9.11%/yr financing charge is that the underlying trend premium
+is large, not that the rule is clever.
+
+**So the pivot in the original W18 plan is dead on arrival.** Short-side: measured, negative.
+Market-neutral: pays the long-side financing while earning a short-side edge that does not
+exist. Writing this down before spending a week building it is what the gate is for.
+
+### 9.4 What is left
+
+Not "find another pattern". Three doors, and only one of them is a strategy door:
+
+1. **Declare the beta.** Long-only, vol-targeted, broad, monthly - an allocator that says
+   out loud "I am long risk assets and I size by volatility". Measurable, cheap, honest,
+   and it is what most retail accounts actually end up with. Its benchmark is not zero, it is
+   a static buy-and-hold basket; that comparison is not yet run.
+2. **Buy information, not patterns.** The only place an LLM adds information rather than
+   code: event/text drift (P3). Untested, and it does not pay financing if signals are
+   short-lived.
+3. **Stop.** A legitimate outcome. A demo account that trades nothing loses nothing.
+
+The W18 plan is rewritten around door 1's benchmark test and door 2's data collection.
+Nothing here justifies capital.

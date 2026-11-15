@@ -1,81 +1,96 @@
 # V2 — W18 plan (2026-11-16 → 2026-11-20)
 
-**Written:** 2026-11-14 (Sat). **Scope:** V2 only. CAB standalone and `cab_multi_pair/`
+**Written:** 2026-11-14 (Sat). **Rewritten:** 2026-11-15 (Sun), after the financing pull
+falsified the original objective. **Scope:** V2 only. CAB standalone and `cab_multi_pair/`
 untouched. **Market:** reopens **Sun 2026-11-15 ~22:00 UTC**.
 
-Companions: `docs/V2_ALPHA_PROGRAM_2026-11-14.md` (program and first results),
-`docs/V2_OWNER_DECISION_2026-11-14.md` (D11–D16).
+Companions: `docs/V2_ALPHA_PROGRAM_2026-11-14.md` (program; §9 is the financing result),
+`docs/DEEPSEEK_OWNERSHIP.md` (handoff), `docs/V2_OWNER_DECISION_2026-11-14.md` (D11–D16).
 
 ---
 
 ## 1. State going in
 
 - CAB H4-inversion entry **retired** (`switches.cab_enabled = false`), runner **down**.
-- Two families falsified with real data this week: H4 patterns (net −0.016R) and
-  cross-asset trend as *alpha* (ex-crypto SR 0.25, CI spans zero; 67% of P&L is crypto;
-  short leg −0.23).
-- New infrastructure now exists: 25-year 22-asset daily panel, 4h crypto panel, and a judge
-  (deflated Sharpe + PBO) that can say no.
+- **Three** families falsified with real data, not opinion:
+  - H4 reversal/inversion patterns: net −0.016R, 95% CI [−0.024, −0.005];
+  - cross-asset trend as *alpha*: ex-crypto SR 0.25 (CI spans zero), 67% of P&L is crypto,
+    short leg −0.23;
+  - carry: the broker zeroes positive swap and charges negative in full, so there is no
+    premium to collect (`V2_ALPHA_PROGRAM_2026-11-14.md` §9).
+- The original W18 pivot — short-side / market-neutral, "because shorts pay no financing" —
+  was also measured before being built: short-only trend is SR −0.19 to −0.25, long-only
+  ex-crypto after financing is 0.27 with DSR 0.38. Both fail the gate.
+- New infrastructure exists: 25-year 22-asset daily panel, 4h crypto panel, a judge
+  (deflated Sharpe + PBO), and now real per-symbol financing from the broker.
 
 **W18 is not a trading week. No live capital moves.**
 
 ## 2. Objective
 
-Move from "find an entry" to "build an allocator", starting with the one premium that is
-**missing from every test so far and is a first-order P&L term on CFDs: carry.**
+The measurements leave exactly one strategy door open and one information door. W18 tests
+the first and starts collecting data for the second — it does **not** look for another
+pattern, and it does not re-test what §9 already closed.
 
-Concretely, by Friday:
+By Friday:
 
-1. A carry dataset for the full broker universe (swap_long/swap_short per symbol), or, if
-   the terminal start is not approved, a documented fallback using public yield differentials
-   with its limitations stated.
-2. A carry-sorted book tested alone and combined with slow trend, through the same judge.
-3. A written pass/fail with the numbers, not a narrative.
-4. Shadow-mode scaffolding designed (not enabled) for whatever passes.
+1. **Answer "is the surviving book anything more than beta?"** The only configuration that
+   clears financing is long-only trend including crypto (SR 0.80, +3.69%/yr, MDD −11.7%).
+   Its correct benchmark is not zero — it is a **static buy-and-hold basket of the same
+   assets, volatility-matched**. If the trend rule cannot beat that after costs, then the
+   honest description is "hold crypto", and the bot should not trade it.
+2. **A reusable financing module with a known-answer test**, so no future arm can be
+   backtested without the broker's swap attached. This is infrastructure, not research.
+3. **Start the only genuinely LLM-native question (P3):** does public text carry 1–3 day
+   drift that survives costs? Data collection and event tagging only; no backtest claim this
+   week.
+4. **A written pass/fail**, with numbers, plus an explicit statement of which door is being
+   walked through — beta, information, or stop.
 
 ## 3. Schedule
 
-### Sun 15 Nov
-- Resolve the ETHUSDm position (ticket 2768887375, long ~1950.76, SL 1829.44): close at the
-  open or leave the broker SL. Nothing else manages it.
-- Owner decisions needed (§7 of the alpha program): demo balance, symbol universe, one
-  read-only terminal start. **No terminal start without an explicit yes.**
+### Sun 15 Nov (today)
+- **ETHUSDm ticket 2768887375** (long ~1950.76, SL 1829.44): close at the open or leave the
+  broker SL. Nothing manages it while the runner is down. Owner decision, recorded either way.
+- Financing pull **done** (241 symbols, read-only). Owner decisions 2 and 3 approved and
+  executed; decision 1 ($100k balance) still needs the Exness portal.
 - Do not start the runner.
 
-### Mon 16 Nov — freeze the carry spec
-Write `research/alpha/CARRY_SPEC.md` before touching data:
+### Mon 16 Nov — freeze the spec before touching data
+Write `research/alpha/SPECS_W18.md` and commit it **before** running anything:
 
-- carry measure: annualised swap in % of notional per side, per symbol, at 1 lot;
-- ranking rule: long top-k positive carry, short bottom-k negative carry, k fixed in advance;
-- rebalance: monthly (cost tolerance is the whole point), vol-targeted to 10%;
-- cost model: spread at 1× and 3×, plus a slippage assumption stated explicitly;
-- test windows: 2016–2020 fit, 2021–2026 holdout, and a 3-era stability read;
-- **the discard condition**: what result would close the idea.
-
-If the terminal start is refused, freeze instead: trend + crypto CSMOM combination
-(Phase 2), which needs no broker data.
+- **Spec A — beta test.** Long-only, 60d lookback, 10% vol target, monthly rebalance, 22
+  assets, real swap + 1× and 2× spread. Benchmark: equal-weight static buy-and-hold of the
+  same universe, matched to the same realised vol. Metric: **alpha vs that benchmark**,
+  not vs zero.
+- **Spec B — information test (data only).** Define the events (FOMC/RBA/ECB/BoE statements,
+  CPI/NFP prints), the source, the tagging rule, and the 1/3/5-day forward windows. No test
+  this week; this is the preregistration that makes next week's test admissible.
+- **Discard conditions, written now:** Spec A dies if alpha ≤ 0 or its CI covers zero; Spec B
+  dies if fewer than 100 usable events can be assembled from free sources.
 
 ### Tue 17 Nov — build
-- `research/alpha/carry.py` (data pull + book construction) *or* `combo.py`.
-- Wire both into `stats.summarise` + `pbo_cscv`; no bespoke reporting.
-- Unit-test the ranking and vol-target code against a synthetic panel (a rule that cannot
-  be tested on known-answer data is not ready).
+- `research/alpha/financing.py`: lift `load_carry` + the drag term out of `swap_impact.py`
+  into one module any arm must call. **Synthetic known-answer test**: a 1-lot position at a
+  known price with a known swap must produce the hand-computed annual drag (EURUSDm ≈
+  −1.85%/yr is the anchor), plus a test that a zero-swap symbol produces zero drag.
+- `research/alpha/beta_test.py`: Spec A, benchmark-matched.
+- Wire everything into `stats.summarise` + `pbo_cscv`. No bespoke reporting paths.
 
 ### Wed 18 Nov — run, and record
 Output verbatim into `docs/V2_W18_TEST_2026-11-18.md`: SR, CI, DSR, PBO, MDD, turnover,
-per-era split, cost sensitivity. **Pass or fail, no third option.**
+per-era split, cost sensitivity, and the benchmark-relative alpha. **Pass or fail, no third
+option.** If Spec A fails, that is the week's result and it closes the trend family.
 
-### Thu 19 Nov — shadow design (only if something passed)
-- Signal emitter that writes `WOULD_ENTER` rows; **no `order_send` in the module**, enforced
-  by a grep-based test, same shape as the gateway-port tests.
-- Behind a new `switches.*` flag defaulting to `false`.
-
-If nothing passed: document the closed idea and move to P2/P3 on Friday's sheet.
+### Thu 19 Nov — event data (only if Spec A failed or is inconclusive)
+- Assemble the Spec B event table from free sources; count usable events against the
+  ≥100 discard condition. Record the count verbatim.
+- Nothing order-related. No emitter this week: nothing has passed the gate.
 
 ### Fri 20 Nov — week read
 - Reconcile any manual ETH action against `v2/ReportHistory-474228887.html`.
-- One page: what passed, what died, what (if anything) trades Monday, and the next phase.
-- Update `docs/OWNER_CONTEXT.md` decision log (D17).
+- One page: what passed, what died, which door is next, and what (if anything) trades Monday.
+- Update `docs/DEEPSEEK_OWNERSHIP.md` §6/§7 and the decision log (D17).
 
 ## 4. Deliverables
 
@@ -83,21 +98,27 @@ If nothing passed: document the closed idea and move to P2/P3 on Friday's sheet.
 |---|---|
 | judge (DSR + PBO + bootstrap) | yes, reusable |
 | 25-year 22-asset panel | yes, cached |
-| carry book, tested | yes or a written reason it cannot be |
-| trend/carry/combined comparison | yes, one table |
-| shadow emitter | only if a rule passed |
+| broker financing table (241 symbols) | yes (`broker_symbols.csv`) |
+| `financing.py` + known-answer test | yes — every arm must use it |
+| benchmark-relative alpha for long-only trend | yes, one table |
+| event table for P3 | count only, no test |
+| shadow emitter | **no** — nothing passed |
 | live capital deployed | **no** |
 
 ## 5. Gate (unchanged)
 
-SR > 0 net of 2× costs, block-bootstrap CI excluding zero, **DSR > 0.9 with the true trial
-count**, **PBO < 0.5**, positive in at least 2 of 3 eras, MDD inside the drawdown budget,
-and a frozen spec written before the test. Then four weeks of shadow before demo live.
+SR > 0 net of real financing and 2× spread, block-bootstrap CI excluding zero, **DSR > 0.9
+with the true trial count**, **PBO < 0.5**, positive in at least 2 of 3 eras, MDD inside the
+drawdown budget, and a frozen spec written before the test. Additionally for anything that
+looks like beta: **alpha > 0 versus a volatility-matched static benchmark.** Then four weeks
+of shadow before demo live.
 
 ## 6. Not doing this week
 
 - No live trading, no relaunch, no "small size to see".
-- No H4 or intraday entries — that family is closed with evidence.
+- **No carry book** — measured dead (§9). Not "worth one more look".
+- **No short-side/market-neutral build** — measured negative (§9.3).
+- No H4 or intraday entries — closed with evidence.
 - No exit tuning, no ADX, no early flatten.
 - No new symbols on the account without the owner's universe approval.
 - No `risk_percent` change; `risk_guard` stays `log`.
@@ -105,11 +126,16 @@ and a frozen spec written before the test. Then four weeks of shadow before demo
 
 ## 7. Risks
 
-1. **Carry data may be unavailable offline.** Then W18 delivers the trend/CSMOM combination
-   instead, which is already fully measurable — the week still produces a result.
-2. **Swap on demo may not match live.** Exness demo swaps are indicative; a carry backtest
-   built on them is a statement about *this broker's demo*, not about FX carry in general.
-   Say so in the write-up rather than hiding it.
-3. **The temptation to tune.** Every phase has a pre-written discard condition for exactly
-   this reason. A failed rule is a successful week.
-4. **Config is outside git.** Any config edit must be mirrored into the decision doc.
+1. **The surviving result may be beta, and beta is not a strategy.** Long-only trend with
+   crypto has SR 0.80 and survives financing — but crypto is 67% of the P&L and crypto-only
+   (1.01) barely beats holding BTC (0.79). The benchmark-relative test on Wed is designed to
+   settle this in one direction or the other, and "it is beta" is an acceptable answer.
+2. **P3 may have no data.** Free event archives are patchy. The ≥100-event discard condition
+   is written before collection so an empty table cannot be dressed up as a finding.
+3. **Swap on demo may not match live.** Exness demo swaps are indicative. Every financing
+   statement is about *this broker's demo*; say so rather than hiding it.
+4. **The temptation to tune.** Each spec has a pre-written discard condition. A failed rule
+   is a successful week.
+5. **`financing.py` becomes the new fragile dependency.** Mitigated by the known-answer test
+   (hand-computed EURUSDm drag) and a zero-swap case, both committed before use.
+6. **Config is outside git.** Any config edit must be mirrored into the decision doc.
