@@ -80,7 +80,7 @@ not one that produces activity.
 | config backups | `.bak-2026-11-14-precabdrop`, `.bak-2026-11-14-pretire` |
 
 **Commits (V2 work, newest first):**
-- `4d66a2f` — financing measured on 241 symbols; carry dead, short-side pivot falsified
+- `2113a28` — financing measured on 241 symbols; carry dead, short-side pivot falsified
   before build; W18 rewritten around a benchmark test; this document created
 - `13d4615` — alpha program: 25-year data, DSR/PBO judge, trend falsified as alpha
 - `b7ff024` — entry screen: no edge in 7 families; W18 build week (D16)
