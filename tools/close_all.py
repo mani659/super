@@ -34,7 +34,7 @@ import MetaTrader5 as mt5
 LOG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "logs", "manual_flatten.log")
 
-RETRY_CODES = {10004, 10021, 10030}      # requote, no prices, unsupported filling
+RETRY_CODES = {10004, 10011, 10021, 10030}   # requote, off quotes, no prices, filling
 MARKET_CLOSED = 10018
 DONE = 10009
 
@@ -147,6 +147,18 @@ def print_book(positions, total, label):
             f"sl={p.sl:.5f} profit={p.profit:+.2f} magic={p.magic}")
 
 
+def describe_close(pos, res):
+    """Format a successful close without assuming optional result attributes.
+
+    Regression: on 2026-11-16 01:05 this formatting used `res.profit`, which
+    OrderSendResult does not have, and the AttributeError killed the job with 4
+    of 5 tickets still open. Never index optional attributes directly here.
+    """
+    return (f"  CLOSED #{pos.ticket} {pos.symbol} at {res.price:.5f} | "
+            f"deal {getattr(res, 'deal', '?')} | "
+            f"profit_at_snapshot {pos.profit:+.2f}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--execute", action="store_true",
@@ -192,14 +204,21 @@ def main():
             break
 
         for p in positions:
-            res, why = close_one(p)
-            if res is not None:
-                log(f"  CLOSED #{p.ticket} {p.symbol} at {res.price:.5f} | "
-                    f"profit {res.profit:+.2f} | deal {res.deal}")
-                last_reason.pop(p.ticket, None)
-            elif last_reason.get(p.ticket) != why:
-                log(f"  waiting #{p.ticket} {p.symbol} | {why}")
-                last_reason[p.ticket] = why
+            # A logging or attribute error must never abort a flatten - that is
+            # exactly what happened on 2026-11-16 01:05 (OrderSendResult has no
+            # .profit), leaving 4 of 5 tickets open with no job running.
+            try:
+                res, why = close_one(p)
+                if res is not None:
+                    log(describe_close(p, res))
+                    last_reason.pop(p.ticket, None)
+                elif last_reason.get(p.ticket) != why:
+                    log(f"  waiting #{p.ticket} {p.symbol} | {why}")
+                    last_reason[p.ticket] = why
+            except Exception as e:                        # noqa: BLE001
+                log(f"  ERROR closing #{p.ticket} {p.symbol} | "
+                    f"{type(e).__name__}: {e}")
+                last_reason[p.ticket] = f"error {type(e).__name__}"
 
         positions, total = book(args.magic)
         if not positions:

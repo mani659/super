@@ -1,6 +1,6 @@
 # DeepSeek ownership — V2 trading bot
 
-**Last updated:** 2026-11-15 (Sun), before the Sunday market open.
+**Last updated:** 2026-11-16 (Mon) 01:30 — after the Sunday open, mid-flatten.
 **Role:** delegated owner-operator of the V2 bot. This document is the handoff: if the
 session ends, the next agent (or the human owner) resumes from here without re-deriving
 anything. It is deliberately blunt about what has failed.
@@ -12,8 +12,9 @@ anything. It is deliberately blunt about what has failed.
 ## 0. The 60-second version
 
 - **V2 is not trading.** The runner is **down** (stopped 2026-11-15 13:06) and every entry
-  switch is `false`. A one-shot flatten job is closing the 5 legacy CAB tickets at the next
-  market open; worst case they were worth **0.19% of equity**. No strategy is live.
+  switch is `false`. A one-shot flatten job has closed 3 of the 5 legacy CAB tickets and is
+  retrying the last 2 (metals/energy open later than FX); worst case they were worth
+  **0.19% of equity**. No strategy is live, and none will be until a rule clears §10.
 
 - **The $100k is a measuring instrument, not capital at work.** It exists so min-lot size
   stops distorting symbol selection (at $3.5k, 0.01 lots of gold was 2.7% risk and forced six
@@ -32,8 +33,8 @@ anything. It is deliberately blunt about what has failed.
   now tests one thing: whether the only surviving configuration (long-only trend with
   crypto, SR 0.80 after financing) beats a volatility-matched static buy-and-hold basket.
   If it does not, it is beta and the bot should not trade it. Gate in §10.
-- **Owner actions pending:** resolve the open ETHUSDm ticket at the Sunday open; set the
-  demo balance to $100k (approved, but only the broker portal can do it).
+- **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
+  (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
 ---
 
@@ -77,29 +78,30 @@ not one that produces activity.
 | item | value |
 |---|---|
 | runner | **DOWN** — stopped 2026-11-15 13:06 (owner started it 12:48; stopped so the retired single-bar OSI could not act at open) |
-| flatten job | **running** — `tools/close_all.py --execute --wait-open` (PID 7788, log `logs/manual_flatten.log`); retries every 60s, deadline 16h, exits flat or non-zero |
+| flatten job | **running** — `tools/close_all.py --execute --wait-open` (PID 12884, log `logs/manual_flatten.log`); retries every 30s, deadline 16h |
+| book | **2 open** at 01:16 — XAGUSDm +$13.75, USOILm −$1.16 (metals/energy open later than FX). Three closed: USDJPYm +1.97, GBPUSDm −2.91, AUDNZDm −8.00 = **−$8.94 realised** |
 | what it can trade | **nothing** — every entry switch is `false`; log shows `ENTRY BLOCKED ... supertrend_enabled=false` per symbol |
-| what it does do | manages the 5 legacy CAB positions as `[CABLegacy]` (M5 context + 2-bar exit rule). `false` blocks entries, not management — by design |
+| what it does do | **nothing** — the runner is down, so nothing manages anything. While it *was* up it managed the legacy CAB tickets as `[CABLegacy]`, whose live OSI is still the single-bar rule (D17), one more reason it was stopped |
 | `switches.cab_enabled` | `false` (retired 2026-11-14, D15) |
 | `switches.supertrend_enabled` | `false` |
 | ghosts 201/202/204 | all `false` |
 | `risk_guard.mode` | `log` |
 | CAB symbol configs remaining | none — `symbols` list is empty in config; entries retired |
 | dropped from book | `XAUUSDm`, `XAGUSDm`, `USOILm` (risk-fit), `EURGBPm`, `AUDNZDm` (friction), `BTCUSDm` (D6) |
-| account | 474228887, Exness-MT5Trial15, **demo**, balance **$100,000.00** (owner reset 2026-11-15), equity $100,017.14, margin $123.41, leverage 1:2000 |
-| open positions | **5 legacy CAB tickets, none on a retained symbol**, all with broker SLs — table below |
+| account | 474228887, Exness-MT5Trial15, **demo**, balance **$99,991.06** at 01:16 16 Nov, equity $100,003.65, leverage 1:2000 |
+| open positions | **2 legacy CAB tickets** (XAGUSDm, USOILm), both on broker SLs — table below; 3 already closed by the flatten job |
 | ETHUSDm 2768887375 | **closed/absent** as of 2026-11-15; reconcile the fill from the statement before drawing any conclusion |
 | config backups | `.bak-2026-11-14-precabdrop`, `.bak-2026-11-14-pretire` |
 
 ### 3.1 The five legacy positions (measured, `research/alpha/legacy_exposure.py`)
 
-| ticket | symbol | side | lots | entry | SL | SL distance | loss if SL fills |
-|---|---|---|---|---|---|---|---|
-| 2768887309 | AUDNZDm | buy | 0.05 | 1.22661 | 1.22107 | 0.45% | $15.30 |
-| 2767490611 | GBPUSDm | sell | 0.03 | 1.32207 | 1.32817 | 0.46% | $18.30 |
-| 2767490694 | USDJPYm | sell | 0.03 | 159.862 | 160.736 | 0.55% | $16.42 |
-| 2768887207 | USOILm | sell | 0.01 | 87.632 | 91.041 | 3.89% | $34.09 |
-| 2767491050 | XAGUSDm | sell | 0.01 | 49.005 | 51.135 | 4.35% | $106.50 |
+| ticket | symbol | side | lots | entry | SL | SL distance | loss if SL fills | outcome |
+|---|---|---|---|---|---|---|---|---|
+| 2768887309 | AUDNZDm | buy | 0.05 | 1.22661 | 1.22107 | 0.45% | $15.30 | **closed −$8.00** (OSI, 01:06 16 Nov) |
+| 2767490611 | GBPUSDm | sell | 0.03 | 1.32207 | 1.32817 | 0.46% | $18.30 | **closed −$2.91** (flatten, 01:05) |
+| 2767490694 | USDJPYm | sell | 0.03 | 159.862 | 160.736 | 0.55% | $16.42 | **closed +$1.97** (flatten, 01:05) |
+| 2768887207 | USOILm | sell | 0.01 | 87.632 | 91.041 | 3.89% | $34.09 | open — market closed, job retrying |
+| 2767491050 | XAGUSDm | sell | 0.01 | 49.005 | 51.135 | 4.35% | $106.50 | open — market closed, job retrying |
 
 Gross notional **$13,587** (13.6% of balance). Worst case if every SL fills:
 **$190.60 = 0.191% of $100k.** Floating at the owner's screenshot: **+$17.14**.
@@ -109,6 +111,12 @@ it is dangerous.
 Predicted at the first H4 close after open (`research/alpha/predict_legacy_exits.py`, from the
 terminal's Friday bars): OSI would close AUDNZDm and USOILm at roughly flat; GBPUSDm,
 USDJPYm and XAGUSDm would not trigger and would stay on their SLs.
+
+**Scored 2026-11-16: half right.** AUDNZDm did close on the first OSI print — at **−$8.00**,
+not "roughly flat", so the magnitude was wrong. USOILm did **not** trigger, also wrong. The
+two "no trigger" calls (GBPUSDm, USDJPYm) held until the flatten closed them by hand. A
+0-of-1 rule does not become evidence by predicting half its own outcome; this stays a
+prediction, not a finding.
 
 **Decision (2026-11-15 13:06): flatten them all instead, and stop the runner.** The strategy
 is retired, four of the five symbols were deliberately dropped from the book, and the only
@@ -262,10 +270,11 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 
 ## 7. Where we left off — ordered next actions
 
-1. **Flatten job is running** (`tools/close_all.py --execute --wait-open`, PID 7788). At the
-   next session open it closes all 5 tickets and exits. Verify with
-   `Get-Content logs\manual_flatten.log -Tail 20`; it must end with `RESULT: flat`. If it ends
-   `NOT FLAT`, the remaining ticket keeps its broker SL and needs a manual close.
+1. **Flatten job is running** (`tools/close_all.py --execute --wait-open`, PID 12884). It has
+   closed 3 of 5 and is retrying XAGUSDm and USOILm every 30 s until their session opens or
+   the 16 h deadline passes. Verify with `Get-Content logs\manual_flatten.log -Tail 20`; it
+   must end with `RESULT: flat`. If it ends `NOT FLAT`, the remaining ticket keeps its broker
+   SL and needs a manual close (re-run `tools/close_all.py --execute`).
 2. **Owner:** $100k balance is **done** (2026-11-15). From here, `volume_min` no longer
    distorts symbol selection — the earlier "risk-fit" exclusions were an artefact of $3.5k.
    **Runner stays down** (D18/D19); do not restart it to "manage" anything, because there
@@ -343,6 +352,15 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     comparable. Measure in R and % of equity.
 13. **`ENTRY BLOCKED` in the log is not an error.** It is the switch working. The runner
     cycling with no positions is pure log churn (D18).
+14. **An unattended script's logging path is part of its safety surface.** On 2026-11-16
+    01:05 the flatten job closed a ticket, then died formatting the result: `OrderSendResult`
+    has no `.profit`. The trading logic was correct; the reporting killed it, leaving 4 of 5
+    tickets open with no job running. Read only guaranteed attributes (`price`, optional
+    `deal`), wrap per-item work in `try/except`, and pin the formatter with a test
+    (`test_close_all_logging.py`).
+15. **"Market open" is per symbol, not a timestamp.** FX opened ~01:00 on 16 Nov; XAGUSDm and
+    USOILm still reported `10018 market closed` 15 minutes later. Any "close at open" logic
+    must loop per symbol, and `10011 off quotes` is normal in the first minutes of a session.
 
 ---
 
@@ -407,13 +425,27 @@ A rule may go live only if **all** hold:
 - `tools/close_all.py` is a one-shot: it never starts the runner and exits when flat or at the
   deadline, so it is not a watchdog (D10 unaffected).
 
+**2026-11-16 01:05 — the flatten job crashed on its own log line; fixed and resumed**
+- First close succeeded (USDJPYm +$1.97), then `AttributeError: 'OrderSendResult' object has
+  no attribute 'profit'` killed the job with 4 tickets still open and nothing watching them.
+  The trading path was fine; the *logging* path killed it.
+- Fix: `describe_close()` uses only guaranteed attributes; per-position `try/except`, so no
+  single ticket can abort the flatten; `10011 off quotes` added to the retry set; and
+  `test_close_all_logging.py` pins the formatter (2 checks, passing).
+- Resumed: GBPUSDm −$2.91, AUDNZDm −$8.00 (AUDNZDm closed by the legacy OSI at the open,
+  before the job reached it — the rule did close something, at −$8 not "flat" as predicted).
+- XAGUSDm and USOILm still `10018 market closed`. Job PID 12884 retries every 30 s, 16 h
+  deadline. Balance 01:16 = $99,991.06, equity $100,003.65, 2 open.
+- Recorded two traps (§9.14, §9.15) rather than only patching the symptom.
+- Committed with the D19 addendum in `docs/V2_OWNER_DECISION_2026-11-14.md`.
+
 ---
 
 ## 12. Open questions for the owner
 
-1. **Five legacy tickets** (§3.1) — leave the broker SLs, or flatten them deliberately? My
-   reading: leave them. Worst case is $191 (0.19%), and closing into the Sunday open pays
-   the widest spread of the week. If you want them gone, Monday London is the cheap window.
+1. **Legacy tickets — resolved, do not re-litigate.** The five were flattened deliberately
+   (D19): 3 closed (−$8.94 realised), 2 retrying until their session opens. Worst case was
+   $191 (0.19% of equity). Nothing re-opens them.
 2. **Balance discontinuity acknowledged?** The $100k reset writes off the −$144 fortnight as
    a measurement regime, not as a loss to recover. Confirm that is understood, because the
    alternative — "trade until the old number is back" — is how accounts die.

@@ -192,3 +192,34 @@ correct outcome is $100k flat — not $100k busy.
 
 **Abort:** `Stop-Process -Id 7788`. The positions then keep their broker SLs, which is the
 state they were in before this decision.
+
+### Addendum 2026-11-16 01:05 — the flatten job crashed on a logging line
+
+First successful close, then an `AttributeError` killed the job: `OrderSendResult` has no
+`.profit` attribute, and the success log line read it. Result at crash:
+
+- **closed:** USDJPYm (+$1.97 net), which is the ticket the job was logging when it died;
+- **left open:** GBPUSDm, XAGUSDm, USOILm, AUDNZDm — with no process managing them.
+
+Fixed the same minute:
+
+1. `describe_close()` formats the result using only attributes MT5 guarantees
+   (`price`, optional `deal`) and reports the position's profit at snapshot instead.
+2. The per-position close is wrapped in `try/except` — a formatting or attribute error can
+   never abort a flatten again.
+3. `10011` (off quotes) added to the retry codes; it is normal in the first minutes of a
+   session.
+4. `test_close_all_logging.py` pins the formatter against a minimal result object (no
+   `.profit`, and a second case with no `.deal`). Two checks, passing.
+
+Re-run results: GBPUSDm -$2.91 and AUDNZDm -$8.00 closed; XAGUSDm and USOILm still report
+**market closed** (metals and energy do not open with FX). A background job (PID 12884) is
+retrying them every 30 s with a 16 h deadline. Balance 01:16 = **$99,991.06**, equity
+$100,003.65, two positions open.
+
+**Two lessons recorded, not just fixed:**
+
+- An unattended script's **logging path is part of its safety surface**. The trading logic was
+  correct; the reporting killed it. Test the formatter, not only the order path.
+- "Market open" is **per symbol**, not a timestamp. The per-symbol retry loop was right for
+  the wrong-looking reason, and it is why FX closed while metals waited.
