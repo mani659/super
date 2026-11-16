@@ -303,3 +303,40 @@ Two lessons worth keeping beyond this decision:
   realised vol". Had the amendment not been run, a false edge would have gone to shadow.
 - **A pass whose stated justification is false is not a pass.** The correct response is to
   tighten the test, declare it first, and accept the answer - not to keep the flattering run.
+
+---
+
+## D21 - P3 event data is feasible: 382 usable events, P3 stays open
+
+**Decided 2026-11-16**, as owner, after the W18 trend family was closed (D20). Record:
+`docs/V2_W18_P3_FEASIBILITY.md`.
+
+The P3 discard condition was written before collection (`research/alpha/SPECS_W18.md` §3):
+**fewer than 100 usable events -> P3 is closed as unmeasurable.** A 12-month window cannot
+answer it (the eight families total 83 events/yr by construction), so the probe fixed a
+**260-week window, 2021-11-07 -> 2026-10-31**, before fetching.
+
+**Result: 382 usable events.** 260 ForexFactory weekly pages parsed to 24,534 rows -> 400
+deduped family rows -> **382 usable** (FOMC 40, ECB 39, BoE 39, RBA 45, US CPI 58, NFP 56,
+EA HICP 45, UK CPI 60). 9/9 known-answer timestamps pass; each family appears only at its real
+release slots. 18 events excluded and audited, never imputed (14 EA HICP + 1 ECB are Yahoo
+`EURUSD=X` Friday gaps on month boundaries; 2 NFP are Good Friday; 1 NFP is an untimed negative
+print), so 382 is a lower bound.
+
+**Provenance, stated plainly.** ForexFactory is a free aggregator, not a primary source.
+Timestamps and actuals were spot-checked against primary releases **4/4** (BLS CPI, BLS NFP,
+Fed statement, BoE decision). Consensus has no official historical archive, so a literal
+"official-only" reading yields 0 events and would close P3 by construction. That deviation is
+recorded here so it cannot be re-litigated later.
+
+**Consequences, effective now:**
+
+1. **P3 stays open.** The discard condition is not met (382 >= 100).
+2. **Next is one preregistered edge run** of the Spec B rule exactly as frozen - same eight
+   families, same exposed assets, entry at release-day close, 1/3/5-day horizons, `data.COST_BPS`
+   charged. No new families, no re-tuning after seeing the result.
+3. **This week was data only.** No return, t-stat, Sharpe or p-value was computed for the rule.
+   The CSV's forward returns are inputs, not a result.
+4. **Nothing trades.** Runner stays down, every entry switch `false`, no order-emitting code.
+   If the edge test fails, the finding is "no edge found on this account" and the account stays
+   flat at ~$100k.

@@ -1,6 +1,6 @@
 # DeepSeek ownership — V2 trading bot
 
-**Last updated:** 2026-11-16 (Mon) 01:30 — after the Sunday open, mid-flatten.
+**Last updated:** 2026-11-16 (Mon) — P3 feasibility done: 382 usable events, P3 stays open.
 **Role:** delegated owner-operator of the V2 bot. This document is the handoff: if the
 session ends, the next agent (or the human owner) resumes from here without re-deriving
 anything. It is deliberately blunt about what has failed.
@@ -29,13 +29,16 @@ anything. It is deliberately blunt about what has failed.
   Long positions pay 4–9%/yr financing; shorts pay zero; positive carry is never passed
   through. High-frequency trading pays spread instead. Both sides of that trade-off are
   now measured.
-- **Next action: P3, event drift — the last open door.** The W18 benchmark test failed
+- **Next action: run the P3 edge test — data now exists.** The W18 benchmark test failed
   (`docs/V2_W18_TEST_2026-11-16.md`): long-only trend beats an unlevered basket
   (+2.68%/yr, CI [+0.89,+4.50]) but **not an equally-risky one** (+1.87%/yr, CI
-  [−0.21,+3.92], t-ind 1.80). It is beta with a risk overlay; the family is closed. What
-  remains is whether scheduled macro events produce 1–5 day drift that survives costs —
-  data collection only, with a `<100 usable events` discard condition written before
-  collection. If that fails, the finding is "no edge found on this account".
+  [−0.21,+3.92], t-ind 1.80). It is beta with a risk overlay; the family is closed.
+- **P3 feasibility passed: 382 usable events ≥ the 100 threshold, so P3 is NOT closed**
+  (`docs/V2_W18_P3_FEASIBILITY.md`). The frozen event table is `research/alpha/events_p3.csv`
+  (382 rows, 8 families, 2021-11 → 2026-10); 18 exclusions are audited and explained, not
+  imputed. This was **data only** — no return, t-stat or Sharpe was computed for the event
+  rule. The next step is **one** preregistered run of `SPECS_W18.md` §3, same families, same
+  assets, no re-tuning. If it fails, the finding is "no edge found on this account".
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -279,6 +282,46 @@ down −51.2%.** A risk-managed way to hold the basket. Beta with an overlay. No
 programme does not trade beta it cannot charge for. The trend family is closed; the spec's fail
 condition was written before the run and is not reopened.
 
+### 4.8 P3 event data: feasible, 382 events — and no edge claimed
+
+Full record: `docs/V2_W18_P3_FEASIBILITY.md`. Code: `research/alpha/p3_probe.py`.
+Deliverables: `research/alpha/events_p3.csv` (382 usable rows) + `events_p3_excluded.csv`
+(18 audited exclusions).
+
+The frozen discard condition was **<100 usable events → close P3**. A 12-month window cannot
+answer it (83 events/yr by construction), so the probe uses **260 weeks, 2021-11-07 →
+2026-10-31**, fixed before fetching:
+
+| family | raw | usable | exclusions |
+|---|---|---|---|
+| FOMC | 40 | 40 | — |
+| ECB | 40 | 39 | `no_price_date`=1 |
+| BoE | 39 | 39 | — |
+| RBA | 45 | 45 | — |
+| US CPI | 58 | 58 | — |
+| NFP | 59 | 56 | `no_price_date`=2 (Good Friday), `no_timestamp`=1 |
+| EA HICP | 59 | 45 | `no_price_date`=14 |
+| UK CPI | 60 | 60 | — |
+| **total** | **400** | **382** | 18 |
+
+- **Timestamps are verified, not assumed.** 9/9 known releases land on their exact UTC slot
+  (FOMC 18:00, ECB 12:15, BoE 11:00/12:00, RBA 03:30, US CPI/NFP 12:30/13:30, EA HICP 10:00,
+  UK CPI 06:00), and each family's time-of-day histogram is only its real release slots plus the
+  expected DST pairs. FF renders in the viewer's timezone; `event_utc = data-day-dateline +
+  displayed clock` is timezone/DST-agnostic.
+- **Source caveat, stated plainly.** FF is a free aggregator, not a primary source. Timestamps
+  and actuals were spot-checked against primary releases **4/4** (BLS CPI +0.4% 2025-09-11
+  12:30Z; BLS NFP +143K 2025-02-07 13:30Z; Fed 4–4¼% 2025-09-17 18:00Z; BoE 4% 2025-11-06
+  12:00Z). **Consensus has no official archive** — no free official historical consensus series
+  exists. A literal "official-only" reading yields 0 events and closes P3 by construction; that
+  deviation is recorded, not silent.
+- **The 18 exclusions are price-data artefacts, not wrong dates.** 14 EA HICP + 1 ECB are
+  Yahoo `EURUSD=X` gaps on month-boundary Fridays (Thursday/Sunday bars exist, Friday is NaN);
+  2 NFP are Good Friday (`^GSPC` closed); 1 NFP is a negative print with no clock time. Excluded,
+  never imputed, so **382 is a lower bound** (~396 with complete FX data).
+- **This is not an edge.** The forward returns in the CSV are *inputs* to next week's test. No
+  return, t-stat, Sharpe or p-value was computed for the rule. Nothing trades.
+
 ---
 
 ## 5. Why the direction changed (trader → allocator)
@@ -305,7 +348,7 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P0.5** ✅ | broker spec pull: 241 symbols, real swaps, spreads, min lots | done |
 | **P1** W18 | **benchmark test** — DONE, FAILED: long-only trend beat an unlevered basket (+2.68%/yr) but not a risk-matched one (+1.87%/yr, CI [−0.21,+3.92], t-ind 1.80). Family closed. `financing.py` + test shipped. | alpha > 0 vs risk-matched benchmark — **not met** |
 | **P2** W19 | ~~combine survivors~~ **cancelled** — there are no survivors to combine | n/a |
-| **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | n ≥ 100 events, survives costs |
+| **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | **data feasible: 382 events ≥ 100** — edge test next, survives costs |
 | **P4** W21 | 4-week shadow, log-only — **only if P3 passes** | tracks backtest |
 | **P5** W22+ | demo live 0.25× size — **only if P3 passes** | 40+ trades within shadow CI |
 
@@ -349,9 +392,15 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    pre-declared amendment (`SPECS_W18b.md`) risk-matched the benchmark causally and the alpha
    fell to +1.87%/yr, CI [−0.21,+3.92], t-ind 1.80 — 3 of 7 conditions failed. **Trend family
    closed. No W18c.** Record: `docs/V2_W18_TEST_2026-11-16.md`.
-7. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet. This is
-   now the **only** open door; if it fails, write "no edge found on this account" and stop.
-8. **Fri:** week read; update the decision log; state plainly whether anything trades.
+7. **Thu — done (2026-11-16): P3 event table assembled, and it clears the discard condition.**
+   **382 usable events ≥ 100**, so P3 stays open (`docs/V2_W18_P3_FEASIBILITY.md`). 260 weeks
+   (2021-11-07 → 2026-10-31) from ForexFactory weekly pages; 24,534 rows parsed, 400 family
+   rows deduped, 18 excluded with reasons (price gaps / Good Friday / one untimed print), 9/9
+   known-answer timestamps pass. Table: `research/alpha/events_p3.csv`. **No edge was tested.**
+8. **Next (P3 edge test):** one preregistered run of `SPECS_W18.md` §3 — same 8 families, same
+   exposed assets, entry at release-day close, 1/3/5-day horizons, `data.COST_BPS` charged, no
+   new families, no re-tuning. If it fails, write "no edge found on this account" and stop.
+9. **Fri:** week read; update the decision log (D21); state plainly whether anything trades.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -428,6 +477,19 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     about *realised* vol and must be checked against it, then matched causally (lagged ratio),
     never by an in-sample scalar. This single fact turned a 7/7 pass into a fail. Check the
     premise of your benchmark, not just its output.
+17. **ForexFactory `month=` silently ignores the year.** `?month=oct2025` serves **October 2026**
+    (day-breaker "Thu Oct 1"; Oct 1 2026 is a Thursday). `?month=sep2025` serves September 2026.
+    Only `?week=mmmDD.YYYY` (e.g. `week=oct5.2025`) respects history. Always decode a returned
+    page's `data-day-dateline` and assert it is the requested week before trusting a row.
+18. **FF timestamps are rendered in the *viewer's* timezone, but each row carries a UTC epoch
+    of local midnight.** Use `event_utc = data-day-dateline + displayed_clock_time`; never
+    apply a fixed UTC offset. Blank time cells are same-timestamp siblings (BoE's time sits on
+    "BOE Monetary Policy Report", US CPI's on "Core CPI m/m"), so carry the last seen time
+    forward *within a day* and reset at a day-breaker. Verify with known releases (9/9 here).
+19. **Yahoo `EURUSD=X` has NaN bars on some month-boundary Fridays** (first/last trading day),
+    where the Thursday and Sunday values exist. This silently drops 14 EA HICP events if you
+    require the release-day close. Detect it, exclude and count it — do not forward-fill a
+    release-day price, which would manufacture a return.
 
 ---
 
@@ -544,6 +606,25 @@ A rule may go live only if **all** hold:
   Beta with a risk overlay. Recorded in `docs/V2_W18_TEST_2026-11-16.md`.
 - P2 (combine survivors) is cancelled: there are no survivors. P3 event drift is the last
   open door, and if it fails the answer is "no edge found on this account".
+
+**2026-11-16 — P3 feasibility: 382 usable events, P3 stays open**
+- Built `research/alpha/p3_probe.py` against the frozen `SPECS_W18.md` §3 definitions. First
+  had to establish the source: FF `month=` drops the year (serves 2026), so history is only
+  reachable via `?week=mmmDD.YYYY`; timestamps are `data-day-dateline + displayed clock`
+  (timezone/DST-agnostic); blank time cells are same-timestamp siblings and carry forward
+  within a day.
+- Validated the parser with **9/9 known releases** before spending 260 fetches, then ran the
+  full window **2021-11-07 → 2026-10-31** (260 weeks): 24,534 rows parsed, **400 family rows,
+  382 usable**, 0 failed weeks, 182/382 nonzero surprises, 318/382 causal z.
+- Per family: FOMC 40, ECB 39, BoE 39, RBA 45, US CPI 58, NFP 56, EA HICP 45, UK CPI 60.
+- 18 exclusions audited, not imputed: 14 EA HICP + 1 ECB = Yahoo `EURUSD=X` Friday gaps on
+  month boundaries; 2 NFP = Good Friday (`^GSPC` closed); 1 NFP = untimed negative print.
+- Provenance spot-check **4/4** against primary releases (BLS CPI +0.4%, BLS NFP +143K, Fed
+  4–4¼%, BoE 4%). Consensus has no official archive; that deviation is recorded so it cannot
+  be re-litigated. **This is data only — no edge was tested, nothing trades.**
+- Deliverables: `research/alpha/events_p3.csv` (382 rows, frozen 9-col schema) and
+  `events_p3_excluded.csv` (18 rows). Record: `docs/V2_W18_P3_FEASIBILITY.md`. Next: one
+  preregistered edge run of Spec B; if it fails, "no edge found on this account".
 
 ---
 

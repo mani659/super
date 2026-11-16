@@ -92,10 +92,16 @@ risk-matched the benchmark causally: alpha **+1.87%/yr, CI [−0.21,+3.92], t-in
 conditions failed. **Trend family closed.** Full record in
 `docs/V2_W18_TEST_2026-11-16.md`. No re-parameterisation, no third run.
 
-### Thu 19 Nov — event data (now the only open door)
-- Assemble the Spec B event table from free official sources; count usable events against the
-  ≥100 discard condition. Record the count verbatim.
-- Nothing order-related. No emitter this week: nothing has passed the gate.
+### Thu 19 Nov — event data (now the only open door)  → **done early, 16 Nov; FEASIBLE**
+Probe run against the frozen P3 definitions. **382 usable events ≥ 100**, so the discard
+condition is **not** met and P3 stays open. 260 weeks (2021-11-07 → 2026-10-31) from FF weekly
+pages: 24,534 rows parsed → 400 family rows → 382 usable (FOMC 40, ECB 39, BoE 39, RBA 45,
+US CPI 58, NFP 56, EA HICP 45, UK CPI 60); 9/9 known-answer timestamps pass; 18 exclusions
+audited (price gaps / Good Friday / one untimed print), not imputed. Table:
+`research/alpha/events_p3.csv`. **Data only — no edge tested.** Record:
+`docs/V2_W18_P3_FEASIBILITY.md`.
+- **Next:** one preregistered run of the Spec B rule exactly as frozen — no new families, no
+  re-tuning. Nothing order-related. No emitter this week: nothing has passed the gate.
 
 ### Fri 20 Nov — week read
 - Reconcile any manual ETH action against `v2/ReportHistory-474228887.html`.
@@ -111,7 +117,7 @@ conditions failed. **Trend family closed.** Full record in
 | broker financing table (241 symbols) | yes (`broker_symbols.csv`) |
 | `financing.py` + known-answer test | yes — every arm must use it |
 | benchmark-relative alpha for long-only trend | yes — and it **failed** (+1.87%/yr, CI spans zero, vs a risk-matched benchmark) |
-| event table for P3 | count only, no test |
+| event table for P3 | yes — 382 usable events (≥100), no test |
 | shadow emitter | **no** — nothing passed |
 | live capital deployed | **no** |
 
