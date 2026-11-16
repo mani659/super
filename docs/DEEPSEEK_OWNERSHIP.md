@@ -48,6 +48,15 @@ It is deliberately blunt about what has failed.
   implemented as an explicitly labelled **beta product** (§6 P6). No new pattern search.
 - **What that means in one line:** stop looking for alpha, start running the risk premium that
   was measured, at a size whose drawdown is survivable — and never call it an edge.
+- **BETA1 result (2026-11-16): the book IS implementable, and it is a crypto-beta product.**
+  Measured on the **17 instruments this account can trade with real carry on every one**
+  (spec `SPECS_BETA1.md` frozen at `39f7fd1` before the run, code `beta_product.py`):
+  **+3.74%/yr net, 4.8% vol, MDD −11.9%, CI [+1.86,+5.68], 3/3 eras positive, survives 2×
+  spread (+3.54%)**. Gross +4.86%/yr, spread −0.20, financing −0.92. **4/4 conditions pass.**
+  The frozen label rule then fired: **81.5% of the net P&L is BTC/ETH trend** (7.6% of
+  notional), and **ex-crypto E3 earns +0.04%/yr**. The product is therefore named
+  **`CRYPTO-BETA`**, not "diversified beta", everywhere. Record:
+  `docs/V2_BETA1_TEST_2026-11-16.md`; decision D24.
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -438,7 +447,7 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | **FAILED — closed.** −11.3 bp/event net, −4.2 bp gross; 6/7 conditions fail |
 | **P4** W21 | 4-week shadow, log-only — **only if a rule passes** | not entered |
 | **P5** W22+ | demo live 0.25× size — **only if a rule passes** | not entered |
-| **P6** now | **beta product** (D24): long-only trend on the 17 instruments this account can trade, real carry on every asset. Spec `SPECS_BETA1.md` frozen before the run → shadow → demo 0.25× | **in progress** — must pass its own frozen measurement first |
+| **P6** now | **beta product** (D24): long-only trend on the 17 tradeable instruments, real carry on every asset. `SPECS_BETA1.md` frozen → **PASSED 4/4, label `CRYPTO-BETA`** (81.5% of P&L is BTC/ETH; ex-crypto E3 +0.04%/yr) → next: weights module + test → 10-day shadow → demo 0.25× | **measurement passed**; shadow not started |
 | ~~**C**~~ | ~~programme concluded (D23)~~ **superseded by D24**: the alpha programme is concluded, the *work* is not | n/a |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
@@ -506,6 +515,11 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 11. **Never stop to ask whether to continue.** The user is the reviewer; this document's author
     is the owner-operator. Research decisions are made and reported, not deferred. If a future
     agent is unsure what to do: read D24, then §6 P6.
+12. **BETA1 passed — build it, do not re-test it.** `beta_product.py` reproduced W18 (+0.80 SR,
+    +3.69%/yr) on the full panel as a baseline, then passed 4/4 on the 17-instrument universe.
+    The next concrete step is the pure weights/sizing module with a test that reproduces the
+    backtest weights on known dates, then the 10-day shadow. Do **not** re-run the measurement
+    with a different lookback, target, universe or era split; the spec forbids it (§5).
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -805,6 +819,22 @@ A rule may go live only if **all** hold:
   finding is that this account cannot productise even its beta — a cost-structure question, not
   a reason to try a seventh pattern.
 - No account action. Book flat at $99,999.99, runner down, all switches `false`.
+
+**2026-11-16 — BETA1: 4/4 pass, and the label is CRYPTO-BETA (81.5% of P&L)**
+- Froze `SPECS_BETA1.md` at `39f7fd1` before computing anything: 17 instruments that have a
+  broker symbol *and* a carry that is a rate (5 indices, 7 FX, 3 metals, 2 crypto). Excluded the
+  3 bond ETFs (no symbol) and oil/gas (unit-artefact carry), with reasons in the spec.
+- Baseline check first: the same code on the full 22-asset panel reproduced W18 exactly
+  (**SR +0.80, +3.69%/yr**), so the restriction is the only difference.
+- Result: **+3.74%/yr, 4.8% vol, MDD −11.9%, SR 0.78, CI [+1.86,+5.68], 3/3 eras positive,
+  2× spread +3.54%** — conditions 1–4 all pass. Gross +4.86, spread −0.20, financing −0.92.
+- **The decomposition bug is the story of the day, in a small way.** The first table divided each
+  asset by its own history length and reported crypto at 47.4% (a "diversified" label). Fixed to
+  a common time denominator and reconciled to the portfolio return (**diff 0.000**): **crypto is
+  81.5% of net P&L on 7.6% of notional**, and **ex-crypto E3 is +0.04%/yr**. The label rule fired:
+  product name is **CRYPTO-BETA**. Record: `docs/V2_BETA1_TEST_2026-11-16.md`.
+- Next: pure weights module + test reproducing the backtest on known dates, then 10-day shadow
+  (log-only, 2× slippage abort), then demo 0.25×. Nothing trades today.
 
 ---
 
