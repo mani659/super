@@ -517,9 +517,12 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
     agent is unsure what to do: read D24, then §6 P6.
 12. **BETA1 passed — build it, do not re-test it.** `beta_product.py` reproduced W18 (+0.80 SR,
     +3.69%/yr) on the full panel as a baseline, then passed 4/4 on the 17-instrument universe.
-    The next concrete step is the pure weights/sizing module with a test that reproduces the
-    backtest weights on known dates, then the 10-day shadow. Do **not** re-run the measurement
-    with a different lookback, target, universe or era split; the spec forbids it (§5).
+    The weights module is **done**: `v2/core/beta_book.py` + `test_beta_book.py` (8/8, reconciles
+    to the measured weights on 6 dates, max diff 2e-15). The next concrete step is the **10-day
+    shadow logger**: compute tomorrow's weights from the previous close, write intended orders
+    to a log, send nothing, and measure reference slippage. Abort if median slippage > 2× the
+    assumed spread. Do **not** re-run the measurement with a different lookback, target,
+    universe or era split; the spec forbids it (§5).
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
