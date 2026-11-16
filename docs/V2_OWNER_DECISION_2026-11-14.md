@@ -387,3 +387,46 @@ The honest summary for the owner: the bot has not found a repeatable edge on thi
 cost structure. Keeping it flat is the correct operation. The next move is a strategic choice
 (accept flat, fund a new unseen-data question, or change the cost structure), not another
 pattern hunt.
+
+---
+
+## D23 - Programme concluded: the bot stays flat and no new pattern search is authorised
+
+**Decided 2026-11-16 as owner**, after D22 (P3 failed gross). This is the decision D22 deferred.
+
+**The decision.** The alpha research programme is concluded. The bot does not trade, the runner
+stays down, every entry switch stays `false`, and no new pattern search is started on the
+existing data. The account stays flat at **$99,999.99**.
+
+**Why stop rather than try a seventh family.** Six families were tested and falsified on real
+data (H4 inversion, trend-as-alpha, carry, short-side pivot, long-only trend, event drift) across
+~84 comparisons. The last one failed *gross*: no drift to charge costs against. Every additional
+search on the same panel raises the multiple-testing bar (DSR is computed at the growing N) and
+is drawn from a distribution whose mean has been zero-or-negative in every measured family. The
+expected value of "try another pattern" is negative, and manufacturing activity is the failure
+mode this programme was built to avoid.
+
+**Explicitly rejected for now:**
+
+1. Re-running P3 with another horizon, subset, weighting or bootstrap seed.
+2. Flipping the sign on the h=1 reversal (t = -3.71) and calling it an "overreaction edge" -
+   that is a post-hoc re-parameterisation on seen data.
+3. Any "small size to see" live or demo deployment. Nothing passed the gate.
+4. Relaxing D10 to run an unattended event logger for the reversal.
+
+**The only parked lead, and its reopening conditions.** The h=1 event reversal is the one
+plausible signal the data produced. It may be reopened only if **all three** hold:
+
+1. **New, unseen data:** at least 60 tradeable events from releases after **2026-10-31**, so the
+   test is genuinely out of sample rather than a re-read of the 182 events that generated the
+   hypothesis. At the observed ~36 tradeable events/year that is roughly 1.5-2 years of waiting.
+2. **A fresh frozen spec** written before the test, with its own tradeable subset, horizon,
+   costs, and trial count N. It is a *new* hypothesis, not a P3 follow-up.
+3. **An explicit owner decision to fund it**, because capturing events prospectively needs either
+   a background logger (forbidden by D10) or manual collection each session.
+
+Absent all three, the answer remains "no edge found on this account" and the account stays flat.
+
+**Operational state.** Nothing to close, nothing to manage, nothing to watch. Last verified flat
+at 02:05 on 16 Nov; only read-only research ran since, so the state is unchanged. This decision
+changes no code and touches no position.

@@ -35,6 +35,11 @@ anything. It is deliberately blunt about what has failed.
   swap), so this is not "an edge eaten by financing". Full record:
   `docs/V2_P3_TEST_2026-11-16.md`. The spec (`research/alpha/SPECS_P3.md`) was frozen at
   `6aefd27` before any return was computed, and 6 of its 7 conditions failed.
+- **OWNER DECISION (D23, 2026-11-16): the programme is concluded.** The bot stays flat, the
+  runner stays down, and **no new pattern search is authorised**. The single parked lead (the
+  h=1 event reversal) is gated behind three written conditions in §12 — new unseen data, a fresh
+  frozen spec, and an explicit owner decision to fund it. With no edge, the correct action is
+  **no trades**. Do not relaunch anything to "see".
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -372,6 +377,7 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | **FAILED — closed.** −11.3 bp/event net, −4.2 bp gross; 6/7 conditions fail |
 | **P4** W21 | 4-week shadow, log-only — **only if P3 passes** | not entered |
 | **P5** W22+ | demo live 0.25× size — **only if P3 passes** | not entered |
+| **C** 2026-11-16 | **programme concluded** (D23): no edge found; bot stays flat; no new search | n/a |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
 
@@ -429,6 +435,11 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    the silence, and do not re-run P3 with a different horizon, subset or seed. Any future
    research needs a new preregistered question on data the analyst has not seen, and an explicit
    owner decision.
+10. **OWNER DECISION D23 (2026-11-16): the programme is concluded.** No new pattern search, no
+    re-run of P3, no sign flip on the h=1 lead, no "small size to see". The bot stays flat. The
+    single parked lead is the h=1 event reversal, and it may only be reopened under the three
+    written conditions in D23 (§12 item 6). If a future agent is unsure what to do: do nothing
+    operational, and read D23 first. The correct action with no edge is **no trades**.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -682,6 +693,18 @@ A rule may go live only if **all** hold:
   Nothing trades; runner down; flat at $99,999.99. Two traps added (§9.20–21). Record:
   `docs/V2_P3_TEST_2026-11-16.md`; decision D22.
 
+**2026-11-16 — owner decision D23: programme concluded, bot stays flat**
+- Six families, ~84 comparisons, no edge; the last test failed gross. The rational move is not a
+  seventh pattern on the same data: each search raises the multiple-testing bar, and the honest
+  prior is that nothing here clears it.
+- **Decided:** conclude the alpha programme. Bot flat, runner down, all switches `false`, no
+  order-emitting code, no watchdog. No re-run of P3, no sign flip, no "small size to see".
+- **Parked, not started:** the h=1 reversal. Reopen only if (i) ≥60 tradeable events exist from
+  data after 2026-10-31 (genuinely out of sample); (ii) a fresh spec is frozen first with its own
+  N; (iii) the owner explicitly funds it, since a prospective logger conflicts with D10.
+- No account action taken. Last verified flat at 02:05 on 16 Nov; only network/read-only
+  research ran since, so the state is unchanged. Nothing to close, nothing to manage.
+
 ---
 
 ## 12. Open questions for the owner
@@ -701,10 +724,12 @@ A rule may go live only if **all** hold:
    showed the whole long-only trend book is beta at matched risk, and crypto is the majority
    of its P&L. The bot should not trade it. If you want BTC exposure, own BTC. W19 is
    cancelled and P3 is now closed too.
-6. **The programme has reached its honest endpoint: no edge found on this account.** Nothing
-   is live and nothing should be. The remaining choices are the owner's, not the research
-   programme's: (a) accept flat $100k and stop; (b) fund a *new* pre-registered question on
-   data not yet seen (the only defensible one on the table is the h=1 event *reversal*, and it
-   needs forward data plus a new spec); or (c) change the account's cost structure (different
-   broker/instruments), because §4.5 says the one-sided swap and spread are what remove every
-   family tested so far. Do not let the next step be "try another pattern".
+6. **The programme is concluded by owner decision (D23), not paused.** Six families, ~84
+   comparisons, no edge; the last test failed gross. The bot stays flat and no new pattern
+   search is authorised. Nothing is live and nothing should be. The h=1 event *reversal* is the
+   only parked lead, and it may only be reopened if **all three** hold: (i) ≥60 tradeable events
+   from **data after 2026-10-31** exist, so the test is genuinely out of sample; (ii) a fresh
+   spec is frozen first, with its own N; (iii) the owner explicitly funds it, because a
+   prospective logger conflicts with D10 (no background service) unless D10 is changed on
+   purpose. Absent all three, the answer is "no edge found on this account" and the account
+   stays flat at ~$100k.

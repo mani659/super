@@ -1,5 +1,10 @@
 # V2 — W18 plan (2026-11-16 → 2026-11-20)
 
+> **STATUS 2026-11-16: programme CONCLUDED (D23).** All W18 work is done and every strategy
+> family tested has been falsified; P3 event drift failed gross. The bot stays flat, the runner
+> stays down, and no new pattern search is authorised. Read `docs/DEEPSEEK_OWNERSHIP.md` §0 and
+> D23 in `docs/V2_OWNER_DECISION_2026-11-14.md` before doing anything.
+
 **Written:** 2026-11-14 (Sat). **Rewritten:** 2026-11-15 (Sun), after the financing pull
 falsified the original objective. **Scope:** V2 only. CAB standalone and `cab_multi_pair/`
 untouched. **Market:** reopens **Sun 2026-11-15 ~22:00 UTC**.
