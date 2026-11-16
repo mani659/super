@@ -340,3 +340,50 @@ recorded here so it cannot be re-litigated later.
 4. **Nothing trades.** Runner stays down, every entry switch `false`, no order-emitting code.
    If the edge test fails, the finding is "no edge found on this account" and the account stays
    flat at ~$100k.
+
+---
+
+## D22 - P3 event drift failed its preregistered test: the last door is closed
+
+**Decided 2026-11-16**, as owner. Record: `docs/V2_P3_TEST_2026-11-16.md`. Spec:
+`research/alpha/SPECS_P3.md`, frozen at `6aefd27` **before any return was computed**.
+
+The spec fixed, in advance: 182 tradeable events (nonzero surprise), direction = sign(surprise),
+entry at the release-day close, h=3 primary (h=1/5 only to agree in sign), real broker swap plus
+2x and 4x spread, block-bootstrap CI, `t_ind` on non-overlapping events, DSR at N=84, positivity
+in 2 of 3 eras, and a written power floor (~0.31% per event).
+
+**One run. 6 of 7 conditions fail.**
+
+| horizon | gross | net | 95% CI | t_naive |
+|---|---|---|---|---|
+| 1 day | -19.35 bp | **-24.52 bp** | [-42.40, -6.48] | -3.71 |
+| 3 days (primary) | -4.17 bp | **-11.33 bp** | [-38.27, +17.87] | -1.02 |
+| 5 days | -6.63 bp | **-15.48 bp** | [-55.13, +21.92] | -1.10 |
+
+`t_ind` = -0.71 on 166 non-overlapping events; DSR(N=84) = 0.00; daily series -2.57%/yr,
+SR -0.34, MDD -25.1%. Only era positivity passed (2/3).
+
+**It failed gross.** At h=3 the mean is -4.17 bp *before* spread or swap - there was no drift to
+charge costs against. This is a cleaner kill than W18: not "an edge eaten by financing" but no
+edge.
+
+**Consequences, effective now:**
+
+1. **P3 is closed.** The event-drift family is not re-parameterised: no other horizon as the
+   decision, no z-weighting, no family subset, no different seed, no extended sample.
+2. **The programme's finding is "no edge found on this account."** Five earlier families were
+   falsified (H4 inversion, trend-as-alpha, carry, short-side pivot, long-only trend); this was
+   the sixth and last.
+3. **P4 (shadow) and P5 (demo live) are not entered.** Nothing passed the gate.
+4. **The h=1 reversal is a lead, not a result.** It is negative and clear (t = -3.71), but
+   flipping the sign after seeing the data is exactly the post-hoc re-parameterisation the spec
+   forbids. It may only be tested on data not yet seen, under a new preregistered spec, with its
+   own trial count - and only if the owner decides to fund that question.
+5. **Nothing trades.** Runner down, every entry switch `false`, no order-emitting code. Account
+   flat at $99,999.99.
+
+The honest summary for the owner: the bot has not found a repeatable edge on this account's
+cost structure. Keeping it flat is the correct operation. The next move is a strategic choice
+(accept flat, fund a new unseen-data question, or change the cost structure), not another
+pattern hunt.

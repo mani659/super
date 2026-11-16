@@ -1,6 +1,6 @@
 # DeepSeek ownership — V2 trading bot
 
-**Last updated:** 2026-11-16 (Mon) — P3 feasibility done: 382 usable events, P3 stays open.
+**Last updated:** 2026-11-16 (Mon) — **P3 failed its preregistered test; no edge found.**
 **Role:** delegated owner-operator of the V2 bot. This document is the handoff: if the
 session ends, the next agent (or the human owner) resumes from here without re-deriving
 anything. It is deliberately blunt about what has failed.
@@ -21,24 +21,20 @@ anything. It is deliberately blunt about what has failed.
   "risk-fit" exclusions that were artefacts of balance). It changes what can be *measured*,
   not what is *traded*. If research produces no rule that clears the gate, the correct
   outcome is $100k sitting flat.
-- **Five families have been tested and falsified** on real data: H4 inversion patterns,
+- **Six families have been tested and falsified** on real data: H4 inversion patterns,
   broad cross-asset trend as *alpha*, carry-by-harvesting, the short-side pivot that was
-  supposed to replace carry, and — as of W18 — **long-only trend as alpha**. Numbers in §4.
-  Three of the five were killed *before* being built, which is the gate doing its job.
+  supposed to replace carry, long-only trend as alpha (W18), and — as of today — **P3 event
+  drift**. Numbers in §4. Three of them were killed *before* being built, which is the gate
+  doing its job.
 - **The cost structure of this account is the binding constraint, not signal quality.**
   Long positions pay 4–9%/yr financing; shorts pay zero; positive carry is never passed
   through. High-frequency trading pays spread instead. Both sides of that trade-off are
   now measured.
-- **Next action: run the P3 edge test — data now exists.** The W18 benchmark test failed
-  (`docs/V2_W18_TEST_2026-11-16.md`): long-only trend beats an unlevered basket
-  (+2.68%/yr, CI [+0.89,+4.50]) but **not an equally-risky one** (+1.87%/yr, CI
-  [−0.21,+3.92], t-ind 1.80). It is beta with a risk overlay; the family is closed.
-- **P3 feasibility passed: 382 usable events ≥ the 100 threshold, so P3 is NOT closed**
-  (`docs/V2_W18_P3_FEASIBILITY.md`). The frozen event table is `research/alpha/events_p3.csv`
-  (382 rows, 8 families, 2021-11 → 2026-10); 18 exclusions are audited and explained, not
-  imputed. This was **data only** — no return, t-stat or Sharpe was computed for the event
-  rule. The next step is **one** preregistered run of `SPECS_W18.md` §3, same families, same
-  assets, no re-tuning. If it fails, the finding is "no edge found on this account".
+- **The programme's finding, stated plainly: no edge found on this account.** P3 was the last
+  open door and it failed **gross of costs** (mean −4.17 bp/event at h=3 before spread or
+  swap), so this is not "an edge eaten by financing". Full record:
+  `docs/V2_P3_TEST_2026-11-16.md`. The spec (`research/alpha/SPECS_P3.md`) was frozen at
+  `6aefd27` before any return was computed, and 6 of its 7 conditions failed.
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -322,6 +318,31 @@ answer it (83 events/yr by construction), so the probe uses **260 weeks, 2021-11
 - **This is not an edge.** The forward returns in the CSV are *inputs* to next week's test. No
   return, t-stat, Sharpe or p-value was computed for the rule. Nothing trades.
 
+### 4.9 P3 event drift failed its preregistered test — the last door is closed
+
+Full record: `docs/V2_P3_TEST_2026-11-16.md`. Spec: `research/alpha/SPECS_P3.md` (frozen
+`6aefd27`, before any return). Code: `research/alpha/p3_test.py`. **One run; 6 of 7 conditions
+fail.**
+
+| horizon | gross | cost | net | 95% CI | t_naive |
+|---|---|---|---|---|---|
+| 1 day | −19.35 bp | 5.17 | **−24.52** | [−42.40, −6.48] | −3.71 |
+| 3 days (primary) | −4.17 bp | 7.16 | **−11.33** | [−38.27, +17.87] | −1.02 |
+| 5 days | −6.63 bp | 8.85 | **−15.48** | [−55.13, +21.92] | −1.10 |
+
+- **It failed gross.** At h=3 the mean is −4.17 bp *before* spread or swap, so costs did not
+  kill it — there was nothing there. This is a cleaner kill than W18.
+- **182 tradeable** of 382 (zero surprise = no signal). The rate families are almost entirely
+  fully priced: FOMC 2, ECB 2, BoE 3, RBA 7. The sample is CPI/NFP/HICP prints.
+- `t_ind` on 166 non-overlapping events = **−0.71**; DSR(N=84) = **0.00**; daily series
+  −2.57%/yr, SR −0.34, MDD −25.1%. Only era positivity passed (2/3), and that cannot carry
+  conditions 1–5 and 7.
+- **The h=1 reversal is a lead, not a result.** The next-day return is negative and clear
+  (t = −3.71), i.e. prices reverse rather than drift. Flipping the sign after seeing this data
+  is exactly the re-parameterisation the spec forbids. It may only be tested later on data not
+  yet seen, under a new preregistered spec. It is not deployed or described as an edge.
+- **Consequence: programme finding is "no edge found on this account".** P4/P5 are not entered.
+
 ---
 
 ## 5. Why the direction changed (trader → allocator)
@@ -348,9 +369,9 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P0.5** ✅ | broker spec pull: 241 symbols, real swaps, spreads, min lots | done |
 | **P1** W18 | **benchmark test** — DONE, FAILED: long-only trend beat an unlevered basket (+2.68%/yr) but not a risk-matched one (+1.87%/yr, CI [−0.21,+3.92], t-ind 1.80). Family closed. `financing.py` + test shipped. | alpha > 0 vs risk-matched benchmark — **not met** |
 | **P2** W19 | ~~combine survivors~~ **cancelled** — there are no survivors to combine | n/a |
-| **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | **data feasible: 382 events ≥ 100** — edge test next, survives costs |
-| **P4** W21 | 4-week shadow, log-only — **only if P3 passes** | tracks backtest |
-| **P5** W22+ | demo live 0.25× size — **only if P3 passes** | 40+ trades within shadow CI |
+| **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | **FAILED — closed.** −11.3 bp/event net, −4.2 bp gross; 6/7 conditions fail |
+| **P4** W21 | 4-week shadow, log-only — **only if P3 passes** | not entered |
+| **P5** W22+ | demo live 0.25× size — **only if P3 passes** | not entered |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
 
@@ -392,15 +413,22 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    pre-declared amendment (`SPECS_W18b.md`) risk-matched the benchmark causally and the alpha
    fell to +1.87%/yr, CI [−0.21,+3.92], t-ind 1.80 — 3 of 7 conditions failed. **Trend family
    closed. No W18c.** Record: `docs/V2_W18_TEST_2026-11-16.md`.
-7. **Thu — done (2026-11-16): P3 event table assembled, and it clears the discard condition.**
-   **382 usable events ≥ 100**, so P3 stays open (`docs/V2_W18_P3_FEASIBILITY.md`). 260 weeks
+7. **Thu — done (2026-11-16): P3 event table assembled, and it cleared the discard condition.**
+   **382 usable events ≥ 100**, so the edge test became admissible — it then failed (item 8).
+   (`docs/V2_W18_P3_FEASIBILITY.md`.) 260 weeks
    (2021-11-07 → 2026-10-31) from ForexFactory weekly pages; 24,534 rows parsed, 400 family
    rows deduped, 18 excluded with reasons (price gaps / Good Friday / one untimed print), 9/9
-   known-answer timestamps pass. Table: `research/alpha/events_p3.csv`. **No edge was tested.**
-8. **Next (P3 edge test):** one preregistered run of `SPECS_W18.md` §3 — same 8 families, same
-   exposed assets, entry at release-day close, 1/3/5-day horizons, `data.COST_BPS` charged, no
-   new families, no re-tuning. If it fails, write "no edge found on this account" and stop.
-9. **Fri:** week read; update the decision log (D21); state plainly whether anything trades.
+   known-answer timestamps pass. Table: `research/alpha/events_p3.csv`.
+8. **P3 edge test — done (2026-11-16), and it FAILED.** `SPECS_P3.md` (`6aefd27`) was frozen
+   before any return; the single run gave **−11.33 bp/event net at h=3, −4.17 bp gross**,
+   `t_ind` −0.71, DSR 0.00, 6 of 7 conditions failed. **Event-drift family closed.** The h=1
+   reversal (t = −3.71) is recorded as a lead only and must not be traded. Record:
+   `docs/V2_P3_TEST_2026-11-16.md`.
+9. **State now: the programme's finding is "no edge found on this account."** Nothing trades;
+   the runner stays down; the book is flat at $99,999.99. Do **not** start a new search to fill
+   the silence, and do not re-run P3 with a different horizon, subset or seed. Any future
+   research needs a new preregistered question on data the analyst has not seen, and an explicit
+   owner decision.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -490,6 +518,16 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     where the Thursday and Sunday values exist. This silently drops 14 EA HICP events if you
     require the release-day close. Detect it, exclude and count it — do not forward-fill a
     release-day price, which would manufacture a return.
+20. **A negative result with one significant sub-cell is the most tempting trap yet.** The P3
+    test failed overall (net −11.3 bp) but the next-day return was clearly *negative*
+    (t = −3.71), so a sign flip would show a "profitable reversal". That is a post-hoc
+    re-parameterisation on the same 182 events, at 1 of 3 horizons — the exact multiple-testing
+    failure `trap 10` warns about. Record it as a lead and require **new, unseen data** plus a
+    new preregistered spec before it is ever tested. Never promote a cell from a failed test.
+21. **A gross-negative result cannot be rescued by cost assumptions.** P3 lost 4.17 bp/event
+    before spread or swap. When the gross mean is ≤ 0, stop: cheaper execution, better fills or
+    a longer horizon cannot create an edge that is not there. Check gross first in every future
+    event study.
 
 ---
 
@@ -626,6 +664,24 @@ A rule may go live only if **all** hold:
   `events_p3_excluded.csv` (18 rows). Record: `docs/V2_W18_P3_FEASIBILITY.md`. Next: one
   preregistered edge run of Spec B; if it fails, "no edge found on this account".
 
+**2026-11-16 — P3 edge test failed; event family closed; "no edge found on this account"**
+- Froze `SPECS_P3.md` at `6aefd27` **before** any return existed: 182 tradeable (nonzero
+  surprise), sign surprise, release-day close, h=3 primary with h=1/5 sign-agreement only,
+  real swap + 2× spread (4× stressed), block-bootstrap CI, `t_ind` on non-overlapping events,
+  DSR at N=84, 3 eras, and a power statement (~0.31%/event floor).
+- One run. Integrity check: recomputed 1/3/5d returns from the panel, **0 mismatches**.
+- Result: **net −24.5 / −11.3 / −15.5 bp** at h=1/3/5; **gross −4.17 bp at h=3**, so it fails
+  before costs. `t_ind` −0.71 on 166 events; DSR 0.00; daily series −2.57%/yr, SR −0.34,
+  MDD −25.1%. Conditions 1–5 and 7 fail; only era positivity passes (2/3).
+- Rate families are almost fully priced (FOMC 2, ECB 2, BoE 3, RBA 7 tradeable events); the
+  sample is CPI/NFP/HICP prints. US CPI (−51.8 bp) and NFP (−11.2 bp) drive the negative mean.
+- The h=1 *reversal* (t = −3.71) is recorded as a **lead, not a result** — post-hoc sign flip on
+  seen data, forbidden by the spec. Requires new data + a new preregistered spec, or an explicit
+  owner decision.
+- **P3 closed, 6/7 fail. P4/P5 not entered. Programme finding: no edge found on this account.**
+  Nothing trades; runner down; flat at $99,999.99. Two traps added (§9.20–21). Record:
+  `docs/V2_P3_TEST_2026-11-16.md`; decision D22.
+
 ---
 
 ## 12. Open questions for the owner
@@ -643,5 +699,12 @@ A rule may go live only if **all** hold:
    month of "no trades, only research" is acceptable — the alternative is trading noise.
 5. **"Hold crypto, sized by volatility" — answered by the data, not by preference.** W18
    showed the whole long-only trend book is beta at matched risk, and crypto is the majority
-   of its P&L. The bot should not trade it. If you want BTC exposure, own BTC; the question
-   that remains is P3, not W19 (which is cancelled).
+   of its P&L. The bot should not trade it. If you want BTC exposure, own BTC. W19 is
+   cancelled and P3 is now closed too.
+6. **The programme has reached its honest endpoint: no edge found on this account.** Nothing
+   is live and nothing should be. The remaining choices are the owner's, not the research
+   programme's: (a) accept flat $100k and stop; (b) fund a *new* pre-registered question on
+   data not yet seen (the only defensible one on the table is the h=1 event *reversal*, and it
+   needs forward data plus a new spec); or (c) change the account's cost structure (different
+   broker/instruments), because §4.5 says the one-sided swap and spread are what remove every
+   family tested so far. Do not let the next step be "try another pattern".

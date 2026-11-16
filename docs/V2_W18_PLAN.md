@@ -103,6 +103,15 @@ audited (price gaps / Good Friday / one untimed print), not imputed. Table:
 - **Next:** one preregistered run of the Spec B rule exactly as frozen — no new families, no
   re-tuning. Nothing order-related. No emitter this week: nothing has passed the gate.
 
+### P3 edge test — ran 16 Nov; **FAILED**, family closed
+`research/alpha/SPECS_P3.md` was frozen at `6aefd27` before any return was computed, then run
+once. **6 of 7 conditions failed**: net −24.5 / −11.3 / −15.5 bp per event at h=1/3/5, and at
+the primary h=3 the mean is **−4.17 bp gross** — it loses money before spread or swap. `t_ind`
+−0.71, DSR 0.00, daily series −2.57%/yr with MDD −25.1%. Only era positivity passed (2/3).
+The h=1 *reversal* (t = −3.71) is a lead, not a result: flipping the sign on seen data is the
+re-parameterisation the spec forbids. **Programme finding: no edge found on this account.**
+Record: `docs/V2_P3_TEST_2026-11-16.md`.
+
 ### Fri 20 Nov — week read
 - Reconcile any manual ETH action against `v2/ReportHistory-474228887.html`.
 - One page: what passed, what died, which door is next, and what (if anything) trades Monday.
@@ -117,7 +126,8 @@ audited (price gaps / Good Friday / one untimed print), not imputed. Table:
 | broker financing table (241 symbols) | yes (`broker_symbols.csv`) |
 | `financing.py` + known-answer test | yes — every arm must use it |
 | benchmark-relative alpha for long-only trend | yes — and it **failed** (+1.87%/yr, CI spans zero, vs a risk-matched benchmark) |
-| event table for P3 | yes — 382 usable events (≥100), no test |
+| event table for P3 | yes — 382 usable events (≥100) |
+| P3 edge test | **run and FAILED** — net −11.3 bp/event at h=3 (−4.2 bp gross), 6/7 conditions failed |
 | shadow emitter | **no** — nothing passed |
 | live capital deployed | **no** |
 
