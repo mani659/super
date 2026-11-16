@@ -29,7 +29,9 @@ anything. It is deliberately blunt about what has failed.
   Long positions pay 4–9%/yr financing; shorts pay zero; positive carry is never passed
   through. High-frequency trading pays spread instead. Both sides of that trade-off are
   now measured.
-- **Next action:** the short-side/market-neutral pivot is *also* falsified (§4.5b), so W18
+- **Next action:** D17 is fixed (2026-11-16): `CABLegacyManager`'s OSI now requires two
+  consecutive H4 bars against the position, pinned by `test_cab_legacy_osi.py` (17 checks).
+  The short-side/market-neutral pivot is *also* falsified (§4.5b), so W18
   now tests one thing: whether the only surviving configuration (long-only trend with
   crypto, SR 0.80 after financing) beats a volatility-matched always-long benchmark.
   **The spec is frozen** (`research/alpha/SPECS_W18.md`, 2026-11-16) before any run, with
@@ -316,13 +318,17 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    zero-swap is exactly zero; a charged short costs the same formula; unmapped symbols cost
    zero (documented optimistic bias); nat gas is dropped as a unit artefact. `swap_impact.py`
    now delegates to it and reproduces its recorded output **identically** — verified, not
-   assumed. **Remaining Tue work:** D17 fix — align `CABLegacyManager`'s OSI to the 2-bar
-   rule with a known-answer test on synthetic bars. That is the only path that will ever
-   manage a live CAB ticket, and it is still single-bar in the code that owns magic 999555.
-5. **Wed:** run the beta test, record output verbatim in `docs/V2_W18_TEST_2026-11-18.md`.
+   assumed.
+5. **Tue — D17 done (2026-11-16):** `CABLegacyManager`'s OSI requires **two consecutive H4
+   bars against the position**, matching `cab_bot.py`. `opposite_signal_2bar()` is a pure
+   function (so it can be tested without MT5), and `test_cab_legacy_osi.py` pins the exact
+   losing case (one down bar after a bullish bar must **not** close a long), the corrected
+   rule, the once-per-bar guard, the short mirror, and doji handling. 17 checks, passing. The
+   old rule is kept in the test *only* to prove the test is pinning the right thing.
+6. **Wed:** run the beta test, record output verbatim in `docs/V2_W18_TEST_2026-11-18.md`.
    Expect either "beats beta" or "is beta"; both are results.
-6. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet.
-7. **Fri:** week read; update the decision log; state plainly whether anything trades.
+7. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet.
+8. **Fri:** week read; update the decision log; state plainly whether anything trades.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -374,10 +380,11 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
    Every financing statement is about *this broker's demo*.
 9. **A green week is not evidence.** Two XAU tickets were 307% of W17's net.
 10. **~80 comparisons means expect max |t| ≈ 3.4 under the null.** A lone standout is noise.
-11. **There are two exit paths and only one was fixed.** `v2/bots/cab_bot.py` has the 2-bar
-    rule; `CABLegacyManager` (which owns magic 999555, i.e. every live CAB ticket) still
-    closes on a **single-bar** H4 inversion (`cab_legacy_manager.py:327-342`). Patching one
-    does not patch the other. Recorded as D17; the legacy path is still unpatched.
+11. **There were two exit paths, and only one was fixed — for two days.** `v2/bots/cab_bot.py`
+    got the 2-bar rule on 14 Nov; `CABLegacyManager` (which owns magic 999555, i.e. every live
+    CAB ticket) kept the **single-bar** OSI until 16 Nov. Patching one does not patch the other.
+    Fixed and pinned by `test_cab_legacy_osi.py` (17 checks). The trap remains: when a rule is
+    fixed, find every copy of it, and write the test against the copy that actually runs.
 12. **A balance reset is not profit.** The $100k demo balance is a broker adjustment; the
     statement shows it as a credit. Historical dollar P&L was on $3,471.67 and is not
     comparable. Measure in R and % of equity.
@@ -482,6 +489,18 @@ A rule may go live only if **all** hold:
   `account_info()`.
 - Monday's research work is committed and frozen (`SPECS_W18.md` at `acf6028`); Tuesday's
   `financing.py` + 16 known-answer checks landed early (`ac53786`).
+
+**2026-11-16 02:40 — D17 fixed: the live exit path now needs two bars**
+- `CABLegacyManager._detect_opposite_signal` required an *inversion* (bar2 bullish → bar1
+  bearish), i.e. one down bar closed a long. That is the rule measured at 37 closes / 0
+  winners / −$209.28 in `cab_bot.py`; the 14 Nov fix never reached this copy.
+- Extracted `opposite_signal_2bar()` as a pure function so the rule is testable without MT5;
+  it is deliberately identical to `cab_bot.py`, including doji handling (explicit bullish /
+  bearish comparisons, so a doji is neither).
+- `test_cab_legacy_osi.py`: 17 checks, passing. It keeps the *old* rule in the test to prove
+  the test pins the right case, then asserts the new rule rejects it.
+- Module docstring now lists this as a **deliberate deviation from V1**, so a future
+  "restore parity" pass cannot quietly reintroduce the guillotine.
 
 ---
 
