@@ -1,22 +1,22 @@
-# V2 owner decision — 14 Nov 2026
+# V2 owner decision â€” 14 Nov 2026
 
-Continues `docs/V2_OWNER_DECISION_2026-11-01.md` (D1–D10). Evidence for this entry:
+Continues `docs/V2_OWNER_DECISION_2026-11-01.md` (D1â€“D10). Evidence for this entry:
 `docs/V2_REPLAY_2026-11-14.md` and the statement `v2/ReportHistory-474228887.html`.
 
 ## Context
 
-Since the 1 Nov detach the account went **$3,616.06 → $3,471.67 (−$144.39)** over 137
+Since the 1 Nov detach the account went **$3,616.06 â†’ $3,471.67 (âˆ’$144.39)** over 137
 closes, all `CAB_INV_V2`. Win rate 22.6%, PF 0.72. Bot-initiated closes were
-**−$258.32** while broker trailing-stop exits were **+$114.55**. 37 closes landed at
-~4.00h with a **0% win rate (−$209.28, 40% of all losses)**.
+**âˆ’$258.32** while broker trailing-stop exits were **+$114.55**. 37 closes landed at
+~4.00h with a **0% win rate (âˆ’$209.28, 40% of all losses)**.
 
-The 14 Nov replay (M1→H4 bars decoded from the terminal's own history cache, no
-terminal started) reproduced that pathology exactly — 7,400 of 7,495 exits were the 4h
-close — and then tested exit variants on identical entries.
+The 14 Nov replay (M1â†’H4 bars decoded from the terminal's own history cache, no
+terminal started) reproduced that pathology exactly â€” 7,400 of 7,495 exits were the 4h
+close â€” and then tested exit variants on identical entries.
 
 ## Decisions
 
-### D11 — Exit rule: two consecutive H4 bars against the position
+### D11 â€” Exit rule: two consecutive H4 bars against the position
 
 Approved and implemented (`v2/bots/cab_bot.py`). The old close fired on the first
 adverse candle, because a long's entry bar is itself bullish and one down-bar completes
@@ -24,19 +24,19 @@ the "bearish inversion". Management now also runs on every new H4 bar instead of
 on entry-pattern bars.
 
 Replay verdict: **correct bug fix, not a profit fix.** Paired against the live rule on
-the same entries it is expectancy-neutral (mean −0.004R, t = −0.50, median −0.078R,
+the same entries it is expectancy-neutral (mean âˆ’0.004R, t = âˆ’0.50, median âˆ’0.078R,
 better in 26.8% of trades). It halves the trade count, which halves spread cost. Kept
 as hygiene. Locked in by `test_v2_cab_exit_rule.py` (9 tests).
 
-### D12 — Drop the min-lot symbols
+### D12 â€” Drop the min-lot symbols
 
 `XAUUSDm`, `XAGUSDm`, `USOILm` removed from the CAB book. At `volume_min` 0.01 their
-2.5–3.5×ATR stops risked $30–94 per trade — up to 2.7% of equity, 5× the 0.5% target —
+2.5â€“3.5Ã—ATR stops risked $30â€“94 per trade â€” up to 2.7% of equity, 5Ã— the 0.5% target â€”
 and the `risk_guard` min-lot exemption cannot size them down. `BTCUSDm` was already out
 via D6. USOIL is the deliberate sacrifice: it was the only positive symbol since detach
 (+$79.47), but on sizing, not on edge.
 
-### D13 — Telemetry repaired (measurement only)
+### D13 â€” Telemetry repaired (measurement only)
 
 - `v2/execution/trade_manager.py`: the broker-close recorder no longer sits behind the
   early returns in `manage_open_positions`, so a close that flattens the book is still
@@ -49,28 +49,28 @@ via D6. USOIL is the deliberate sacrifice: it was the only positive symbol since
 Neither change alters what is sent to the broker. `risk_guard` stays in `log` mode;
 enforcement is still **not** approved.
 
-### D14 — Drop the two highest-friction FX pairs
+### D14 â€” Drop the two highest-friction FX pairs
 
 `EURGBPm` and `AUDNZDm` removed. Measured spread is **6.1%** and **4.6%** of the stop
-distance (median, `logs/v2_risk_guard.csv`, 2–13 Nov). The replay put them at −0.066R
-and −0.026R net per trade under the live rule — the worst of the retained set. At 0.5%
+distance (median, `logs/v2_risk_guard.csv`, 2â€“13 Nov). The replay put them at âˆ’0.066R
+and âˆ’0.026R net per trade under the live rule â€” the worst of the retained set. At 0.5%
 risk on a ~20-pip stop they cannot pay their own spread.
 
 CAB configs remaining: `ETHUSDm`, `EURUSDm`, `GBPUSDm`, `USDJPYm`.
 
-### D15 — Retire the CAB H4-inversion entry
+### D15 â€” Retire the CAB H4-inversion entry
 
 `switches.cab_enabled = false`. The replay shows the entry grosses **+0.011R** and nets
-**−0.016R** per trade (95% CI [−0.024, −0.005], n = 7,495): the edge is zero and the
-friction is real. No exit variant tested — hold-to-stop, ATR 1.0–4.5, hold caps 24h to
-1920h — survived a drop-best-5% test; the best-looking arms were tail artifacts.
+**âˆ’0.016R** per trade (95% CI [âˆ’0.024, âˆ’0.005], n = 7,495): the edge is zero and the
+friction is real. No exit variant tested â€” hold-to-stop, ATR 1.0â€“4.5, hold caps 24h to
+1920h â€” survived a drop-best-5% test; the best-looking arms were tail artifacts.
 
 `false` blocks new entries only. Any open position is still fully managed if a runner is
 started. The runner itself **stays down** (D10: nothing auto-restarts it).
 
 No `risk_percent` change. No guard enforcement. No live deploy.
 
-### D16 — No replacement entry yet; W18 is a build week
+### D16 â€” No replacement entry yet; W18 is a build week
 
 A pre-registered screen of seven entry families (H4 momentum, short-term reversal,
 Donchian breakout, compression breakout, session/time-of-day, volatility regime,
@@ -79,14 +79,14 @@ positive expectancy in 2026**. Details: `docs/V2_ENTRY_RESEARCH_2026-11-14.md`.
 
 Key points, because they set expectations for the next fortnight:
 
-- Momentum has no stable sign: it lost through the Jan–Aug range and won in the Sep–Nov
+- Momentum has no stable sign: it lost through the Janâ€“Aug range and won in the Sepâ€“Nov
   trend. Fixed rules cannot know which regime they are in.
 - The naive t-statistic on overlapping forward returns overstates significance by ~5x
-  (USDJPYm: t = −7.5 naive, −1.3 on non-overlapping windows). Every large t in the screen
+  (USDJPYm: t = âˆ’7.5 naive, âˆ’1.3 on non-overlapping windows). Every large t in the screen
   is of that kind.
-- One cell survived both halves and the drop-best-5% test — EURUSDm momentum in the
-  high-volatility tercile — but its block-bootstrap CI still includes zero and it amounts
-  to ~8–12 independent windows. **That is a hypothesis, not an edge.**
+- One cell survived both halves and the drop-best-5% test â€” EURUSDm momentum in the
+  high-volatility tercile â€” but its block-bootstrap CI still includes zero and it amounts
+  to ~8â€“12 independent windows. **That is a hypothesis, not an edge.**
 
 W18 is therefore a build week: freeze at most two rule specs *before* testing, build a
 rolling walk-forward validator, and let the gate decide. No live capital moves.
@@ -94,9 +94,9 @@ See `docs/V2_W18_PLAN.md`.
 
 ## What would reopen this
 
-A different entry — not a different exit on this one — cleared on the same harness with:
+A different entry â€” not a different exit on this one â€” cleared on the same harness with:
 
-- n ≥ 200 entries,
+- n â‰¥ 200 entries,
 - mean net R > 0 with a 95% bootstrap CI excluding zero,
 - **positive after dropping the best 5% of trades** (the test every arm above failed),
 - a single parameter neighbourhood, not a lone spike in a grid.
@@ -106,7 +106,7 @@ The harness is reproducible: `research/v2_replay_2026_11_14/`.
 ## Operational state at close of 14 Nov
 
 - Runner down. No `terminal64`, no `v2_unified_runner` python process.
-- Last heartbeat 16:13: equity $3,488.81 vs balance $3,471.67, i.e. ~+$17.14 floating —
+- Last heartbeat 16:13: equity $3,488.81 vs balance $3,471.67, i.e. ~+$17.14 floating â€”
   one ETHUSDm position (ticket 2768887375) was open when the runner stopped. Market
   closed until Sun ~22:00 UTC; a broker-side SL still protects it.
 - All changes uncommitted in the working tree. Backups:
@@ -115,7 +115,7 @@ The harness is reproducible: `research/v2_replay_2026_11_14/`.
 
 ---
 
-## D17 — the exit fix does not cover the path that manages live CAB positions
+## D17 â€” the exit fix does not cover the path that manages live CAB positions
 
 **Decided 2026-11-15.** Recorded as a defect, not fixed live.
 
@@ -126,7 +126,7 @@ manager closes on **OSI**: a *single*-bar H4 inversion
 closed H4 bar against the position).
 
 The 2-bar exit rule fixed on 14 Nov lives in `v2/bots/cab_bot.py:183` and only runs for
-symbols present in the CAB config — which is now empty. **So the live management path for
+symbols present in the CAB config â€” which is now empty. **So the live management path for
 CAB tickets still contains the rule that produced the measured pathology** (37 closes at
 ~4.00h, 0% WR, -$209.28). The 14 Nov fix is correct but out of scope for legacy tickets.
 
@@ -148,13 +148,13 @@ Friday bars, `research/alpha/predict_legacy_exits.py`):
 
 i.e. two tickets are likely closed at roughly flat, three ride their SLs.
 
-## D18 — runner is up, and it is management-only
+## D18 â€” runner is up, and it is management-only
 
 Owner started the runner 2026-11-15 12:48 and reset the demo balance to **$100,000.00**.
 Every entry switch is `false`, so it **cannot open anything**; it manages the 5 legacy
 tickets and nothing else.
 
-Do **not** turn switches off to "stop it managing" — `false` blocks entries only, and that
+Do **not** turn switches off to "stop it managing" â€” `false` blocks entries only, and that
 asymmetry is deliberate (the class of bug fixed in the previous session).
 
 **Stop the runner once those 5 tickets are flat.** With no positions it makes no decisions
@@ -163,7 +163,7 @@ but still cycles every symbol roughly once a second, emitting `ENTRY BLOCKED` an
 
 ---
 
-## D19 — flatten the legacy book at open, and keep the runner down
+## D19 â€” flatten the legacy book at open, and keep the runner down
 
 **Decided 2026-11-15 13:06.** This supersedes D18's "stop it once flat" ordering.
 
@@ -188,24 +188,24 @@ is not a decision, it is an accident. So:
 "risk-fit" exclusions at $3.5k (0.01 lots of gold was 2.7% risk), so symbol selection and a
 20-leg book can be measured honestly. It changes what can be measured, not what is traded.
 Nothing is deployed to it, and if the research produces nothing that clears the gate, the
-correct outcome is $100k flat — not $100k busy.
+correct outcome is $100k flat â€” not $100k busy.
 
 **Abort:** `Stop-Process -Id 7788`. The positions then keep their broker SLs, which is the
 state they were in before this decision.
 
-### Addendum 2026-11-16 01:05 — the flatten job crashed on a logging line
+### Addendum 2026-11-16 01:05 â€” the flatten job crashed on a logging line
 
 First successful close, then an `AttributeError` killed the job: `OrderSendResult` has no
 `.profit` attribute, and the success log line read it. Result at crash:
 
 - **closed:** USDJPYm (+$1.97 net), which is the ticket the job was logging when it died;
-- **left open:** GBPUSDm, XAGUSDm, USOILm, AUDNZDm — with no process managing them.
+- **left open:** GBPUSDm, XAGUSDm, USOILm, AUDNZDm â€” with no process managing them.
 
 Fixed the same minute:
 
 1. `describe_close()` formats the result using only attributes MT5 guarantees
    (`price`, optional `deal`) and reports the position's profit at snapshot instead.
-2. The per-position close is wrapped in `try/except` — a formatting or attribute error can
+2. The per-position close is wrapped in `try/except` â€” a formatting or attribute error can
    never abort a flatten again.
 3. `10011` (off quotes) added to the retry codes; it is normal in the first minutes of a
    session.
@@ -225,10 +225,10 @@ $100,003.65, two positions open.
   the wrong-looking reason, and it is why FX closed while metals waited.
 
 
-### D19 outcome, 2026-11-16 02:05 — flat, for one cent
+### D19 outcome, 2026-11-16 02:05 â€” flat, for one cent
 
 `tools/close_all.py` exited with `RESULT: flat`. All five tickets closed, across two sessions:
-FX at 01:05–01:06, energy and metal at 02:01–02:05. Verified from `history_deals_get`, not from
+FX at 01:05â€“01:06, energy and metal at 02:01â€“02:05. Verified from `history_deals_get`, not from
 the pre-trade snapshots:
 
 | ticket | symbol | close | profit |
@@ -311,7 +311,7 @@ Two lessons worth keeping beyond this decision:
 **Decided 2026-11-16**, as owner, after the W18 trend family was closed (D20). Record:
 `docs/V2_W18_P3_FEASIBILITY.md`.
 
-The P3 discard condition was written before collection (`research/alpha/SPECS_W18.md` §3):
+The P3 discard condition was written before collection (`research/alpha/SPECS_W18.md` Â§3):
 **fewer than 100 usable events -> P3 is closed as unmeasurable.** A 12-month window cannot
 answer it (the eight families total 83 events/yr by construction), so the probe fixed a
 **260-week window, 2021-11-07 -> 2026-10-31**, before fetching.
@@ -427,6 +427,15 @@ plausible signal the data produced. It may be reopened only if **all three** hol
 
 Absent all three, the answer remains "no edge found on this account" and the account stays flat.
 
-**Operational state.** Nothing to close, nothing to manage, nothing to watch. Last verified flat
-at 02:05 on 16 Nov; only read-only research ran since, so the state is unchanged. This decision
-changes no code and touches no position.
+**Operational state.** Nothing to close, nothing to manage, nothing to watch on V2. Last verified
+flat for account **474228887** at 02:05 on 16 Nov, and the V2 terminal was **not running** during
+the D23 check, so nothing could have changed it. This decision changes no code and touches no
+position.
+
+**Account-identity check, recorded because it nearly produced a false statement.** A read-only
+`mt5.initialize()` (no path) attached to **262924445 (Exness-MT5Trial16)**, the CAB standalone
+account, not V2's 474228887. It showed one open USOILm position (0.22 lots, +$59.84, magic
+`9995553`). The second running terminal is **260714012 (Trial15)**, cab_multi_pair, flat at
+$8,426.35. Both are outside V2 scope: I read account identity only, did not touch either
+position, and did not read or edit `cab/` or `cab_multi_pair/` code. The finding is a trap, now
+recorded as §9.22: always compare `account_info().login` to the account you mean.

@@ -539,6 +539,16 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     before spread or swap. When the gross mean is ≤ 0, stop: cheaper execution, better fills or
     a longer horizon cannot create an edge that is not there. Check gross first in every future
     event study.
+22. **`mt5.initialize()` attaches to a *running terminal*, not to "the account".** On
+    2026-11-16 a no-path `initialize()` landed on **262924445 (Trial16, CAB standalone)**, not
+    V2's **474228887 (Trial15)** — and showed a live USOILm position with magic `9995553`. A
+    careless read would have reported "V2 is short oil". There are at least three demo accounts
+    on this machine (`474228887` V2, `262924445` CAB, `260714012` cab_multi_pair, the latter two
+    on different installs under `...\MetaTrader 5 EXNESS - Copy*`). **Always print
+    `account_info().login` and compare it to the account you mean before writing any state
+    sentence.** To target a terminal, pass `path=`; to target an account, `login=`, `server=`.
+    The V2 terminal was not running during the D23 check, which is itself the strongest form of
+    "nothing can trade 474228887".
 
 ---
 
@@ -702,8 +712,11 @@ A rule may go live only if **all** hold:
 - **Parked, not started:** the h=1 reversal. Reopen only if (i) ≥60 tradeable events exist from
   data after 2026-10-31 (genuinely out of sample); (ii) a fresh spec is frozen first with its own
   N; (iii) the owner explicitly funds it, since a prospective logger conflicts with D10.
-- No account action taken. Last verified flat at 02:05 on 16 Nov; only network/read-only
-  research ran since, so the state is unchanged. Nothing to close, nothing to manage.
+- No account action taken. Last verified flat for **474228887** at 02:05 on 16 Nov; the V2
+  terminal was **not running** during the D23 check, so nothing could have changed it. A no-path
+  `mt5.initialize()` attached instead to CAB's **262924445** (1 USOILm long, magic `9995553`) and
+  the other running terminal is cab_multi_pair's **260714012** (flat). Identities read only; no
+  `cab/` code read or edited; neither position touched. Trap recorded (§9.22).
 
 ---
 
