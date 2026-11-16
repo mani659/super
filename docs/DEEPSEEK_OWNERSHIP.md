@@ -21,22 +21,21 @@ anything. It is deliberately blunt about what has failed.
   "risk-fit" exclusions that were artefacts of balance). It changes what can be *measured*,
   not what is *traded*. If research produces no rule that clears the gate, the correct
   outcome is $100k sitting flat.
-- **Four families have been tested and falsified** on real data: H4 inversion patterns,
-  broad cross-asset trend as *alpha*, carry-by-harvesting, and the short-side pivot that was
-  supposed to replace carry. Numbers in §4. The last two were killed *before* being built,
-  which is the gate doing its job.
+- **Five families have been tested and falsified** on real data: H4 inversion patterns,
+  broad cross-asset trend as *alpha*, carry-by-harvesting, the short-side pivot that was
+  supposed to replace carry, and — as of W18 — **long-only trend as alpha**. Numbers in §4.
+  Three of the five were killed *before* being built, which is the gate doing its job.
 - **The cost structure of this account is the binding constraint, not signal quality.**
   Long positions pay 4–9%/yr financing; shorts pay zero; positive carry is never passed
   through. High-frequency trading pays spread instead. Both sides of that trade-off are
   now measured.
-- **Next action:** D17 is fixed (2026-11-16): `CABLegacyManager`'s OSI now requires two
-  consecutive H4 bars against the position, pinned by `test_cab_legacy_osi.py` (17 checks).
-  The short-side/market-neutral pivot is *also* falsified (§4.5b), so W18
-  now tests one thing: whether the only surviving configuration (long-only trend with
-  crypto, SR 0.80 after financing) beats a volatility-matched always-long benchmark.
-  **The spec is frozen** (`research/alpha/SPECS_W18.md`, 2026-11-16) before any run, with
-  discard conditions and a DSR hurdle at N=80. If it does not beat the benchmark, it is beta
-  and the bot should not trade it.
+- **Next action: P3, event drift — the last open door.** The W18 benchmark test failed
+  (`docs/V2_W18_TEST_2026-11-16.md`): long-only trend beats an unlevered basket
+  (+2.68%/yr, CI [+0.89,+4.50]) but **not an equally-risky one** (+1.87%/yr, CI
+  [−0.21,+3.92], t-ind 1.80). It is beta with a risk overlay; the family is closed. What
+  remains is whether scheduled macro events produce 1–5 day drift that survives costs —
+  data collection only, with a `<100 usable events` discard condition written before
+  collection. If that fails, the finding is "no edge found on this account".
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -260,6 +259,26 @@ Spread as % of R at 2.5–3.5×ATR stops: XAU 8.8%, EURGBP 6.1%, AUDNZD 4.6%, EU
 Crypto 4h TSMOM with a 1-day lookback: **SR −1.44 (t = −4.36)**. 30-day lookback: +0.86.
 Costs, not signal, decide this. Independent confirmation of the −$144 fortnight.
 
+### 4.7 The last survivor is beta at matched risk (W18, closed)
+
+Full record: `docs/V2_W18_TEST_2026-11-16.md`. Two runs, both pre-declared.
+
+| run | benchmark | alpha | 95% CI | t-ind |
+|---|---|---|---|---|
+| frozen `SPECS_W18` | B1 always-long, same 10% target | +2.68%/yr | [+0.89, +4.50] | +3.09 |
+| amendment `SPECS_W18b` | B1' = B1 scaled to S's trailing vol | **+1.87%/yr** | **[−0.21, +3.92]** | **+1.80** |
+
+The frozen run passed all seven conditions — and refuted its own premise in the same output:
+B1's realised vol is **3.3%** against S's **4.6%**, because trend selection concentrates the
+book. Same per-asset vol target ≠ same portfolio vol. The amendment scaled the benchmark to
+equal risk, causally (lagged 60d ratio, clip binds on 1.7% of days), and the alpha became
+indistinguishable from zero: 3 of 7 conditions failed.
+
+What S actually is: **+3.69%/yr at 4.6% vol, with a −11.7% drawdown where buy-and-hold drew
+down −51.2%.** A risk-managed way to hold the basket. Beta with an overlay. Not alpha, and this
+programme does not trade beta it cannot charge for. The trend family is closed; the spec's fail
+condition was written before the run and is not reopened.
+
 ---
 
 ## 5. Why the direction changed (trader → allocator)
@@ -284,11 +303,11 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 |---|---|---|
 | **P0** ✅ | data + judge (DSR/PBO); H4 patterns and broad trend falsified | done |
 | **P0.5** ✅ | broker spec pull: 241 symbols, real swaps, spreads, min lots | done |
-| **P1** W18 | **benchmark test**: does long-only trend (the only survivor after financing) beat a vol-matched static buy-and-hold basket? Plus `financing.py` + known-answer test, plus P3 event-table collection | alpha > 0 vs benchmark, CI excluding zero, gate §10 |
-| **P2** W19 | combine survivors, correlation-aware, vol target, walk-forward 2013→2026 | combo beats each leg |
-| **P3** W20 | text/event drift (the only place an LLM adds information, not code) | n ≥ 100 events, survives costs |
-| **P4** W21 | 4-week shadow, log-only | tracks backtest |
-| **P5** W22+ | demo live 0.25× size | 40+ trades within shadow CI |
+| **P1** W18 | **benchmark test** — DONE, FAILED: long-only trend beat an unlevered basket (+2.68%/yr) but not a risk-matched one (+1.87%/yr, CI [−0.21,+3.92], t-ind 1.80). Family closed. `financing.py` + test shipped. | alpha > 0 vs risk-matched benchmark — **not met** |
+| **P2** W19 | ~~combine survivors~~ **cancelled** — there are no survivors to combine | n/a |
+| **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | n ≥ 100 events, survives costs |
+| **P4** W21 | 4-week shadow, log-only — **only if P3 passes** | tracks backtest |
+| **P5** W22+ | demo live 0.25× size — **only if P3 passes** | 40+ trades within shadow CI |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
 
@@ -325,9 +344,13 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    losing case (one down bar after a bullish bar must **not** close a long), the corrected
    rule, the once-per-bar guard, the short mirror, and doji handling. 17 checks, passing. The
    old rule is kept in the test *only* to prove the test is pinning the right thing.
-6. **Wed:** run the beta test, record output verbatim in `docs/V2_W18_TEST_2026-11-18.md`.
-   Expect either "beats beta" or "is beta"; both are results.
-7. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet.
+6. **Wed — done early (2026-11-16), and it failed.** The frozen test passed 7/7, but its own
+   output showed B1 ran 3.3% vol against S's 4.6%, so the alpha priced a risk difference. The
+   pre-declared amendment (`SPECS_W18b.md`) risk-matched the benchmark causally and the alpha
+   fell to +1.87%/yr, CI [−0.21,+3.92], t-ind 1.80 — 3 of 7 conditions failed. **Trend family
+   closed. No W18c.** Record: `docs/V2_W18_TEST_2026-11-16.md`.
+7. **Thu:** P3 event table, count against the ≥100 discard condition. No test yet. This is
+   now the **only** open door; if it fails, write "no edge found on this account" and stop.
 8. **Fri:** week read; update the decision log; state plainly whether anything trades.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
@@ -399,6 +422,12 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
 15. **"Market open" is per symbol, not a timestamp.** FX opened ~01:00 on 16 Nov; XAGUSDm and
     USOILm still reported `10018 market closed` 15 minutes later. Any "close at open" logic
     must loop per symbol, and `10011 off quotes` is normal in the first minutes of a session.
+16. **The same vol target is not the same portfolio vol.** Both arms of the W18 test used a 10%
+    per-asset target; realised portfolio vol was 4.6% (trend, concentrated in the trending
+    assets) vs 3.3% (always-long, diversified across 22). A "vol-matched benchmark" is a claim
+    about *realised* vol and must be checked against it, then matched causally (lagged ratio),
+    never by an in-sample scalar. This single fact turned a 7/7 pass into a fail. Check the
+    premise of your benchmark, not just its output.
 
 ---
 
@@ -502,22 +531,36 @@ A rule may go live only if **all** hold:
 - Module docstring now lists this as a **deliberate deviation from V1**, so a future
   "restore parity" pass cannot quietly reintroduce the guillotine.
 
+**2026-11-16 03:00 — W18 beta test: the last survivor is beta, trend family closed**
+- Froze `SPECS_W18.md` (acf6028) and ran it: **all 7 conditions passed**, alpha +2.68%/yr vs
+  an always-long basket, CI [+0.89,+4.50], t-ind 3.09.
+- The same output refuted the benchmark's premise: B1 realised **3.3%** vol vs S's **4.6%**,
+  because trend selection concentrates the book. The alpha was partly the price of risk.
+- Declared `SPECS_W18b.md` *before* running it — a single, stricter change: scale B1 to S's
+  trailing vol, causally, lagged, clipped, on 1.7% of days. Same seven conditions.
+- Result: alpha **+1.87%/yr, CI [−0.21,+3.92], t-ind 1.80** → conditions 1, 2, 3 fail.
+  **Trend family closed.** No re-parameterisation; no W18c.
+- What it is instead: +3.69%/yr at 4.6% vol with a −11.7% drawdown vs buy-and-hold's −51.2%.
+  Beta with a risk overlay. Recorded in `docs/V2_W18_TEST_2026-11-16.md`.
+- P2 (combine survivors) is cancelled: there are no survivors. P3 event drift is the last
+  open door, and if it fails the answer is "no edge found on this account".
+
 ---
 
 ## 12. Open questions for the owner
 
 1. **Legacy tickets — resolved, do not re-litigate.** The five were flattened deliberately
-   (D19): 3 closed (−$8.94 realised), 2 retrying until their session opens. Worst case was
-   $191 (0.19% of equity). Nothing re-opens them.
+   (D19): all closed, net **−$0.01** from the deals. Worst case was $191 (0.19% of equity).
+   Nothing re-opens them.
 2. **Balance discontinuity acknowledged?** The $100k reset writes off the −$144 fortnight as
    a measurement regime, not as a loss to recover. Confirm that is understood, because the
    alternative — "trade until the old number is back" — is how accounts die.
-3. **Risk appetite for the first live rule.** The gate above implies a strategy with
-   SR ≈ 0.5–0.8 and drawdowns of 15–25%. Is that acceptable, or do you want a lower-vol,
-   lower-return profile?
+3. **Risk appetite for the first live rule.** The gate implies a strategy with
+   SR 0.5–0.8 and drawdowns of 15–25%. Is that acceptable, or do you want a lower-vol,
+   lower-return profile? (Nothing has passed the gate, so this is still hypothetical.)
 4. **Time budget.** The programme is 4–8 weeks to a shadow-tested rule. Confirm that a
    month of "no trades, only research" is acceptable — the alternative is trading noise.
-5. **Is "hold crypto, sized by volatility" actually unacceptable to you?** That is the only
-   configuration that has survived costs and financing so far, and it may turn out to be
-   beta rather than a strategy. If you would rather own BTC directly than pay a bot to
-   approximate it, say so — it changes what W19 should build.
+5. **"Hold crypto, sized by volatility" — answered by the data, not by preference.** W18
+   showed the whole long-only trend book is beta at matched risk, and crypto is the majority
+   of its P&L. The bot should not trade it. If you want BTC exposure, own BTC; the question
+   that remains is P3, not W19 (which is cancelled).

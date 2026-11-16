@@ -50,6 +50,29 @@ def block_bootstrap_ci(rets, block=21, draws=4000, periods=252, seed=7):
     return tuple(np.percentile(out, [2.5, 97.5]))
 
 
+def block_bootstrap_mean_ci(rets, block=21, draws=4000, periods=252, seed=7):
+    """95% CI for the ANNUALISED MEAN return, resampling contiguous blocks.
+
+    `block_bootstrap_ci` above answers a Sharpe question; an alpha test asks a mean
+    question ("is the difference positive?"), so it needs the mean's interval. Block
+    resampling keeps autocorrelation within the block, which naive iid resampling would
+    destroy.
+    """
+    r = np.asarray(rets, dtype=float)
+    r = r[np.isfinite(r)]
+    n = len(r)
+    if n < block * 3:
+        return (float("nan"), float("nan"))
+    nb = n // block
+    blocks = r[: nb * block].reshape(nb, block)
+    rng = np.random.default_rng(seed)
+    out = np.empty(draws)
+    for i in range(draws):
+        pick = rng.integers(0, nb, nb)
+        out[i] = blocks[pick].ravel().mean() * periods
+    return tuple(np.percentile(out, [2.5, 97.5]))
+
+
 EULER = 0.5772156649015329
 
 

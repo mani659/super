@@ -84,13 +84,16 @@ Write `research/alpha/SPECS_W18.md` and commit it **before** running anything:
 - `research/alpha/beta_test.py`: Spec A, benchmark-matched.
 - Wire everything into `stats.summarise` + `pbo_cscv`. No bespoke reporting paths.
 
-### Wed 18 Nov — run, and record
-Output verbatim into `docs/V2_W18_TEST_2026-11-18.md`: SR, CI, DSR, PBO, MDD, turnover,
-per-era split, cost sensitivity, and the benchmark-relative alpha. **Pass or fail, no third
-option.** If Spec A fails, that is the week's result and it closes the trend family.
+### Wed 18 Nov — run, and record  → **done early, 16 Nov; FAILED**
+Ran on 16 Nov because the spec was frozen and nothing depended on the calendar. Frozen run:
+7/7 conditions passed (alpha +2.68%/yr vs B1). Its own output showed B1 at 3.3% realised vol
+against S's 4.6%, so the "vol-matched" premise was false. Pre-declared amendment `SPECS_W18b.md`
+risk-matched the benchmark causally: alpha **+1.87%/yr, CI [−0.21,+3.92], t-ind 1.80** — 3 of 7
+conditions failed. **Trend family closed.** Full record in
+`docs/V2_W18_TEST_2026-11-16.md`. No re-parameterisation, no third run.
 
-### Thu 19 Nov — event data (only if Spec A failed or is inconclusive)
-- Assemble the Spec B event table from free sources; count usable events against the
+### Thu 19 Nov — event data (now the only open door)
+- Assemble the Spec B event table from free official sources; count usable events against the
   ≥100 discard condition. Record the count verbatim.
 - Nothing order-related. No emitter this week: nothing has passed the gate.
 
@@ -107,7 +110,7 @@ option.** If Spec A fails, that is the week's result and it closes the trend fam
 | 25-year 22-asset panel | yes, cached |
 | broker financing table (241 symbols) | yes (`broker_symbols.csv`) |
 | `financing.py` + known-answer test | yes — every arm must use it |
-| benchmark-relative alpha for long-only trend | yes, one table |
+| benchmark-relative alpha for long-only trend | yes — and it **failed** (+1.87%/yr, CI spans zero, vs a risk-matched benchmark) |
 | event table for P3 | count only, no test |
 | shadow emitter | **no** — nothing passed |
 | live capital deployed | **no** |

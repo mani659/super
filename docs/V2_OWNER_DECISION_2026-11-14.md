@@ -257,3 +257,49 @@ Three things worth keeping:
 The account is now a clean measuring instrument: flat, runner down, every entry switch `false`.
 Nothing trades until a rule clears the gate in `V2_ALPHA_PROGRAM_2026-11-14.md` section 10 and
 `research/alpha/SPECS_W18.md`.
+
+
+---
+
+## D20 - the trend family is closed: it is beta at matched risk
+
+**Decided 2026-11-16**, immediately after the W18 benchmark test. Record:
+`docs/V2_W18_TEST_2026-11-16.md`.
+
+The frozen spec (`research/alpha/SPECS_W18.md`) tested long-only trend on 22 assets against an
+always-long basket of the same assets, same per-asset vol target, same costs and financing. The
+frozen run **passed all seven conditions** (alpha +2.68%/yr, CI [+0.89,+4.50], t-ind 3.09).
+
+It also refuted its own benchmark's premise in the same output: B1's realised vol was **3.3%**
+against the strategy's **4.6%**. Trend selection holds only the assets whose trend is positive,
+so the book is concentrated; the always-long basket is diversified across all 22. Part of that
+alpha was the price of 1.4x the risk, not skill.
+
+One amendment was declared **before** running it (`SPECS_W18b.md`), changing nothing but the
+benchmark: B1' = B1 scaled by `vol60(S)_{t-1} / vol60(B1)_{t-1}`, clipped to [0.25, 4.0]. That
+direction is the only admissible one after a pass - it makes the test harder.
+
+**Result: alpha' +1.87%/yr, 95% CI [-0.21, +3.92], t-ind 1.80.** Conditions 1, 2 and 3 fail.
+Under the rule written before the run, that closes the trend family.
+
+What the strategy actually is: **+3.69%/yr at 4.6% vol, with a -11.7% drawdown where
+buy-and-hold drew down -51.2%.** That is a long, risk-managed way to hold the basket. Beta with
+an overlay. This programme does not trade beta it cannot charge for, so it does not trade this.
+
+**Consequences, effective now:**
+
+1. **No re-parameterisation.** No 120d or 250d variant, no monthly rebalance, no ex-crypto
+   rescue, no third spec. Each would be a new trial against data already seen.
+2. **P2 (combine survivors) is cancelled** - there are no survivors to combine.
+3. **P3 event drift is the only open door**, and its discard condition (<100 usable events from
+   official sources) was written before collection. Data only this week.
+4. **If P3 fails, the finding is "no edge found on this account"** and the account stays flat
+   at ~$100k. That is an acceptable outcome and will be stated in one sentence, not dressed up.
+5. **Nothing trades.** Runner stays down, every entry switch `false`, no order-emitting code.
+
+Two lessons worth keeping beyond this decision:
+
+- **Check the premise of a benchmark, not only its output.** "Same vol target" is not "same
+  realised vol". Had the amendment not been run, a false edge would have gone to shadow.
+- **A pass whose stated justification is false is not a pass.** The correct response is to
+  tighten the test, declare it first, and accept the answer - not to keep the flattering run.
