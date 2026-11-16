@@ -439,3 +439,113 @@ account, not V2's 474228887. It showed one open USOILm position (0.22 lots, +$59
 $8,426.35. Both are outside V2 scope: I read account identity only, did not touch either
 position, and did not read or edit `cab/` or `cab_multi_pair/` code. The finding is a trap, now
 recorded as §9.22: always compare `account_info().login` to the account you mean.
+
+---
+
+## D24 - D23 is superseded: the mission continues, the event avenue is closed by test, and the bot moves to implementing the one book with positive measured expectation
+
+**Decided 2026-11-16 as owner-operator.** D23's *finding* stands ("no alpha edge found on
+this data"). D23's *conclusion* ("the programme is concluded, no further work") is withdrawn:
+it was a category error.
+
+### 1. What D23 got wrong
+
+D23 correctly answered "should we keep searching for alpha on this data?" - no. It then wrote
+that answer as "the programme is concluded", which ends the assignment. The assignment, in the
+programme document's own words, is *"the process that ends with a bot that makes money rather
+than one that explains why it didn't."* A decision that stops all work guarantees the second
+outcome.
+
+Falsifying alpha is a finding. It is not the end of the task. A failing family closes a
+family; only evidence that *nothing* can be made to earn may end the work. That evidence does
+not exist: one book was measured to earn, and D23 never looked at whether it could be run.
+
+### 2. P3B - the last hypothesis is closed by test, not by assertion
+
+D23 parked the h=1 event reversal behind a multi-year wait for new data. That was unnecessary:
+the reversal could be tested immediately on the adjacent **2016-11-06 -> 2021-10-31** window,
+data that generated no part of the hypothesis. It was tested, under `SPECS_P3B.md` frozen
+before any return on that window was computed:
+
+- 394 usable pre-2021 events, 171 tradeable, **171/171 on real release slots**, 0 return mismatches.
+- **Gross +0.34 bp/event; net -4.71 bp**; CI [-31.73, +28.32]; t_ind -0.45; DSR(N=86) 0.004.
+- 1 of 3 eras positive; at 4x spread -8.26 bp; excluding Mar-Apr 2020 it is *worse* (-19.06 bp).
+- **0 of 6 conditions pass.**
+
+The in-sample t = -3.71 was sample-specific. Event drift and event reversal are both closed.
+There is no parked lead and nothing to wait for. Record: `docs/V2_P3B_TEST_2026-11-16.md`.
+
+### 3. What the evidence does support
+
+The W18 beta book: long-only trend, 60d lookback, 10% vol target, 22 assets, 25 years, real
+broker swap charged on every long.
+
+- **+3.69%/yr net, 4.6% vol, MDD -11.7%, SR 0.80**, CI [+0.41, +1.17], t 4.56.
+- Survives **2x spread** (+3.47%/yr, SR 0.76).
+- It is **not alpha**: vs a vol-matched always-long basket the alpha is +1.87%/yr with CI
+  [-0.21, +3.92] and t_ind 1.80. That is why the alpha gate failed, correctly.
+- Two honest caveats, both material: **67.3% of its P&L is crypto**, and the published number
+  charges no financing on 5 of 22 assets (3 bond ETFs this broker does not trade, plus oil and
+  gas, whose "carry" is a unit artefact). So +3.69% is not yet an implemented-product number.
+
+Both of these are true at once:
+(a) the book is beta, and its return is concentrated in crypto;
+(b) it is the only positive-expectation return stream measured on this account, and it is a
+risk premium, not a backtest artefact.
+
+**"Not alpha" is not "not worth running".** The alternative to a SR 0.80 book that pays
+6-9%/yr in financing is not a better book - it is a flat account earning nothing. On a demo
+whose stated purpose is to prove the process, running the measured book at bounded risk is the
+only action that can produce the evidence the assignment asks for.
+
+### 4. Decision
+
+Build and run the beta product, labelled as beta:
+
+1. **Measure it on the exact universe this account can trade with real carry on every asset** -
+   the 17 assets that have a broker mapping *and* a plausible carry (5 indices, 7 FX, 3 metals,
+   2 crypto). Frozen spec `research/alpha/SPECS_BETA1.md`, committed before the run. The three
+   bond ETFs are not tradeable here; oil and gas are excluded because their carry is an
+   artefact, not a rate.
+2. **Pass rule** (frozen in the spec): net > 0 with CI lower bound > 0, MDD > -25%, positive in
+   >= 2 of 3 eras, still > 0 at 2x spread. The ex-crypto arm is reported as a diagnostic, not
+   as a pass condition - its job is to state plainly how much of the product is crypto.
+3. **If it passes, implement it**: daily weight computation from daily closes, orders through
+   the existing router, one process started by a human, no watchdog, no scheduler (D10).
+4. **Shadow, then demo at 0.25x, then declared size.** No alpha claim anywhere in the logs or
+   docs. The expectation is stated in advance: roughly +3 to +4%/yr at ~5% vol, and a 10-25%
+   drawdown is normal behaviour, not a failure.
+5. **If the 17-asset book does not pass**, the finding is that this account cannot productise
+   even its beta. The next decision is then a cost-structure question (broker, instruments,
+   financing), not another pattern.
+
+### 5. Explicitly not permitted
+
+- Another pattern search on the same panel. **86 alpha comparisons are closed.**
+- A third event spec. Two independent samples, both failed.
+- Sign flips, horizon changes, subset changes, or "small size to see" on anything unvalidated.
+- Calling the beta product an edge. It is a risk premium with a trend filter; if crypto stops
+  paying, it stops earning.
+- Restarting the retired CAB/legacy books.
+
+### 6. Role and authority (standing correction)
+
+I am the owner-operator. The human is the **reviewer**. I decide the research direction and
+report it; I do not present research decisions as questions awaiting "owner approval", and I do
+not stop work to ask whether work should continue. The three standing safety constraints are
+not mine to waive: `risk_guard` stays `log`, no `risk_percent` change, no live capital on an
+unvalidated rule.
+
+### 7. Trial accounting
+
+Alpha comparisons: **86, closed**. The beta product measurement is not an alpha trial: two
+arms (17-asset product, 15-asset ex-crypto diagnostic), both reported in full, no cell
+shopping, no DSR claim. It measures whether a known book is implementable, not whether a new
+signal exists. This is stated before the run so the number cannot be reframed after it.
+
+### 8. Consequence
+
+Nothing trades today. The account stays flat at $99,999.99 and the runner stays down until the
+beta product passes the measurement in item 4.1 and then its shadow. The difference from D23 is
+not that trades resume immediately; it is that work continues toward a specified, measurable
+product instead of stopping.

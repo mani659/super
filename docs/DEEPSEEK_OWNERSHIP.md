@@ -1,9 +1,10 @@
 # DeepSeek ownership — V2 trading bot
 
-**Last updated:** 2026-11-16 (Mon) — **P3 failed its preregistered test; no edge found.**
-**Role:** delegated owner-operator of the V2 bot. This document is the handoff: if the
-session ends, the next agent (or the human owner) resumes from here without re-deriving
-anything. It is deliberately blunt about what has failed.
+**Last updated:** 2026-11-16 (Mon) — **D24 supersedes D23: the mission continues. P3B closed
+the event avenue out of sample; the beta product is the next build.**
+**Role:** owner-operator of the V2 bot; the human is the **reviewer**. This document is the
+handoff: if the session ends, the next agent resumes from here without re-deriving anything.
+It is deliberately blunt about what has failed.
 
 **Read §0 and §7 first.** Everything else is evidence.
 
@@ -30,16 +31,23 @@ anything. It is deliberately blunt about what has failed.
   Long positions pay 4–9%/yr financing; shorts pay zero; positive carry is never passed
   through. High-frequency trading pays spread instead. Both sides of that trade-off are
   now measured.
-- **The programme's finding, stated plainly: no edge found on this account.** P3 was the last
-  open door and it failed **gross of costs** (mean −4.17 bp/event at h=3 before spread or
-  swap), so this is not "an edge eaten by financing". Full record:
-  `docs/V2_P3_TEST_2026-11-16.md`. The spec (`research/alpha/SPECS_P3.md`) was frozen at
-  `6aefd27` before any return was computed, and 6 of its 7 conditions failed.
-- **OWNER DECISION (D23, 2026-11-16): the programme is concluded.** The bot stays flat, the
-  runner stays down, and **no new pattern search is authorised**. The single parked lead (the
-  h=1 event reversal) is gated behind three written conditions in §12 — new unseen data, a fresh
-  frozen spec, and an explicit owner decision to fund it. With no edge, the correct action is
-  **no trades**. Do not relaunch anything to "see".
+- **The programme's finding, stated plainly: no alpha edge found on this account.** P3 was the
+  last alpha door and it failed **gross of costs** (mean −4.17 bp/event at h=3 before spread or
+  swap), so this is not "an edge eaten by financing". Its one apparent lead, the h=1 reversal
+  (t = −3.71), was then tested **out of sample** on 2016-11-06 → 2021-10-31 under
+  `SPECS_P3B.md` and **failed 0/6** (gross +0.34 bp, net −4.71 bp, CI [−31.73,+28.32],
+  t_ind −0.45, DSR(N=86) 0.004). The lead was sample-specific. Event drift *and* event
+  reversal are closed. Records: `docs/V2_P3_TEST_2026-11-16.md`,
+  `docs/V2_P3B_TEST_2026-11-16.md`.
+- **D24 (2026-11-16) supersedes D23. D23 was wrong in kind, not in arithmetic.** D23 correctly
+  stopped the *alpha search* and then wrote that as "the programme is concluded" — which ends
+  the assignment ("a bot that makes money, not one that explains why it didn't"). The work
+  continues: the one book with positive measured expectation is the W18 beta book
+  (+3.69%/yr net of real swap, 4.6% vol, MDD −11.7%), and it is now to be measured on the
+  **17 instruments this account can actually trade with real carry on every one**, then
+  implemented as an explicitly labelled **beta product** (§6 P6). No new pattern search.
+- **What that means in one line:** stop looking for alpha, start running the risk premium that
+  was measured, at a size whose drawdown is survivable — and never call it an edge.
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -342,11 +350,64 @@ fail.**
 - `t_ind` on 166 non-overlapping events = **−0.71**; DSR(N=84) = **0.00**; daily series
   −2.57%/yr, SR −0.34, MDD −25.1%. Only era positivity passed (2/3), and that cannot carry
   conditions 1–5 and 7.
-- **The h=1 reversal is a lead, not a result.** The next-day return is negative and clear
-  (t = −3.71), i.e. prices reverse rather than drift. Flipping the sign after seeing this data
-  is exactly the re-parameterisation the spec forbids. It may only be tested later on data not
-  yet seen, under a new preregistered spec. It is not deployed or described as an edge.
-- **Consequence: programme finding is "no edge found on this account".** P4/P5 are not entered.
+- **The h=1 reversal was a lead, not a result.** It was tested exactly once, out of sample,
+  under `SPECS_P3B.md` — see §4.10. It failed. Do not re-litigate it.
+- **Consequence: alpha finding is "no edge found on this account."** P4/P5 are not entered.
+  What *is* entered is the beta product (§4.10b, §6 P6).
+
+### 4.10 P3B — the h=1 reversal, tested out of sample: failed 0/6, avenue closed
+
+Full record: `docs/V2_P3B_TEST_2026-11-16.md`. Spec: `research/alpha/SPECS_P3B.md` (frozen
+before any return on the window was computed). Data: `events_p3_pre2021.csv`, 394 usable /
+171 tradeable events, **2016-11-06 → 2021-10-31**, which generated no part of the hypothesis.
+Code: `p3b_test.py` (collector: `p3b_collect.py`).
+
+| number | value |
+|---|---|
+| gross | **+0.34 bp/event** |
+| net (spread + real financing) | **−4.71 bp** |
+| 95% CI (block bootstrap, 4000 draws) | [−31.73, +28.32] |
+| t_ind (non-overlapping) | **−0.45** |
+| eras positive | 1/3 (E1 −10.4, E2 −9.4, E3 +4.9) |
+| 4× spread | −8.26 bp |
+| excl. Mar–Apr 2020 | **−19.06 bp** (worse) |
+| DSR(N=86) | 0.004 |
+| conditions passed | **0 of 6** |
+
+- **Gross is +0.34 bp — zero.** There is no reversal to charge costs against; the net is the
+  cost of trading it. Not a COVID artefact: dropping Mar–Apr 2020 makes it worse.
+- **Validation passed**: 171/171 tradeable events on real release slots (UK CPI legitimately
+  spans 08:30/09:30 → 06:00/07:00 after the ONS time change), 0 return mismatches against the
+  panel. This is a true negative, not a parsing failure.
+- **Rate decisions are fully priced pre-2021 too** (1 tradeable RBA event, 0 FOMC/ECB/BoE), so
+  this is a CPI/NFP/HICP test, same composition as in-sample. Two independent samples, same
+  answer.
+- **Lesson recorded, not just the number:** the only statistically clear signal in ~86 alpha
+  comparisons did not survive out-of-sample. That is what multiple testing predicts, and it is
+  why no sub-cell of a backtest may ever be traded as a discovery.
+
+### 4.10b The one book with positive measured expectation — and its exact caveats
+
+W18 beta book (long-only trend, 60d lookback, 10% vol target, 22 assets, real swap):
+
+| number | value |
+|---|---|
+| net return | **+3.69%/yr** at 4.6% vol |
+| SR / t | 0.80, CI [+0.41, +1.17], t 4.56 |
+| MDD | −11.7% |
+| 2× spread | +3.47%/yr, SR 0.76 |
+| alpha vs vol-matched basket | +1.87%/yr, CI [−0.21, +3.92], t_ind 1.80 → **fails the alpha gate** |
+| crypto share of P&L | **67.3%** (crypto-only SR 1.01 vs 0.79 buy-and-hold BTC) |
+
+Caveats that must travel with the number, because they decide whether it is a product:
+
+1. **5 of the 22 assets carried no financing in that run** — 3 bond ETFs this broker does not
+   trade, plus oil and gas (carry is a unit artefact). A product must charge real carry on every
+   asset; that is what `SPECS_BETA1.md` measures.
+2. **Ex-crypto the book is not a product**: long-only ex-crypto SR 0.27, CI [−0.10, +0.66]
+   (§4.5b). If the 17-instrument product cannot earn, the honest conclusion is that this account
+   cannot productise even its beta — not that a different filter should be tried.
+3. It is **not alpha**, and no document or log line may call it an edge.
 
 ---
 
@@ -375,9 +436,10 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P1** W18 | **benchmark test** — DONE, FAILED: long-only trend beat an unlevered basket (+2.68%/yr) but not a risk-matched one (+1.87%/yr, CI [−0.21,+3.92], t-ind 1.80). Family closed. `financing.py` + test shipped. | alpha > 0 vs risk-matched benchmark — **not met** |
 | **P2** W19 | ~~combine survivors~~ **cancelled** — there are no survivors to combine | n/a |
 | **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | **FAILED — closed.** −11.3 bp/event net, −4.2 bp gross; 6/7 conditions fail |
-| **P4** W21 | 4-week shadow, log-only — **only if P3 passes** | not entered |
-| **P5** W22+ | demo live 0.25× size — **only if P3 passes** | not entered |
-| **C** 2026-11-16 | **programme concluded** (D23): no edge found; bot stays flat; no new search | n/a |
+| **P4** W21 | 4-week shadow, log-only — **only if a rule passes** | not entered |
+| **P5** W22+ | demo live 0.25× size — **only if a rule passes** | not entered |
+| **P6** now | **beta product** (D24): long-only trend on the 17 instruments this account can trade, real carry on every asset. Spec `SPECS_BETA1.md` frozen before the run → shadow → demo 0.25× | **in progress** — must pass its own frozen measurement first |
+| ~~**C**~~ | ~~programme concluded (D23)~~ **superseded by D24**: the alpha programme is concluded, the *work* is not | n/a |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
 
@@ -430,16 +492,20 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
    `t_ind` −0.71, DSR 0.00, 6 of 7 conditions failed. **Event-drift family closed.** The h=1
    reversal (t = −3.71) is recorded as a lead only and must not be traded. Record:
    `docs/V2_P3_TEST_2026-11-16.md`.
-9. **State now: the programme's finding is "no edge found on this account."** Nothing trades;
-   the runner stays down; the book is flat at $99,999.99. Do **not** start a new search to fill
-   the silence, and do not re-run P3 with a different horizon, subset or seed. Any future
-   research needs a new preregistered question on data the analyst has not seen, and an explicit
-   owner decision.
-10. **OWNER DECISION D23 (2026-11-16): the programme is concluded.** No new pattern search, no
-    re-run of P3, no sign flip on the h=1 lead, no "small size to see". The bot stays flat. The
-    single parked lead is the h=1 event reversal, and it may only be reopened under the three
-    written conditions in D23 (§12 item 6). If a future agent is unsure what to do: do nothing
-    operational, and read D23 first. The correct action with no edge is **no trades**.
+9. **State now: the alpha finding is "no edge found on this account."** Nothing trades; the
+   runner stays down; the book is flat at $99,999.99. Do **not** start another pattern search,
+   and do not re-run P3/P3B with a different horizon, subset or seed. The alpha programme is
+   closed at **86 comparisons**.
+10. **D24 (2026-11-16) supersedes D23 — the work continues.** D23 said "programme concluded";
+    that was wrong in kind, because it ended the assignment rather than a family. The event
+    avenue is now closed **by test** (P3B, 0/6, §4.10), so there is no parked lead and nothing
+    to wait for. The next build is the **beta product**: the W18 long-only trend book measured
+    on the 17 instruments this account can actually trade with real carry on every asset
+    (`SPECS_BETA1.md` frozen first), then shadow, then demo at 0.25×. It is labelled beta in
+    every log line and document; it is never called an edge.
+11. **Never stop to ask whether to continue.** The user is the reviewer; this document's author
+    is the owner-operator. Research decisions are made and reported, not deferred. If a future
+    agent is unsure what to do: read D24, then §6 P6.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -718,9 +784,35 @@ A rule may go live only if **all** hold:
   the other running terminal is cab_multi_pair's **260714012** (flat). Identities read only; no
   `cab/` code read or edited; neither position touched. Trap recorded (§9.22).
 
+**2026-11-16 — D24: D23 withdrawn in part; P3B killed the last lead out of sample; beta product is next**
+- The reviewer challenged D23 correctly: it answered "stop searching for alpha" but wrote
+  "the programme is concluded", which ends the assignment. The assignment is a bot that makes
+  money. Falsifying alpha is a finding, not a finish line.
+- Tested the one remaining lead instead of parking it for years: `SPECS_P3B.md` frozen first,
+  then the h=1 reversal on **2016-11-06 → 2021-10-31** (394 usable / 171 tradeable, 171/171
+  real release slots, 0 return mismatches). Result **0/6**: gross +0.34 bp, net −4.71 bp,
+  CI [−31.73,+28.32], t_ind −0.45, DSR(N=86) 0.004, 1/3 eras, 4× spread −8.26 bp, and worse
+  (−19.06 bp) excluding Mar–Apr 2020. The in-sample t = −3.71 was sample-specific. Event drift
+  **and** event reversal closed by test. Record: `docs/V2_P3B_TEST_2026-11-16.md`.
+- **D24 decision:** the alpha programme stays closed at 86 comparisons; the *work* continues on
+  the only book with positive measured expectation — the W18 long-only trend book (+3.69%/yr
+  net, 4.6% vol, MDD −11.7%). It is now measured on the **17 instruments this account can
+  trade with real carry on every one** (5 indices, 7 FX, 3 metals, 2 crypto; bond ETFs are not
+  tradeable, oil/gas carry is a unit artefact), under `SPECS_BETA1.md` frozen before the run.
+  Then shadow, then demo at 0.25×. Labelled beta everywhere; never called an edge.
+- Stated in advance, so it cannot be reframed: 67.3% of that book's P&L is crypto, and ex-crypto
+  long-only is SR 0.27 with a CI spanning zero. If the 17-instrument product cannot earn, the
+  finding is that this account cannot productise even its beta — a cost-structure question, not
+  a reason to try a seventh pattern.
+- No account action. Book flat at $99,999.99, runner down, all switches `false`.
+
 ---
 
-## 12. Open questions for the owner
+## 12. Open questions for the owner (reviewer)
+
+**Standing note (D24):** I do not hold decisions open awaiting approval. The items below are
+either answered by evidence or declared by me; they are listed so the reviewer can object, not
+as a queue the work waits on.
 
 1. **Legacy tickets — resolved, do not re-litigate.** The five were flattened deliberately
    (D19): all closed, net **−$0.01** from the deals. Worst case was $191 (0.19% of equity).
@@ -728,21 +820,18 @@ A rule may go live only if **all** hold:
 2. **Balance discontinuity acknowledged?** The $100k reset writes off the −$144 fortnight as
    a measurement regime, not as a loss to recover. Confirm that is understood, because the
    alternative — "trade until the old number is back" — is how accounts die.
-3. **Risk appetite for the first live rule.** The gate implies a strategy with
-   SR 0.5–0.8 and drawdowns of 15–25%. Is that acceptable, or do you want a lower-vol,
-   lower-return profile? (Nothing has passed the gate, so this is still hypothetical.)
-4. **Time budget.** The programme is 4–8 weeks to a shadow-tested rule. Confirm that a
-   month of "no trades, only research" is acceptable — the alternative is trading noise.
-5. **"Hold crypto, sized by volatility" — answered by the data, not by preference.** W18
-   showed the whole long-only trend book is beta at matched risk, and crypto is the majority
-   of its P&L. The bot should not trade it. If you want BTC exposure, own BTC. W19 is
-   cancelled and P3 is now closed too.
-6. **The programme is concluded by owner decision (D23), not paused.** Six families, ~84
-   comparisons, no edge; the last test failed gross. The bot stays flat and no new pattern
-   search is authorised. Nothing is live and nothing should be. The h=1 event *reversal* is the
-   only parked lead, and it may only be reopened if **all three** hold: (i) ≥60 tradeable events
-   from **data after 2026-10-31** exist, so the test is genuinely out of sample; (ii) a fresh
-   spec is frozen first, with its own N; (iii) the owner explicitly funds it, because a
-   prospective logger conflicts with D10 (no background service) unless D10 is changed on
-   purpose. Absent all three, the answer is "no edge found on this account" and the account
-   stays flat at ~$100k.
+3. **Risk appetite — declared, not asked (D24).** The beta product runs at the measured sizing:
+   10% vol target per asset, which produced **4.6% realised vol and −11.7% MDD** on a $100k
+   account. That is a ~$12k worst measured drawdown. If the reviewer wants roughly half that,
+   say so and the target is halved *before* the first shadow order; absent an objection, the
+   measured sizing stands. This is the only question here that changes a number.
+4. **Time budget — no longer a question.** The alpha programme (4–8 weeks, no trades) is
+   finished; what remains is implementation of a measured book. There is no open-ended research
+   phase left to fund.
+5. **Crypto is the majority of the product's P&L — stated up front.** 67.3% of the book's P&L
+   is BTC/ETH trend, and longs pay ~9%/yr financing on this account. The bot will therefore hold
+   crypto long when the trend is up, at vol-targeted size. This is not hidden inside a
+   diversified label: the shadow log will print the crypto share of exposure every cycle.
+6. **The h=1 event reversal is dead, not parked (P3B, D24).** It was tested out of sample and
+   failed 0/6. D23's three reopening conditions are void — there is nothing to reopen. A future
+   agent must not cite them.

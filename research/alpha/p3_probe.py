@@ -479,7 +479,7 @@ def main():
     out["utc_timestamp"] = out["utc_timestamp"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     out.to_csv(args.out, index=False, float_format="%.8g")
     print(f"\nwrote {args.out} ({len(out)} rows)")
-    exc_path = os.path.join(HERE, "events_p3_excluded.csv")
+    exc_path = (args.out[:-4] if args.out.endswith(".csv") else args.out) + "_excluded.csv"
     pd.DataFrame(excluded).to_csv(exc_path, index=False)
     print(f"wrote {exc_path} ({len(excluded)} excluded rows)")
 
