@@ -4,6 +4,8 @@
 measurement. No deployment. The account stays flat.** BETA1's +3.74%/yr was a construction
 artefact; correctly measured the book earns +0.79%/yr with a CI covering zero and loses to a
 volatility-matched static hold. Sizing and venue cost are both answered and neither rescues it.
+**Reopening (D25 §6) is under way: F1 crypto perp funding carry passed feasibility; no return
+has been computed yet and nothing is armed.**
 **Role:** owner-operator of the V2 bot; the human is the **reviewer**. This document is the
 handoff: if the session ends, the next agent resumes from here without re-deriving anything.
 It is deliberately blunt about what has failed.
@@ -18,6 +20,14 @@ It is deliberately blunt about what has failed.
   13:06) and every entry switch is `false`. The 5 legacy CAB tickets were flattened on
   16 Nov for a net **−$0.01** (see §3.1); worst case had been 0.19% of equity. No strategy
   is live, and none will be until a rule clears §10.
+
+- **D25's one open door is being walked through, and it is a different object.** The reopening
+  brief (`docs/V2_REOPENING_BRIEF_2026-11-18.md`) ranks five candidates and freezes a stop rule.
+  **F1 — crypto perpetual funding carry (long spot / short perp, collect the funding the venue
+  pays the short side) — has passed feasibility** (`docs/V2_FUNDING_FEASIBILITY_2026-11-18.md`):
+  7,879/7,645 funding intervals since 2019, 100% 8h regularity, spot/perp overlap on 2,629/2,549
+  days, cross-venue correlation 0.85/0.89, mean daily funding +2.9/+3.1 bp. **No return has been
+  computed.** The next artifact is a frozen `SPECS_FUNDING.md`, not a number.
 
 - **The $100k is a measuring instrument, not capital at work.** It exists so min-lot size
   stops distorting symbol selection (at $3.5k, 0.01 lots of gold was 2.7% risk and forced six
@@ -476,7 +486,8 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P4** W21 | 4-week shadow, log-only — **only if a rule passes** | not entered |
 | **P5** W22+ | demo live 0.25× size — **only if a rule passes** | not entered |
 | **P6** | **beta product** (D24 → falsified by D25): long-only trend on the 17 tradeable instruments. **BETA1b, the corrected construction: +0.79%/yr, 2.7% vol, SR 0.29, CI [−0.23, +1.29] → condition 1 FAILS.** Static hold beats it (+1.49%/yr matched, SR 0.55) but breaches the −25% MDD gate at full size. Sizing and venue answered: neither rescues it. | **failed — no deployment** |
-| **P7** | **nothing is armed.** The eval harness, shadow instrument and record stay. Reopening requires a *different object* (new instrument class / data source), pre-registered, alpha trial ≥87 at DSR N≥86 — not a re-tune. | not entered |
+| **P7** | **reopening (D25 §6).** `docs/V2_REOPENING_BRIEF_2026-11-18.md`: five candidates, one frozen test each, stop rule fixed, no carousel. F5 rejected (same event object as P3B). | in progress |
+| **P8** | **F1 — crypto perp funding carry.** Feasibility **PASSES** (`docs/V2_FUNDING_FEASIBILITY_2026-11-18.md`, 9/9 per symbol, with one check amended on the record before any return). No P&L exists yet. Next: freeze `SPECS_FUNDING.md` (construction, fees on both legs, hedge band, margin/liquidation convention, block length, trial ≥87), then run once. | feasibility passed; spec not yet frozen |
 | ~~**C**~~ | ~~programme concluded (D23)~~ **superseded by D24**: the alpha programme is concluded, the *work* is not | n/a |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
@@ -555,6 +566,14 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
     kept as an instrument, not started. Any reopening is a **different object** (new instrument
     class or data source), pre-registered, alpha trial ≥87 at DSR N≥86 — never a re-tune of the
     falsified books.
+14. **The reopening is under way and its first candidate is a data-only question (2026-11-18).**
+    F1 is **crypto perpetual funding carry** — the mirror of the constraint that killed every
+    prior book (here longs *pay* 4–9%/yr and the broker keeps the positive side; there the venue
+    *pays* the short side a published rate). It needs no price forecast, so "this is just beta"
+    is answered by construction. **Feasibility passed**; **no return has been computed and no
+    account is involved.** If F1 fails its frozen test, apply the brief's stop rule (F2/F3 only
+    where venue+data exist without new capital, F4 last) and, if all fail, conclude that the
+    **venue** is the binding constraint. Do not invent a sixth candidate.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -685,6 +704,21 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     hold beats the trend book at matched vol (SR 0.55 vs 0.29) but draws down −26.8% at full size,
     outside the −25% gate; scaled to the trend book's size it earns ~+2%/yr. Always state the
     benchmark's own MDD and the size it is measured at, not just its return.
+26. **Binance funding timestamps carry sub-second jitter; Bybit rejects `startTime` without
+    `endTime`.** 3,420/7,879 BTC funding rows arrive at `00:00:00.001` / `.002` — an exchange
+    quirk (≤2 ms), not a paging artefact, so check the 8-hour **slot** (floor to the second), never
+    exact equality, and floor before joining funding to daily bars. Bybit's
+    `/v5/market/funding/history` returns `retCode 10001 "Time Is Invalid"` for a bare `startTime`;
+    page explicit `startTime`+`endTime` windows of 200×8h and sort afterwards (the list comes back
+    newest-first). Cache CSVs must be re-parsed with `format="ISO8601"` or the microseconds break
+    `to_datetime`.
+27. **A cross-venue "sign agreement" test is noise-dominated near zero.** F1's original check
+    demanded sign agreement on ≥90% of all days and got 84.9%/86.6%, while the two venues agreed
+    on *magnitude* to 1.9/1.7 bp/day. Agreement rose to 92/94% once one venue's daily |sum|
+    exceeded 2 bp and 96/99% above 10 bp. If a sign statistic fails while magnitudes agree, it is
+    testing the noise floor: condition on magnitude and add correlation, and record the original
+    failure rather than deleting it. Never relax a threshold after seeing the failure without
+    stating both.
 
 ---
 
@@ -913,6 +947,28 @@ A rule may go live only if **all** hold:
   session was on void BETA1 weights and is not evidence of anything.
 - Decision **D25**: no deployment, account flat, no re-tune, trial count still 86. Reopening needs
   a different object, not a different parameter.
+
+**2026-11-18 (later) — reopening brief written; F1 funding-carry feasibility PASSES**
+- `docs/V2_REOPENING_BRIEF_2026-11-18.md`: five candidate objects (F1 perp funding carry, F2
+  futures roll, F3 vol risk premium, F4 cross-sectional equity factors, F5 dividend/earnings drift
+  — **rejected**, same event object as P3/P3B). Ranked; gate restated (DSR at N ≥ 87 for anything
+  tested now); stop rule fixed so this cannot become a carousel. F1 first because it is the mirror
+  of the binding financing constraint, needs no price forecast, and is measurable with public data.
+- Probed data reachability: Binance funding/klines and Bybit funding all HTTP 200; **CBOE is
+  blocked from this machine** (expired TLS cert), which is one concrete reason F3 is not first.
+- `research/alpha/funding_data.py` + `funding_feasibility.py` written; feasibility is **data only,
+  no strategy return**.
+- **F1 feasibility: PASSES 9/9 per symbol.** BTC 7,879 funding intervals from 2019-09-10, ETH 7,645
+  from 2019-11-27; 100% 8h regularity; max |rate| 0.30%/0.375%; spot/perp overlap 2,629/2,549 days
+  (100% of perp days); cross-venue correlation 0.850/0.890; mean daily funding **+2.92/+3.09 bp**
+  (Binance), positive on 88.2%/86.1% of days.
+- **One check failed first and was amended on the record.** All-days cross-venue sign agreement was
+  84.9%/86.6%. Diagnosis (run before changing anything) showed it was noise near zero: 92%/94%
+  above a 2 bp daily sum, 96%/99% above 10 bp, with magnitudes agreeing to under 2 bp/day. Check 5
+  became sign agreement ≥90% **conditional on |sum| > 2 bp** + correlation ≥0.80 + unchanged 5 bp
+  difference — **before any return existed**. Both the failure and the amendment are in the doc.
+- Record: `docs/V2_FUNDING_FEASIBILITY_2026-11-18.md`. Next artifact is a frozen
+  `SPECS_FUNDING.md`; no number is known yet and none is claimed.
 
 ---
 
