@@ -1,11 +1,14 @@
 # V2 — W18 plan (2026-11-16 → 2026-11-20)
 
-> **STATUS 2026-11-16: the ALPHA programme is concluded (86 comparisons); the WORK is not
-> (D24, which supersedes D23).** Every alpha family tested has been falsified, and P3B closed
-> the h=1 event reversal out of sample (0/6). The next build is the **beta product**: the W18
-> long-only trend book measured on the 17 instruments this account can actually trade with real
-> carry on every asset, then shadow, then demo at 0.25×. Read `docs/DEEPSEEK_OWNERSHIP.md` §0
-> and D24 in `docs/V2_OWNER_DECISION_2026-11-14.md` before doing anything.
+> **STATUS 2026-11-18: the beta product is FALSIFIED (D25) and nothing is armed.** Every alpha
+> family tested has been falsified (86 comparisons), P3B closed the h=1 event reversal out of
+> sample (0/6), and BETA1b closed the beta product: correctly constructed it earns **+0.79%/yr,
+> CI [−0.23, +1.29], SR 0.29**, loses to a volatility-matched static hold, and the hold itself
+> breaches the −25% MDD gate at full size. BETA1's +3.74%/yr was a construction artefact. The
+> account stays flat. Read `docs/DEEPSEEK_OWNERSHIP.md` §0 and D25 in
+> `docs/V2_OWNER_DECISION_2026-11-14.md` before doing anything. **This plan's §2.1 benchmark
+> question was answered on 2026-11-18: the trend rule cannot beat the basket, so it is not
+> traded.**
 
 **Written:** 2026-11-14 (Sat). **Rewritten:** 2026-11-15 (Sun), after the financing pull
 falsified the original objective. **Scope:** V2 only. CAB standalone and `cab_multi_pair/`

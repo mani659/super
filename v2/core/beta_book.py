@@ -1,35 +1,44 @@
-"""Beta book (CRYPTO-BETA): target weights, exactly as measured. No orders, no MT5.
+"""Beta-book weights, BETA1b construction. NOT A DEPLOYABLE PRODUCT. No orders, no MT5.
 
-Frozen spec:  research/alpha/SPECS_BETA1.md (39f7fd1)
-Measured:     docs/V2_BETA1_TEST_2026-11-16.md
-              +3.74%/yr net, 4.8% vol, MDD -11.9%, 4/4 conditions pass,
-              81.5% of net P&L is BTC/ETH, ex-crypto E3 +0.04%/yr.
+Measured:  docs/V2_BETA1B_TEST_2026-11-18.md  (D25)
+           +0.79%/yr, 2.7% vol, MDD -6.2%, CI [-0.23%, +1.29%] -> condition 1 FAILS.
+           At the same volatility a static hold of the same 17 earns +1.49%/yr (SR 0.55).
+           The book is therefore not traded: see docs/V2_OWNER_DECISION_2026-11-14.md D25.
 
-Why this module exists and why it holds only arithmetic: the next step in the spec is a
-10-day shadow that logs intended orders and measures slippage before anything is sent
-(SPECS_BETA1 section 6). The shadow must compare against the SAME function that produced the
-backtest. A re-implementation inside the runner would be a different book wearing the same name,
-and any disagreement would surface as "execution slippage" instead of a bug.
+Why keep the module at all: the BETA1 rule (union-calendar row shifts, /number-of-available)
+was measured at +3.74%/yr and is WRONG - it held 9.4 of 17 assets per day. If this module kept
+that rule, someone would eventually run the superseded book under the validated name. It now
+implements the corrected construction and says, in the docstring, that the result does not earn.
+The shadow and the tests pin it so the discrepancy cannot come back as "slippage".
 
-Lag, stated because it is easy to get wrong: the tested arm sets
-    w[t] = sign(close[t-2] / close[t-62] - 1) * min(0.10 / vol60[t-1], 2.0)
-i.e. the signal is one session older than the spec's prose ("decision at close t-1"). That is
-what was measured and it is strictly causal. It is reproduced here rather than "fixed", because
-changing it would mean the product is not the book that passed BETA1. Do not tidy it.
+Construction (SPECS_BETA1b, frozen f2252bd):
+  * each asset uses its OWN session series (no union-calendar row shifts, no forward-fill);
+  * signal: close / close 60 own sessions ago > 1 (long-only);
+  * vol: stdev of the last 60 own-session returns, requiring >= 45 observations;
+  * sub-book weight = signal * min(0.10 / vol, 2.0);
+  * portfolio weight = sub-book weight / 17, ALWAYS 17 - never the number of available assets.
+    A missing asset leaves the book under-allocated; it is never relevered.
+
+Lag: the position held from the next session is computed from the last completed close
+(decision at close t, position from t+1). That is what BETA1b measured.
 
 Units: `target_weights` returns PORTFOLIO weights (sum of |w| = gross exposure, ~0.44x NAV at
-the measured sizing). The backtest's per-asset sub-book weight is `N * portfolio_weight`.
+the measured sizing). The sub-book weight is 17 * portfolio_weight.
 """
 from __future__ import annotations
+
+import math
 
 import numpy as np
 import pandas as pd
 
-LOOKBACK = 60          # sessions for the trend signal
-VOL_WIN = 60           # sessions for the volatility estimate
+LOOKBACK = 60          # own sessions for the trend signal
+VOL_WIN = 60           # own-session returns for the volatility estimate
+MIN_OBS = 45           # holidays are tolerated, not fabricated
 TARGET = 0.10          # annualised vol target per asset
 CAP = 2.0              # max per-asset sub-book weight
-PERIODS_D = 252
+PERIODS_D = 252        # session-based vol estimate
+N_ASSETS = 17          # FIXED divisor (SPECS_BETA1b section 2)
 LABEL = "CRYPTO-BETA"
 
 # The 17 instruments of SPECS_BETA1 section 1: broker symbol AND a carry that is a rate.
@@ -51,12 +60,29 @@ BROKER_SYMBOL = {
 }
 
 
-def target_weights(closes: pd.DataFrame, hold_date) -> pd.Series:
-    """Portfolio weights to hold on `hold_date`, from closes strictly before it.
+def _asset_weight(series: pd.Series) -> float:
+    """Sub-book weight for one asset from its own completed closes. 0.0 if not tradeable."""
+    s = series.dropna().sort_index()
+    if len(s) < LOOKBACK + 1:
+        return 0.0
+    rets = s.pct_change().iloc[-VOL_WIN:]
+    if int(rets.count()) < MIN_OBS:
+        return 0.0
+    vol = float(rets.std(ddof=1)) * math.sqrt(PERIODS_D)
+    if not math.isfinite(vol) or vol < 0.0:
+        return 0.0
+    # A zero-vol series gives the cap, not a skipped asset: min(0.10/0, 2.0) = 2.0.
+    size = CAP if vol == 0.0 else min(TARGET / vol, CAP)
+    signal = 1.0 if float(s.iloc[-1]) / float(s.iloc[-1 - LOOKBACK]) - 1.0 > 0.0 else 0.0
+    return signal * size
 
-    `closes` must contain the 17 UNIVERSE columns (extra columns are ignored) and be indexed by
-    ascending session dates. Rows on or after `hold_date` are discarded, so this cannot see the
-    day it trades into.
+
+def target_weights(closes: pd.DataFrame, hold_date) -> pd.Series:
+    """Portfolio weights to hold from `hold_date`, from closes strictly before it.
+
+    `closes` must contain the 17 UNIVERSE columns (extra columns are ignored). Rows may contain
+    holes: each asset is evaluated on its own sessions, exactly as BETA1b measured. Rows on or
+    after `hold_date` are discarded, so this cannot see the day it trades into.
     """
     missing = [c for c in UNIVERSE if c not in closes.columns]
     if missing:
@@ -68,19 +94,8 @@ def target_weights(closes: pd.DataFrame, hold_date) -> pd.Series:
         raise ValueError(f"need >= {max(VOL_WIN + 1, LOOKBACK + 2)} prior sessions, "
                          f"got {len(prior)}")
 
-    last = prior.iloc[-1]
-    rets = prior.pct_change()
-    vol = rets.iloc[-VOL_WIN:].std(ddof=1) * np.sqrt(PERIODS_D)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        size = (TARGET / vol).clip(upper=CAP)
-    signal = np.sign(prior.iloc[-2] / prior.iloc[-2 - LOOKBACK] - 1.0).clip(lower=0.0)
-
-    raw = (signal * size).replace([np.inf, -np.inf], np.nan).dropna()
-    if raw.empty:
-        return pd.Series(0.0, index=list(UNIVERSE), dtype=float)
-    # Equal sub-books: the tested arm averages the N active sub-books each day. Live, all 17
-    # have data, so the divisor is the number of instruments with a usable vol estimate.
-    return (raw / len(raw)).reindex(list(UNIVERSE), fill_value=0.0).astype(float)
+    raw = pd.Series({c: _asset_weight(prior[c]) for c in UNIVERSE}, dtype=float)
+    return (raw / N_ASSETS).reindex(list(UNIVERSE), fill_value=0.0).astype(float)
 
 
 def crypto_share_of_exposure(weights: pd.Series) -> float:

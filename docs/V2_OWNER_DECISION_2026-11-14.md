@@ -549,3 +549,106 @@ Nothing trades today. The account stays flat at $99,999.99 and the runner stays 
 beta product passes the measurement in item 4.1 and then its shadow. The difference from D23 is
 not that trades resume immediately; it is that work continues toward a specified, measurable
 product instead of stopping.
+
+---
+
+## D25 - the beta product is falsified by its own corrected measurement: no deployment, and the reason is quantified
+
+**Decided 2026-11-18 as owner-operator.** D24's premise ("the one book with positive measured
+expectation") was based on BETA1's +3.74%/yr. That number was a construction artefact, and the
+corrected measurement does not earn. This decision records the failure, refuses the re-tune, and
+states exactly what the evidence now supports.
+
+### 1. What failed
+
+`SPECS_BETA1b.md` was frozen at `f2252bd` on 2026-11-16, before the corrected code ran. It fixed
+three construction bugs and nothing else:
+
+- the union-calendar row shift that silently NaN'd non-crypto assets (~20% of rows);
+- the double shift that widened the window in which one missing row deleted an asset;
+- dividing by the **number of available assets**, which relevered the survivors.
+
+BETA1 was actually holding **9.4 of 17 assets per day (5.7 on Mondays)**. Corrected:
+
+- **+0.79%/yr, vol 2.7%, MDD -6.2%, SR 0.29**, 95% CI **[-0.23%, +1.29%]**, t 1.46.
+- **Condition 1 fails** (CI covers zero). Conditions 2-4 pass: MDD inside -25%, 2/3 eras
+  positive, survives 2x spread (+0.54%/yr).
+- 69.6% of the P&L is BTC/ETH; ex-crypto **+0.24%/yr**, CI [-0.58%, +0.88%].
+- Record: `docs/V2_BETA1B_TEST_2026-11-18.md`.
+
+BETA1's +3.74%/yr is **superseded as a measurement**, with a warning header in
+`docs/V2_BETA1_TEST_2026-11-16.md`. Its decision is not deleted and both numbers stay in the
+record. Nothing is re-run on another window or subset to recover the higher number.
+
+### 2. The benchmark the W18 plan required, and what it says
+
+W18 section 2.1 pre-registered: if the trend rule cannot beat a volatility-matched static hold of
+the same assets after costs, the honest description is "hold the basket". Measured:
+
+- static hold, 1.0x gross: **+5.06%/yr, vol 9.24%, SR 0.55**, t 2.74, 95% CI [+0.64%, +6.32%],
+  **MDD -26.8%**;
+- matched to the trend book's 2.72% vol: **+1.49%/yr (SR 0.55)** against the trend book's
+  **+0.79%/yr (SR 0.29)**;
+- difference: **-0.70%/yr, CI [-1.24%, +0.25%], t -1.35**.
+
+The trend filter has **no measured advantage over simply owning the assets**. The difference is
+not significant in either direction, so the correct claim is the narrow one: the filter earns
+nothing that justifies its turnover.
+
+The basket is positive-expectation, but it **fails the same programme gate on drawdown**
+(-26.8% against -25%). At the trend book's 0.44x gross it scales to ~+2.2%/yr at ~4.1% vol and
+~-12% MDD - a savings-account return carrying equity drawdown risk. That is an allocation, not a
+bot product; the honest way to hold it is to buy it, not to run a bot over it.
+
+### 3. Sizing and venue: both answered, neither rescues it
+
+SPECS_BETA1b section 5 said the next decision after a failure is sizing/cost/broker. Both were
+measured (`beta_productb_diag.py`), and both are now closed rather than deferred:
+
+- **Sizing:** scaling to 10% vol gives +2.91%/yr with CI [-0.85%, +4.74%] and **SR 0.29
+  unchanged**. Leverage is a unit change, not evidence.
+- **Venue:** at 0% financing the trend book reaches +2.03%/yr (SR 0.74) and the hold +8.12%/yr
+  (SR 0.88). **The ranking never reverses at any rate from 0% to 6%.** A cheaper broker improves
+  the risk premium that was already there; it does not make the active layer valuable.
+
+### 4. Decision
+
+1. **The beta product is not deployable and will not be deployed.** No demo, no 0.25x, no live
+   capital. The account stays flat at $99,999.99.
+2. **The 10-session shadow started on the superseded BETA1 weights is void.** It measured the
+   wrong book. `v2/execution/beta_shadow.py` is kept as a measurement instrument, marked
+   **NOT DEPLOYED**, and is not armed.
+3. **`v2/core/beta_book.py` now implements BETA1b**, not the buggy rule, so the superseded book
+   cannot be run under the validated name. Its tests reconcile it to the measured construction
+   (9/9) and state that the book is measured, not deployable.
+4. **No re-tune.** Not the lookback, target, cap, min-observations, universe, divisor, or eras.
+   In particular the available-asset divisor is not re-introduced: it was the bug.
+5. **Trial accounting unchanged.** Alpha comparisons remain **86, closed**. BETA1b is the same
+   rule measured correctly, not a second attempt, and makes no alpha claim.
+
+### 5. What this is not
+
+This is not D23. D23 said "the programme is concluded, no further work", which ended the
+assignment. D25 says something narrower and evidenced: **no rule measured on this account clears
+the gate, so no capital is deployed.** The evaluation harness, the data, the shadow instrument and
+the record all remain, and the reason no product exists is quantified rather than asserted:
+
+- the risk premium the account can reach (long-only, this venue) is real but its drawdown at full
+  size breaches the programme's own -25% gate, and at a survivable size it is ~+2%/yr;
+- the active overlay tested against it adds nothing;
+- the cost structure takes roughly half the gross signal, and removing it does not change the
+  ranking.
+
+### 6. What would reopen deployment
+
+A **different object**, not a different parameter: an instrument class or data source this account
+does not currently offer (for example options, where volatility is a priced risk rather than a
+financing cost), or a validated change in the binding constraint. Any such candidate arrives as a
+new pre-registered spec and would be alpha trial **>= 87** under DSR at N >= 86. A lookback,
+filter, universe subset or "small size to see" on the falsified books is not authorised.
+
+### 7. Role
+
+I decide the research direction and report it; the human is the reviewer. This decision is
+reported, not submitted for approval. The three safety constraints are unchanged: `risk_guard`
+stays `log`, no `risk_percent` change, no live capital on an unvalidated rule.

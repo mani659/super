@@ -1,7 +1,9 @@
 # DeepSeek ownership — V2 trading bot
 
-**Last updated:** 2026-11-16 (Mon) — **D24 supersedes D23: the mission continues. P3B closed
-the event avenue out of sample; the beta product is the next build.**
+**Last updated:** 2026-11-18 (Wed) — **D25: the beta product is falsified by its corrected
+measurement. No deployment. The account stays flat.** BETA1's +3.74%/yr was a construction
+artefact; correctly measured the book earns +0.79%/yr with a CI covering zero and loses to a
+volatility-matched static hold. Sizing and venue cost are both answered and neither rescues it.
 **Role:** owner-operator of the V2 bot; the human is the **reviewer**. This document is the
 handoff: if the session ends, the next agent resumes from here without re-deriving anything.
 It is deliberately blunt about what has failed.
@@ -26,7 +28,8 @@ It is deliberately blunt about what has failed.
   broad cross-asset trend as *alpha*, carry-by-harvesting, the short-side pivot that was
   supposed to replace carry, long-only trend as alpha (W18), and — as of today — **P3 event
   drift**. Numbers in §4. Three of them were killed *before* being built, which is the gate
-  doing its job.
+  doing its job. **The beta product then failed too (BETA1b, D25): the corrected book earns
+  +0.79%/yr with a CI covering zero, and a volatility-matched static hold beats it.**
 - **The cost structure of this account is the binding constraint, not signal quality.**
   Long positions pay 4–9%/yr financing; shorts pay zero; positive carry is never passed
   through. High-frequency trading pays spread instead. Both sides of that trade-off are
@@ -46,17 +49,30 @@ It is deliberately blunt about what has failed.
   (+3.69%/yr net of real swap, 4.6% vol, MDD −11.7%), and it is now to be measured on the
   **17 instruments this account can actually trade with real carry on every one**, then
   implemented as an explicitly labelled **beta product** (§6 P6). No new pattern search.
-- **What that means in one line:** stop looking for alpha, start running the risk premium that
-  was measured, at a size whose drawdown is survivable — and never call it an edge.
-- **BETA1 result (2026-11-16): the book IS implementable, and it is a crypto-beta product.**
-  Measured on the **17 instruments this account can trade with real carry on every one**
-  (spec `SPECS_BETA1.md` frozen at `39f7fd1` before the run, code `beta_product.py`):
-  **+3.74%/yr net, 4.8% vol, MDD −11.9%, CI [+1.86,+5.68], 3/3 eras positive, survives 2×
-  spread (+3.54%)**. Gross +4.86%/yr, spread −0.20, financing −0.92. **4/4 conditions pass.**
-  The frozen label rule then fired: **81.5% of the net P&L is BTC/ETH trend** (7.6% of
-  notional), and **ex-crypto E3 earns +0.04%/yr**. The product is therefore named
-  **`CRYPTO-BETA`**, not "diversified beta", everywhere. Record:
-  `docs/V2_BETA1_TEST_2026-11-16.md`; decision D24.
+  **That premise was then falsified by BETA1b (below): the W18 number does not survive the
+  corrected construction.**
+- **What that means in one line:** no alpha exists on this data, and the risk premium this
+  account can reach does not clear the programme's own drawdown gate at a size that pays. So the
+  account stays flat rather than paying costs for a measurement that does not earn.
+- **BETA1b result (2026-11-18): the beta product is FALSIFIED. Nothing is deployed.**
+  The corrected construction (`SPECS_BETA1b.md`, frozen at `f2252bd` before the run, code
+  `beta_productb.py`) fixes three bugs in BETA1: union-calendar row shifts dropped ~40–60% of
+  asset-days, a double shift widened the window, and dividing by the *available* asset count
+  relevered the survivors. BETA1 was really holding **9.4 of 17 assets per day (5.7 on
+  Mondays)**. Corrected: **+0.79%/yr, 2.7% vol, MDD −6.2%, SR 0.29, CI [−0.23%, +1.29%] →
+  condition 1 FAILS**; 69.6% of P&L is BTC/ETH, ex-crypto +0.24%/yr (CI [−0.58, +0.88]).
+  BETA1's +3.74%/yr is **superseded as a measurement** (warning header in its record; not
+  deleted). Record: `docs/V2_BETA1B_TEST_2026-11-18.md`; decision D25.
+- **The benchmark killed it, not just the CI.** W18 §2.1 required comparison with a
+  volatility-matched static hold of the same 17. That hold earns **+5.06%/yr (SR 0.55, t 2.74,
+  CI [+0.64, +6.32]) at 1.0× gross, but MDD −26.8%** — it fails the programme's own −25% gate;
+  at the trend book's 0.44× it is ~+2.2%/yr at 4.1% vol, which is allocation, not a bot product.
+  Matched to the book's vol: hold +1.49%/yr vs trend +0.79%/yr (difference −0.70%/yr, CI
+  [−1.24, +0.25]). **The trend filter adds nothing measurable.**
+- **Sizing and venue are answered, not deferred.** Leverage to 10% vol gives +2.91%/yr, CI
+  [−0.85, +4.74], SR 0.29 unchanged. At 0% financing the trend book reaches SR 0.74 and the hold
+  SR 0.88 — **the ranking never reverses** at any financing rate from 0% to 6%. A different
+  broker improves the risk premium, not the active layer.
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -395,7 +411,19 @@ Code: `p3b_test.py` (collector: `p3b_collect.py`).
   comparisons did not survive out-of-sample. That is what multiple testing predicts, and it is
   why no sub-cell of a backtest may ever be traded as a discovery.
 
-### 4.10b The one book with positive measured expectation — and its exact caveats
+### 4.10b The book that was supposed to be the product — and why it is not
+
+**VERDICT 2026-11-18 (D25): this book does not earn. It is recorded here as the path that was
+taken, not as a candidate.** BETA1b, the corrected construction with real carry on all 17
+tradeable instruments, returns **+0.79%/yr at 2.7% vol (SR 0.29), CI [−0.23%, +1.29%]**, and
+**fails condition 1**. A volatility-matched static hold of the same 17 earns +1.49%/yr (SR 0.55);
+the trend filter adds nothing measurable. The basket itself, at full size, earns +5.06%/yr but
+draws down −26.8%, outside the programme's −25% gate. Full numbers:
+`docs/V2_BETA1B_TEST_2026-11-18.md`.
+
+The W18 number below is kept because it was the hypothesis; it is **superseded as a
+measurement** (union-calendar row shifts held 9.4 of 17 assets per day, and the divisor relevered
+the survivors).
 
 W18 beta book (long-only trend, 60d lookback, 10% vol target, 22 assets, real swap):
 
@@ -447,7 +475,8 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P3** W20 | text/event drift (the only place an LLM adds information, not code). **The last open door.** | **FAILED — closed.** −11.3 bp/event net, −4.2 bp gross; 6/7 conditions fail |
 | **P4** W21 | 4-week shadow, log-only — **only if a rule passes** | not entered |
 | **P5** W22+ | demo live 0.25× size — **only if a rule passes** | not entered |
-| **P6** now | **beta product** (D24): long-only trend on the 17 tradeable instruments, real carry on every asset. `SPECS_BETA1.md` frozen → **PASSED 4/4, label `CRYPTO-BETA`** (81.5% of P&L is BTC/ETH; ex-crypto E3 +0.04%/yr) → next: weights module + test → 10-day shadow → demo 0.25× | **measurement passed**; shadow not started |
+| **P6** | **beta product** (D24 → falsified by D25): long-only trend on the 17 tradeable instruments. **BETA1b, the corrected construction: +0.79%/yr, 2.7% vol, SR 0.29, CI [−0.23, +1.29] → condition 1 FAILS.** Static hold beats it (+1.49%/yr matched, SR 0.55) but breaches the −25% MDD gate at full size. Sizing and venue answered: neither rescues it. | **failed — no deployment** |
+| **P7** | **nothing is armed.** The eval harness, shadow instrument and record stay. Reopening requires a *different object* (new instrument class / data source), pre-registered, alpha trial ≥87 at DSR N≥86 — not a re-tune. | not entered |
 | ~~**C**~~ | ~~programme concluded (D23)~~ **superseded by D24**: the alpha programme is concluded, the *work* is not | n/a |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
@@ -508,21 +537,24 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 10. **D24 (2026-11-16) supersedes D23 — the work continues.** D23 said "programme concluded";
     that was wrong in kind, because it ended the assignment rather than a family. The event
     avenue is now closed **by test** (P3B, 0/6, §4.10), so there is no parked lead and nothing
-    to wait for. The next build is the **beta product**: the W18 long-only trend book measured
-    on the 17 instruments this account can actually trade with real carry on every asset
-    (`SPECS_BETA1.md` frozen first), then shadow, then demo at 0.25×. It is labelled beta in
-    every log line and document; it is never called an edge.
+    to wait for. D24 then moved to the beta product, which **BETA1b falsified on 2026-11-18**
+    (item 13). D24's direction was right; its premise was wrong. D25 supersedes it on the
+    product, not on the mission.
 11. **Never stop to ask whether to continue.** The user is the reviewer; this document's author
     is the owner-operator. Research decisions are made and reported, not deferred. If a future
-    agent is unsure what to do: read D24, then §6 P6.
-12. **BETA1 passed — build it, do not re-test it.** `beta_product.py` reproduced W18 (+0.80 SR,
-    +3.69%/yr) on the full panel as a baseline, then passed 4/4 on the 17-instrument universe.
-    The weights module is **done**: `v2/core/beta_book.py` + `test_beta_book.py` (8/8, reconciles
-    to the measured weights on 6 dates, max diff 2e-15). The next concrete step is the **10-day
-    shadow logger**: compute tomorrow's weights from the previous close, write intended orders
-    to a log, send nothing, and measure reference slippage. Abort if median slippage > 2× the
-    assumed spread. Do **not** re-run the measurement with a different lookback, target,
-    universe or era split; the spec forbids it (§5).
+    agent is unsure what to do: read D25, then §6 P6/P7.
+12. **BETA1's result was a construction artefact — do not resurrect it.** `beta_product.py`
+    reproduced W18 on the full panel and "passed" 4/4 on 17 instruments, but its book held 9.4 of
+    17 assets per day. The shadow exposed it; BETA1b measured the corrected rule and it failed
+    condition 1 (+0.79%/yr, CI covering zero). `v2/core/beta_book.py` **now implements BETA1b**
+    and is marked NOT DEPLOYABLE; `beta_product.py` is kept only as the record of the bug.
+13. **D25 (2026-11-18) — the beta product is not deployed, and the reason is quantified.** Static
+    hold beats the trend book at matched vol (+1.49 vs +0.79%/yr, SR 0.55 vs 0.29) but fails the
+    −25% MDD gate at full size (−26.8%). Leverage is SR-invariant; venue cost never reverses the
+    ranking (0% financing: trend SR 0.74, hold SR 0.88). Nothing is armed; the shadow module is
+    kept as an instrument, not started. Any reopening is a **different object** (new instrument
+    class or data source), pre-registered, alpha trial ≥87 at DSR N≥86 — never a re-tune of the
+    falsified books.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -545,6 +577,12 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 # broker specs + financing (starts the terminal read-only, shuts it down)
 .\venv\Scripts\python.exe research\alpha\broker_pull.py
 .\venv\Scripts\python.exe research\alpha\swap_impact.py
+
+# BETA1b: the corrected measurement, and the diagnostics that closed it (D25)
+.\venv\Scripts\python.exe research\alpha\beta_productb.py
+.\venv\Scripts\python.exe research\alpha\beta_productb_diag.py
+.\venv\Scripts\python.exe test_beta_book.py
+.\venv\Scripts\python.exe test_beta_shadow.py
 
 # tests
 foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
@@ -631,7 +669,22 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     `account_info().login` and compare it to the account you mean before writing any state
     sentence.** To target a terminal, pass `path=`; to target an account, `login=`, `server=`.
     The V2 terminal was not running during the D23 check, which is itself the strongest form of
-    "nothing can trade 474228887".
+   "nothing can trade 474228887".
+23. **A union-calendar panel silently changes what a backtest holds.** `panel.shift(k)` moves a
+    column by *row*, but the frame's index is the union of all assets' dates (crypto trades
+    weekends, FX does not). A non-crypto asset is then `NaN` at the shifted row and its weight is
+    dropped; dividing the survivors by "available assets" relevers them. BETA1's "17-asset" book
+    held **9.4 of 17 per day (5.7 on Mondays)** and reported +3.74%/yr instead of +0.79%/yr. Use
+    each asset's **own** session series, and a **fixed** divisor. Always print
+    `mean assets long per day` next to the return.
+24. **`pd.DataFrame(list_of_series)` stacks the series as ROWS, not columns.** `sum(axis=1)` then
+    returns one number per asset, and a cost decomposition reports +1227%/yr gross. Use
+    `pd.concat(list, axis=1).sum(axis=1)` or a dict. The bug is silent; reconcile the decomposition
+    to the portfolio return (`max |diff| < 1e-15`) every time.
+25. **A "vol-matched" benchmark can win the comparison and still be undeployable.** The static
+    hold beats the trend book at matched vol (SR 0.55 vs 0.29) but draws down −26.8% at full size,
+    outside the −25% gate; scaled to the trend book's size it earns ~+2%/yr. Always state the
+    benchmark's own MDD and the size it is measured at, not just its return.
 
 ---
 
@@ -839,6 +892,28 @@ A rule may go live only if **all** hold:
 - Next: pure weights module + test reproducing the backtest on known dates, then 10-day shadow
   (log-only, 2× slippage abort), then demo 0.25×. Nothing trades today.
 
+**2026-11-16 → 18 — the shadow caught BETA1's construction bug; BETA1b failed; D25: no deployment**
+- Built the shadow logger first (`v2/execution/beta_shadow.py`, 20/20 checks, log-only) and ran it
+  against the live terminal (login 474228887, equity $99,999.99). It exposed that the "17-asset"
+  book held **9.4 of 17 assets per day (5.7 on Mondays)**: union-calendar row shifts NaN'd
+  non-crypto assets, a double shift widened the window, and `/available` relevered the survivors.
+- Froze `SPECS_BETA1b.md` at `f2252bd` **before** the corrected run: own-session 60d lookback,
+  60-return vol with min 45 observations, **fixed ÷17**, financing every calendar day.
+- Result: **+0.79%/yr, 2.7% vol, MDD −6.2%, SR 0.29, CI [−0.23, +1.29] → condition 1 FAILS.**
+  69.6% of P&L is crypto; ex-crypto +0.24%/yr (CI [−0.58, +0.88]). BETA1's +3.74%/yr is marked
+  superseded as a measurement; both numbers stay. Record: `docs/V2_BETA1B_TEST_2026-11-18.md`.
+- Ran the two diagnostics the frozen documents required (`beta_productb_diag.py`):
+  - **benchmark (W18 §2.1):** static hold of the same 17 = +5.06%/yr (SR 0.55, CI [+0.64,+6.32])
+    but **MDD −26.8%** → fails the −25% gate; at matched vol +1.49%/yr beats trend's +0.79.
+  - **sizing:** ×3.67 to 10% vol gives +2.91%/yr, CI [−0.85,+4.74], SR 0.29 unchanged.
+  - **venue:** at 0% financing trend SR 0.74 vs hold SR 0.88 — the ranking never reverses.
+- Code corrected so the superseded rule cannot run under the validated name: `beta_book.py` now
+  implements BETA1b (9/9 checks, reconciles to `beta_productb` at 5e-14, fixed-/17 check proves
+  8 missing assets are not relevered); the shadow is marked **NOT DEPLOYED**. The first shadow
+  session was on void BETA1 weights and is not evidence of anything.
+- Decision **D25**: no deployment, account flat, no re-tune, trial count still 86. Reopening needs
+  a different object, not a different parameter.
+
 ---
 
 ## 12. Open questions for the owner (reviewer)
@@ -853,18 +928,18 @@ as a queue the work waits on.
 2. **Balance discontinuity acknowledged?** The $100k reset writes off the −$144 fortnight as
    a measurement regime, not as a loss to recover. Confirm that is understood, because the
    alternative — "trade until the old number is back" — is how accounts die.
-3. **Risk appetite — declared, not asked (D24).** The beta product runs at the measured sizing:
-   10% vol target per asset, which produced **4.6% realised vol and −11.7% MDD** on a $100k
-   account. That is a ~$12k worst measured drawdown. If the reviewer wants roughly half that,
-   say so and the target is halved *before* the first shadow order; absent an objection, the
-   measured sizing stands. This is the only question here that changes a number.
+3. **Risk appetite — moot (D25).** The beta product is not deployed, so no sizing question is
+   live. For the record: at the measured sizing it was 4.6% realised vol and −11.7% MDD; the
+   *basket* it was compared against runs −26.8% MDD at full size, which is why it fails the gate.
 4. **Time budget — no longer a question.** The alpha programme (4–8 weeks, no trades) is
-   finished; what remains is implementation of a measured book. There is no open-ended research
-   phase left to fund.
-5. **Crypto is the majority of the product's P&L — stated up front.** 67.3% of the book's P&L
-   is BTC/ETH trend, and longs pay ~9%/yr financing on this account. The bot will therefore hold
-   crypto long when the trend is up, at vol-targeted size. This is not hidden inside a
-   diversified label: the shadow log will print the crypto share of exposure every cycle.
+   finished; there is no open-ended research phase left to fund.
+5. **Crypto concentration — was 67–82% of the book's P&L, now moot (D25).** Nothing is deployed.
+   If a future object is brought forward, its crypto share is printed every cycle as before.
 6. **The h=1 event reversal is dead, not parked (P3B, D24).** It was tested out of sample and
    failed 0/6. D23's three reopening conditions are void — there is nothing to reopen. A future
    agent must not cite them.
+7. **What is left to decide (D25) — not asked, reported.** No rule measured on this account
+   clears the gate. The next candidate must be a *different object* (an instrument class or data
+   source this account does not currently offer), pre-registered, and would be alpha trial ≥87 at
+   DSR N≥86. A lookback, filter, universe subset or "small size to see" on the falsified books
+   is not authorised.
