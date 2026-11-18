@@ -652,3 +652,72 @@ filter, universe subset or "small size to see" on the falsified books is not aut
 I decide the research direction and report it; the human is the reviewer. This decision is
 reported, not submitted for approval. The three safety constraints are unchanged: `risk_guard`
 stays `log`, no `risk_percent` change, no live capital on an unvalidated rule.
+---
+
+## D26 - F1 funding carry fails as specified, and the benchmark shows the premium is real: the product is a position, not a bot
+
+**Decided 2026-11-18 as owner-operator.** D25 opened one door: a different object, pre-registered,
+tested once. F1 (crypto perpetual funding carry) was that object. It was tested once and it
+failed. This decision records the failure, the benchmark that explains it, and what it means for
+the programme - which is not "try the next candidate" but "the venue is the binding constraint".
+
+### 1. What was tested, and the result
+
+`SPECS_FUNDING.md` frozen at `e61ca58` before any return existed. Delta-neutral long spot / short
+perp on BTCUSDT and ETHUSDT, 2019-11-27 to 2026-11-18, capital 1.25x perp notional, real fees
+(0.10% spot + 0.05% perp per side), 1 bp slippage per leg per side, both legs marked to market.
+
+- **Net +2.32%/yr**, 95% CI **[-1.37%, +6.73%]**, t_ind **1.21** on 85 non-overlapping months,
+  positive in **1 of 3 eras**. **4 of 7 conditions fail**: earns, survives-2x-costs, t_ind, eras.
+- Decomposition: funding **+10.23**, basis +0.16, fees **-7.12**, slippage -0.95, net +2.32.
+
+The carry is real and is not small. The rule destroys it: the on/off overlay flips ~50 times a
+year per asset and pays 0.34% per round trip, so 8.1 points of cost consume 10.2 points of carry.
+
+### 2. The benchmark the gate required, and what it says
+
+The handoff gate (section 10 #8) requires a carry-like book to beat its **passive alternative** -
+here, the same hedge held continuously.
+
+- passive carry: **+9.31%/yr**, vol 1.17%, MDD **-1.28%**, CI **[+6.54%, +12.81%]**, t_ind 6.06;
+- rule minus passive: **-6.99%/yr, CI [-8.43%, -5.53%]**.
+
+The timing overlay - the only thing a bot adds - **loses seven points a year, and the CI excludes
+zero.** This is D25's structure again, with a cleaner separation: the premium is in the object, the
+loss is in the active layer.
+
+### 3. Decision
+
+1. **F1 is closed as tested.** Conditions 1, 2, 3, 6 fail. No threshold, band, size, universe, era,
+   negative-funding arm or venue retry. The discard rule was written before the run and it binds.
+2. **The finding is recorded as the result.** A delta-neutral crypto carry book measured
+   **+9.31%/yr (CI [+6.54, +12.81])** on public data over six years, with a measured drawdown of
+   **-1.28%**. It is a risk premium paid by leveraged longs, not an edge, and not beta to the coin.
+3. **The product is a position, not a bot.** "Hold the hedge, collect the funding" needs no
+   strategy code and no runner. Anything a bot adds was measured and it subtracts.
+4. **It is not deployable here.** Exness offers no perpetuals; the instrument does not exist on
+   this account. Deployment is a **venue decision** for the reviewer - onboarding, verification and
+   capital are theirs - and it now carries a number rather than an argument.
+5. **Trial accounting: 87, closed.** DSR was computed at N=87. Nothing is promoted from this test;
+   the passive figure is a benchmark, not a validated rule.
+6. **The brief's stop rule now resolves the programme.** F2 (futures roll) and F3 (volatility risk
+   premium) require venues this account does not have. F4 (equity factors) is reachable but pays
+   the same long financing that killed every prior book. Per the brief: **the binding constraint
+   is the venue**, stated as a measured conclusion.
+
+### 4. What is still not measured, and is not being glossed
+
+The passive return excludes the three things that would decide whether it is real money:
+**exchange solvency** (the FTX precedent turns +9%/yr into -100%), **intraday liquidation on the
+short leg** (the worst daily adverse move was 20.94% against a 25% buffer, and daily closes
+understate spikes), and **funding regime risk** (the rule earned +11.8%/yr in E1 and -6.8%/yr in
+E3). A Sharpe of 7.94 here is not comparable to an equity Sharpe and must never be quoted as if it
+were.
+
+### 5. Role and state
+
+I decide the research direction and report it; the human is the reviewer. Nothing is armed. The
+account stays flat at $99,999.99, `risk_guard` stays `log`, no `risk_percent` change, no runner.
+The next move on the research side is not another candidate - the venue finding ends the
+candidate list the brief pre-registered. What remains is a venue decision, which is the
+reviewer's.

@@ -1,11 +1,10 @@
 # DeepSeek ownership — V2 trading bot
 
-**Last updated:** 2026-11-18 (Wed) — **D25: the beta product is falsified by its corrected
-measurement. No deployment. The account stays flat.** BETA1's +3.74%/yr was a construction
-artefact; correctly measured the book earns +0.79%/yr with a CI covering zero and loses to a
-volatility-matched static hold. Sizing and venue cost are both answered and neither rescues it.
-**Reopening (D25 §6) is under way: F1 crypto perp funding carry passed feasibility; no return
-has been computed yet and nothing is armed.**
+**Last updated:** 2026-11-18 (Wed) — **D26: F1 funding carry failed as specified (+2.32%/yr, CI
+[−1.37, +6.73], 1/3 eras). The premium is real (+9.31%/yr passive, CI [+6.54, +12.81]) but the
+timing overlay loses 6.99%/yr, and the instrument does not exist on this account.** Before that,
+**D25: the beta product was falsified by its own corrected measurement.** Nothing is armed; the
+account is flat. **The programme's binding constraint is the venue, not the search.**
 **Role:** owner-operator of the V2 bot; the human is the **reviewer**. This document is the
 handoff: if the session ends, the next agent resumes from here without re-deriving anything.
 It is deliberately blunt about what has failed.
@@ -21,13 +20,21 @@ It is deliberately blunt about what has failed.
   16 Nov for a net **−$0.01** (see §3.1); worst case had been 0.19% of equity. No strategy
   is live, and none will be until a rule clears §10.
 
-- **D25's one open door is being walked through, and it is a different object.** The reopening
-  brief (`docs/V2_REOPENING_BRIEF_2026-11-18.md`) ranks five candidates and freezes a stop rule.
-  **F1 — crypto perpetual funding carry (long spot / short perp, collect the funding the venue
-  pays the short side) — has passed feasibility** (`docs/V2_FUNDING_FEASIBILITY_2026-11-18.md`):
-  7,879/7,645 funding intervals since 2019, 100% 8h regularity, spot/perp overlap on 2,629/2,549
-  days, cross-venue correlation 0.85/0.89, mean daily funding +2.9/+3.1 bp. **No return has been
-  computed.** The next artifact is a frozen `SPECS_FUNDING.md`, not a number.
+- **D25's one open door has now been walked through and it is closed by test.** F1 — crypto
+  perpetual funding carry, long spot / short perp — was pre-registered and run once:
+  **+2.32%/yr, CI [−1.37%, +6.73%], 1 of 3 eras positive → 4 of 7 conditions fail.** But the
+  decomposition is the finding: **funding is +10.23%/yr and the on/off timing rule spends
+  8.07%/yr flipping in and out.** The gate-mandated passive benchmark — the same hedge held
+  continuously — earns **+9.31%/yr (CI [+6.54, +12.81], t_ind 6.06, MDD −1.28%)**, so the timing
+  overlay **loses 6.99%/yr (CI [−8.43, −5.53])**. The premium is real; the bot adds nothing; and
+  **Exness offers no perpetuals**, so the object does not exist on this account. Records:
+  `docs/V2_F1_FUNDING_TEST_2026-11-18.md`, D26.
+
+- **The 60-second conclusion, as of D26.** Every rule measured on this account has failed, and the
+  reason has moved from "no alpha" to a single named constraint: **the venue**. The account cannot
+  reach the one premium that measured positive and it cannot carry longs without paying 4–9%/yr.
+  No capital is deployed, and **no further candidate search is authorised** — the brief's five
+  objects are exhausted by the venue finding.
 
 - **The $100k is a measuring instrument, not capital at work.** It exists so min-lot size
   stops distorting symbol selection (at $3.5k, 0.01 lots of gold was 2.7% risk and forced six
@@ -487,7 +494,8 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P5** W22+ | demo live 0.25× size — **only if a rule passes** | not entered |
 | **P6** | **beta product** (D24 → falsified by D25): long-only trend on the 17 tradeable instruments. **BETA1b, the corrected construction: +0.79%/yr, 2.7% vol, SR 0.29, CI [−0.23, +1.29] → condition 1 FAILS.** Static hold beats it (+1.49%/yr matched, SR 0.55) but breaches the −25% MDD gate at full size. Sizing and venue answered: neither rescues it. | **failed — no deployment** |
 | **P7** | **reopening (D25 §6).** `docs/V2_REOPENING_BRIEF_2026-11-18.md`: five candidates, one frozen test each, stop rule fixed, no carousel. F5 rejected (same event object as P3B). | in progress |
-| **P8** | **F1 — crypto perp funding carry.** Feasibility **PASSES** (`docs/V2_FUNDING_FEASIBILITY_2026-11-18.md`, 9/9 per symbol, with one check amended on the record before any return). No P&L exists yet. Next: freeze `SPECS_FUNDING.md` (construction, fees on both legs, hedge band, margin/liquidation convention, block length, trial ≥87), then run once. | feasibility passed; spec not yet frozen |
+| **P8** | **F1 — crypto perp funding carry.** Feasibility passed; frozen spec `SPECS_FUNDING.md` (`e61ca58`); one run. **FAILS 4/7:** +2.32%/yr, CI [−1.37, +6.73], t_ind 1.21, 1/3 eras. Funding +10.23 vs costs −8.07: the timing overlay is the destroyer. **Passive benchmark +9.31%/yr (CI [+6.54, +12.81])** → the product is a position, not a bot, and the venue does not exist here. | **failed / closed as tested** |
+| **P9** | **Conclusion of the brief (venue).** F2/F3 need futures/options venues this account lacks; F4 pays the same long financing that killed every prior book. **The binding constraint is the venue.** No further candidate search authorised. Remaining decision is the reviewer's: fund a perp venue or accept the account flat. | **programme endpoint reached, reported** |
 | ~~**C**~~ | ~~programme concluded (D23)~~ **superseded by D24**: the alpha programme is concluded, the *work* is not | n/a |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
@@ -566,14 +574,15 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
     kept as an instrument, not started. Any reopening is a **different object** (new instrument
     class or data source), pre-registered, alpha trial ≥87 at DSR N≥86 — never a re-tune of the
     falsified books.
-14. **The reopening is under way and its first candidate is a data-only question (2026-11-18).**
-    F1 is **crypto perpetual funding carry** — the mirror of the constraint that killed every
-    prior book (here longs *pay* 4–9%/yr and the broker keeps the positive side; there the venue
-    *pays* the short side a published rate). It needs no price forecast, so "this is just beta"
-    is answered by construction. **Feasibility passed**; **no return has been computed and no
-    account is involved.** If F1 fails its frozen test, apply the brief's stop rule (F2/F3 only
-    where venue+data exist without new capital, F4 last) and, if all fail, conclude that the
-    **venue** is the binding constraint. Do not invent a sixth candidate.
+14. **The reopening is closed by test (2026-11-18).** F1 was **crypto perpetual funding carry** —
+    the mirror of the constraint that killed every prior book. It **failed as specified**
+    (+2.32%/yr, CI [−1.37, +6.73], 1/3 eras), and the reason is isolated: funding is +10.23%/yr but
+    the on/off timing rule spends 8.07%/yr, while the gate-mandated **passive** hedge earns
+    +9.31%/yr. **The timing overlay — the only thing a bot adds — loses 6.99%/yr (CI [−8.43,
+    −5.53]).** Do not re-run it with a band, a threshold, one asset, a negative-funding arm or
+    another venue: SPECS_FUNDING §5 forbids it and D26 records the ban. **The venue is the binding
+    constraint**, and F2/F3/F4 do not escape it. If a future agent is asked to "make the bot trade
+    anyway", the answer is D25 + D26.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -719,6 +728,16 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     testing the noise floor: condition on magnitude and add correlation, and record the original
     failure rather than deleting it. Never relax a threshold after seeing the failure without
     stating both.
+28. **A cost stress that IMPROVES the result is always a sign error.** F1's first correct-looking
+    run reported +18.46%/yr and, with fees and slippage doubled, **+26.53%/yr**. That is
+    arithmetically impossible for a cost-paying book and it exposed `net = funding + basis + fees +
+    slip`. Always include one stress in the opposite direction and require it to move the result
+    the right way; a strategy whose costs help it is a bug, not a discovery.
+29. **A delta-neutral book can still creep in size.** Rebalancing on the **net delta** between the
+    legs is useless: net delta is ~0 even when both legs have grown 4×. F1's exposure reached
+    **8.16× notional** against a 1.25× capital base, overstating funding ~2×. Rebalance **each leg
+    to its target notional**, and divide P&L by the capital actually deployed that day. Check
+    `max gross exposure` in the construction block, not just the mean.
 
 ---
 
@@ -969,6 +988,26 @@ A rule may go live only if **all** hold:
   difference — **before any return existed**. Both the failure and the amendment are in the doc.
 - Record: `docs/V2_FUNDING_FEASIBILITY_2026-11-18.md`. Next artifact is a frozen
   `SPECS_FUNDING.md`; no number is known yet and none is claimed.
+
+**2026-11-18 (later still) — F1 tested once: FAILS, and the benchmark locates the loss in the bot**
+- Froze `SPECS_FUNDING.md` at `e61ca58`; two dated amendments before the recorded run (§1.1 daily
+  discretisation of the 8h rule; §5.8 the gate's passive-carry benchmark, which the first draft
+  had wrongly set to "cash").
+- **Two implementation defects caught before any number was recorded**, both disclosed in the doc
+  and the spec: leverage creep (net-delta band let gross reach 8.16× against a 1.25× capital base),
+  and a sign error that made *doubling* costs *raise* the return. Fixed, then run once.
+- **Result: +2.32%/yr, CI [−1.37, +6.73], SR 1.60, MDD −18.77%, t_ind 1.21, 1/3 eras → 4/7
+  conditions fail.** Decomposition: funding **+10.23**, basis +0.16, fees **−7.12**, slippage
+  −0.95. The rule flips ~50×/yr per asset at 0.34% a round trip.
+- **Benchmark: passive carry (always on) +9.31%/yr, CI [+6.54, +12.81], t_ind 6.06, MDD −1.28%.**
+  Rule − passive = **−6.99%/yr, CI [−8.43, −5.53]**. The premium is real; the timing overlay is
+  what loses. Alpha trials now **87, closed**.
+- Decision **D26**: F1 closed as tested, no retry; the product is a **position, not a bot**; the
+  instrument does not exist on Exness, so deployment is a **venue decision** for the reviewer with
+  a number attached (+9.31%/yr before exchange, liquidation and regime risk, which are named).
+  F2/F3 need venues this account lacks; F4 pays the same 4–9%/yr long financing. **The venue is
+  the binding constraint.**
+- Record: `docs/V2_F1_FUNDING_TEST_2026-11-18.md`.
 
 ---
 

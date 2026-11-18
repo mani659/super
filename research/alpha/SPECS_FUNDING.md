@@ -34,6 +34,22 @@ Starting when both series exist is deliberate: BETA1's defect was dividing by th
 available assets, which silently levered the survivors. That cannot happen here because there is
 nothing to be unavailable after the start date.
 
+### 1.1 Daily discretisation of the 8h rule (added 2026-11-18, before any return was computed)
+
+The data layer has daily closes, so the 8h decision rule is discretised on the daily grid in the
+only causal way:
+
+- the decision for day `d` uses the funding rate **settled at 16:00 UTC on day `d-1`** — the last
+  settlement strictly before day `d` begins;
+- the position then earns **all three settlements of day `d`** (00/08/16), so a day whose first
+  settlement turns negative still pays it in full (the rule is "hold if the last settled rate was
+  positive", not "filter each interval");
+- the position is marked at day `d`'s close and entered at the close of day `d-1`.
+
+This never uses a rate that settles on or after the day it trades, and it does not change any
+threshold, cost or condition in this spec. It is stated because the alternative — silently
+interpolating 8h prices — would be an unrecorded modelling choice.
+
 ## 2. The rule, exactly
 
 For each asset, on the **daily** grid (UTC):
@@ -46,12 +62,15 @@ For each asset, on the **daily** grid (UTC):
 - The asset is otherwise held unchanged (no daily churn, no signal other than funding sign).
 - **Legs.** `+1.0` unit notional spot, `-1.0` unit notional perp, per unit of asset weight. Both
   legs are entered and exited together.
-- **Hedge band.** The two legs are re-notionalised back to equal only when the drift between them
-  exceeds **5% of the perp notional**; that rebalance is charged as a trade (§3). This is a
-  mechanical maintenance rule, fixed in advance, not a signal.
+- **Hedge band.** **Each leg is re-notionalised to unit size** whenever its notional has drifted
+  more than **5%** from target; that rebalance is charged as a trade (§3). This is a mechanical
+  maintenance rule, fixed in advance, not a signal. (Amended 2026-11-18 from "re-notionalise when
+  the legs drift apart": net-delta drift stays ~0 when *both* legs grow, which would let exposure
+  and funding income creep above the capital base. See §4.1.)
 - **Portfolio.** Each asset gets **½ of the book's capital** (fixed divisor 2). Capital per unit of
   perp notional is **1.25×** notional: 1.00 for the spot leg plus a **0.25 margin** on the short
-  perp. Returns are stated on that capital.
+  perp. Returns are stated on **the capital actually deployed that day** (`1.25 × perp notional`),
+  so a drift in size cannot inflate the percentage return.
 
 ### 2.1 Why 1.25× capital, and what it does not model
 
@@ -93,6 +112,17 @@ Two stated approximations, both unavoidable with daily bars: funding for each 8h
 applied to the perp notional **marked at that day's close**, and the hedge band is evaluated once
 per day. Neither can manufacture a return; both are fixed before the run.
 
+### 4.1 Construction defect found in the first implementation pass (2026-11-18, before any number
+was recorded)
+
+The first version of `funding_product.py` rebalanced only when the **net delta** of the two legs
+drifted more than 5% — which is ~0 for a delta-neutral book even when **both** legs have grown.
+Exposure therefore crept: mean gross reached 2.17× notional and the maximum was **8.16×**, while
+the return denominator stayed fixed at 1.25×, overstating funding income by roughly 2×. No figure
+from that pass was published or kept. The band now rebalances **each leg to unit notional**, and
+the return is divided by the capital actually deployed that day. This correction lowers the
+measured return; it does not raise it. It is recorded here for the same reason BETA1b exists.
+
 ## 5. Decision conditions (all must pass; fixed now)
 
 1. **It earns.** Net annualised return > 0 **and** the 95% block-bootstrap CI lower bound > 0.
@@ -109,10 +139,18 @@ per day. Neither can manufacture a return; both are fixed before the run.
 7. **Liquidation is not the binding constraint.** Report the worst 1-day adverse perp move while
    short; it must remain below the 25% margin buffer. If it does not, condition 7 fails and the
    finding is that the margin convention, not the carry, is the constraint.
-8. **The passive alternative is stated.** This book is delta-neutral, so the honest passive
-   alternative is **cash at 0%**, and condition 1 already requires beating it. The report must
-   print the gross-funding share of net P&L, so a result carried by a handful of squeeze days is
-   visible rather than averaged away.
+8. **The passive alternative is stated.** The handoff gate (§10 #8) requires a **carry-like** book
+   to beat its passive alternative, and for this object the passive alternative is **the same
+   hedge held continuously** — one entry, no timing overlay, collecting whatever funding settles
+   (positive or negative). The report must print that benchmark alongside the rule, because the
+   rule's only possible value is the timing overlay; if the overlay does not beat holding, the
+   honest product is the position, not the bot. The report must also print the gross-funding share
+   of net P&L, so a result carried by a handful of squeeze days is visible rather than averaged
+   away.
+
+   *(Amended 2026-11-18, before the recorded run: the first draft said the passive alternative was
+   "cash at 0%". That reads the gate's "long-biased" clause and ignores its "or carry-like" clause,
+   which names exactly this object. The gate is the authority, not this spec.)*
 
 **Discard condition:** if any of 1–7 fails, F1 is closed as tested. No threshold change, no
 ETH-only or BTC-only retry, no "negative funding arm" (that is a different object: short spot /

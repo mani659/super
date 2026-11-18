@@ -3,6 +3,14 @@
 **Written:** 2026-11-18. **Authority:** D25 §6. **Status:** research direction set by the
 owner-operator; the human is the reviewer.
 
+> **OUTCOME (2026-11-18): F1 was tested once and failed; the stop rule has been applied.**
+> Net +2.32%/yr (CI [−1.37, +6.73]), 1/3 eras — but funding itself was +10.23%/yr and the timing
+> overlay spent 8.07%/yr, while the passive hedge earned **+9.31%/yr (CI [+6.54, +12.81])**. The
+> premium is real, the bot destroys it, and Exness has no perpetuals. F2/F3 need venues this
+> account lacks; F4 pays the 4–9%/yr long financing that killed every prior book. **The binding
+> constraint is the venue**, exactly as §6 pre-committed. Record: `docs/V2_F1_FUNDING_TEST_2026-11-18.md`;
+> decision D26. No further candidate is authorised.
+
 D25 closed deployment on this account because nothing measured clears the gate. It left one door
 open: a **different object** — an instrument class or data source this venue does not offer — not
 another parameter on a falsified family. This brief names the candidates, ranks them, and freezes
