@@ -721,3 +721,76 @@ account stays flat at $99,999.99, `risk_guard` stays `log`, no `risk_percent` ch
 The next move on the research side is not another candidate - the venue finding ends the
 candidate list the brief pre-registered. What remains is a venue decision, which is the
 reviewer's.
+
+---
+
+## D27 - A funded/prop account cannot hold this strategy: the carry passes every prop risk rule, the prop venue removes the leg that earns
+
+**Decided 2026-11-18 as owner-operator.** The reviewer asked whether the funding carry could be run
+on a funded account, which is the natural follow-up to D26's "the venue is the binding constraint":
+if the problem is that this account has no perpetuals, a $100k prop account with perpetuals looks
+like the fix. It is not, and this decision records why with a measurement rather than a survey.
+
+### 1. The test that was run
+
+`research/alpha/prop_account_math.py` walks every rolling 252-day window of BTCUSDT and ETHUSDT
+daily data (2019-09 to 2026-11) under the loosest published crypto-perp rule set found - Propr
+Classic 1-Step: 6% static drawdown, 3% daily loss on equity, 10% target, 80% split, $999 fee on
+$100k. Two structures are compared: the carry as specified in `SPECS_FUNDING.md`, and a naked short
+perp, which is the only structure a perp-only funded account can hold.
+
+This is a venue feasibility calculation, not a strategy test. **Trials remain 87.**
+
+### 2. The result
+
+| structure | exposure | annual breach | EV per $999 eval |
+|---|---|---|---|
+| carry (spot+perp) | 0.80x | **0.0%** | **~ +$4,000** |
+| carry | 2.00x | **0.0%** | +$11,503 |
+| naked short perp | 0.25x | **75.3%** | **-$1,009** |
+| naked short perp | 1.00x | 80.3% | -$999 |
+| naked short perp | 2.00x | 75.8% | -$999 |
+
+ETH is the same shape (naked breach 72.7-82.9%, EV -$999 at every size). The EV is the entire fee
+because the funded stage does not pay: of evaluations that pass at 0.25x, **2.5% (BTC) and 0.6%
+(ETH)** of following funded years survive, and at 1.00x **0 of 409 and 0 of 407**. Passing selects
+the high-funding, high-volatility regime; the next year is the one that runs over a naked short.
+
+The rules are flatly not the obstacle. A carry would sit inside a prop account at 2.0x notional
+without a single breach in six years. What a prop account does not have is the **spot leg**.
+
+### 3. The four fits, and why each fails
+
+1. **Carry inside one prop account** - no spot market exists on a crypto prop venue. HyroTrader,
+   which connects to a real Bybit/BloFin account, prohibits "spot trading" and "combining spot and
+   margin trading within the same account" by name.
+2. **Spot on my exchange + short perp on the prop account** - cross-firm hedging. Prohibited at 16 of
+   17 futures firms checked; FTMO reaches "accounts held with other providers"; Propr lists hedging
+   "against an outside exchange" as grounds for termination. Enforced at payout, not at entry.
+3. **Same-account hedge at a CFD firm that allows it** (Breakout, Blueberry Funded, FTMO) - the
+   crypto CFD short **pays** swap (-4% to -15%/yr quoted) instead of receiving funding, and the long
+   leg pays too. The sign inverts; this is not a weaker carry, it is a negative one.
+4. **Naked short perp** - permitted, and measured above at 75-83% annual breach and -$999 EV.
+
+### 4. Decision
+
+**Funded accounts are not a venue for this strategy.** Not "not yet", and not "not at this size":
+the blocker is an instrument that no program in the survey offers. Recorded as not suitable.
+No evaluation is purchased, no capital moves, nothing is deployed. The carry's home remains owned
+capital at an exchange with real perpetuals, at 2-3x notional on capital, as ruled after D26.
+
+### 5. What this confirms, and what it does not
+
+It confirms D26's diagnosis and sharpens it: the constraint is not capital, leverage, or risk rules
+- a prop account supplies all three generously - it is the **pair of legs**. The prop account
+supplies the input we do not need and withholds the one we cannot substitute.
+
+It does not say prop accounts are bad products, and it does not reopen the directional overlay:
+renting an account to run a book measured at -6.99%/yr against passive does not change its sign.
+
+The one limitation that could matter is that the model requires a full funded year before payout.
+On-demand payouts would let some of the gross carry be banked before a breach, but the gross carry
+is a few percent a year and the account's median life is weeks, so harvesting recovers hundreds of
+dollars against a $999 fee. It does not turn the sign.
+
+Full evidence and citations: `docs/V2_PROP_ACCOUNT_2026-11-18.md`.

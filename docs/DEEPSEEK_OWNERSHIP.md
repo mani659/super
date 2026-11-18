@@ -30,6 +30,19 @@ It is deliberately blunt about what has failed.
   **Exness offers no perpetuals**, so the object does not exist on this account. Records:
   `docs/V2_F1_FUNDING_TEST_2026-11-18.md`, D26.
 
+- **Funded accounts are not the missing venue (D27, 2026-11-18).** The natural follow-up to "the
+  venue is the constraint" is "rent a funded account that has perps". Measured, not surveyed:
+  a prop account has **no spot leg**, so the carry cannot be held there. Every join fails — carry
+  inside one account (spot trading banned by name at HyroTrader, the one firm wired to a real
+  exchange), spot elsewhere + short perp on the prop (cross-firm hedging: 16 of 17 futures firms,
+  FTMO "accounts held with other providers", Propr "against an outside exchange"), same-account CFD
+  hedge (the short **pays** swap, −4% to −15%/yr, so the sign inverts), or naked short perp (the only
+  permitted structure) which breaches a 6% static drawdown in **75–83% of years at every exposure
+  from 0.25x to 2.00x** and returns **−$999 per $999 evaluation**. The rules were never the obstacle:
+  the **carry itself breaches 0.0% of the time at 2.0x notional**. The prop account supplies the
+  input we do not need and withholds the one we cannot substitute. Record:
+  `docs/V2_PROP_ACCOUNT_2026-11-18.md`, D27.
+
 - **The 60-second conclusion, as of D26.** Every rule measured on this account has failed, and the
   reason has moved from "no alpha" to a single named constraint: **the venue**. The account cannot
   reach the one premium that measured positive and it cannot carry longs without paying 4–9%/yr.
@@ -463,6 +476,38 @@ Caveats that must travel with the number, because they decide whether it is a pr
    cannot productise even its beta — not that a different filter should be tried.
 3. It is **not alpha**, and no document or log line may call it an edge.
 
+### 4.11 A funded account is not the venue the carry needs (D27)
+
+The follow-up to D26 was the obvious one: if the venue is the constraint, rent a venue. A prop
+account offers $100k, leverage and perps for a $999 fee. It does not offer the **spot leg**, and
+that is the whole position.
+
+`research/alpha/prop_account_math.py` (cached daily data, no new fetch, trials unchanged at 87)
+walks every rolling 252-day window on BTCUSDT and ETHUSDT under Propr Classic 1-Step — 6% static
+drawdown, 3% daily loss on equity, 10% target, 80% split, $999 fee:
+
+| structure | exposure | annual breach | eval pass | **EV per $999** |
+|---|---|---|---|---|
+| carry (spot+perp) | 0.80× | **0.0%** | 16–23% | **≈ +$4,000** |
+| carry (spot+perp) | 2.00× | **0.0%** | 54% | +$11,503 |
+| naked short perp | 0.25× | **75.3%** | 21.6% | **−$1,009** |
+| naked short perp | 1.00× | 80.3% | 19.7% | −$999 |
+
+Of the evaluations that pass, **2.5% (BTC) / 0.6% (ETH)** of funded years survive at 0.25×, and
+**0 of 409 / 0 of 407** at 1.00×. Passing selects the high-funding regime; the year after it is the
+one that runs over a naked short.
+
+Four joins were tried and each fails for a different reason: **carry in one prop account** (no spot
+market; HyroTrader prohibits "spot trading" and "combining spot and margin trading within the same
+account"), **spot elsewhere + perp on the prop** (cross-firm hedging: 16/17 futures firms, FTMO
+"accounts held with other providers", Propr "against an outside exchange"), **same-account CFD
+hedge** (the short **pays** swap, −4%/yr at IG to −15%/yr in survey — the sign inverts), **naked
+short perp** (permitted; measured above). The conclusion is not "firms are too strict". The carry
+passes every risk rule at 2.0× notional without a breach. The account simply cannot hold the
+instrument.
+
+Record: `docs/V2_PROP_ACCOUNT_2026-11-18.md`.
+
 ---
 
 ## 5. Why the direction changed (trader → allocator)
@@ -496,6 +541,7 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 | **P7** | **reopening (D25 §6).** `docs/V2_REOPENING_BRIEF_2026-11-18.md`: five candidates, one frozen test each, stop rule fixed, no carousel. F5 rejected (same event object as P3B). | in progress |
 | **P8** | **F1 — crypto perp funding carry.** Feasibility passed; frozen spec `SPECS_FUNDING.md` (`e61ca58`); one run. **FAILS 4/7:** +2.32%/yr, CI [−1.37, +6.73], t_ind 1.21, 1/3 eras. Funding +10.23 vs costs −8.07: the timing overlay is the destroyer. **Passive benchmark +9.31%/yr (CI [+6.54, +12.81])** → the product is a position, not a bot, and the venue does not exist here. | **failed / closed as tested** |
 | **P9** | **Conclusion of the brief (venue).** F2/F3 need futures/options venues this account lacks; F4 pays the same long financing that killed every prior book. **The binding constraint is the venue.** No further candidate search authorised. Remaining decision is the reviewer's: fund a perp venue or accept the account flat. | **programme endpoint reached, reported** |
+| **P10** | **Funded/prop account as a venue for F1** (D27). `prop_account_math.py` on cached daily data, Propr Classic 1-Step rules. Carry: **0.0% breach** at 0.25x–2.0x, EV +$4,000 to +$11,503. Naked short perp (the only structure a prop account can hold): **75–83% annual breach**, EV **−$999** at every size; 2.5%/0.6% of funded years survive at 0.25x, 0 at 1.0x. **Not suitable** — no spot leg anywhere; every join is banned or inverts the swap sign. | **rejected — structural, not fixable by firm choice** |
 | ~~**C**~~ | ~~programme concluded (D23)~~ **superseded by D24**: the alpha programme is concluded, the *work* is not | n/a |
 
 **Carry is removed from the plan** — §4.5 shows the broker keeps the positive side.
@@ -583,6 +629,14 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
     another venue: SPECS_FUNDING §5 forbids it and D26 records the ban. **The venue is the binding
     constraint**, and F2/F3/F4 do not escape it. If a future agent is asked to "make the bot trade
     anyway", the answer is D25 + D26.
+15. **The prop-account question is answered and closed (D27, 2026-11-18).** A funded account cannot
+    hold the carry because it has no spot leg, and the only structure it *can* hold (naked short
+    perp) is measured at 75–83% annual breach and −$999 EV at every size. Do **not** buy an
+    evaluation to "test it in the market" — the historical test already resolves it, and the money
+    would buy a data point we already have. If a future agent is asked to look at prop firms again,
+    the condition for reopening is in `docs/V2_PROP_ACCOUNT_2026-11-18.md` §5: spot **and** perp on
+    the same underlier inside one funded account, with exchange-rate funding passthrough. No firm in
+    the survey offers it.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
@@ -611,6 +665,11 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
 .\venv\Scripts\python.exe research\alpha\beta_productb_diag.py
 .\venv\Scripts\python.exe test_beta_book.py
 .\venv\Scripts\python.exe test_beta_shadow.py
+
+# F1 funding carry + the prop-account venue probe (D26, D27) - uses the cached CSVs only
+.\venv\Scripts\python.exe research\alpha\funding_feasibility.py
+.\venv\Scripts\python.exe research\alpha\funding_product.py
+.\venv\Scripts\python.exe research\alpha\prop_account_math.py
 
 # tests
 foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
@@ -738,6 +797,22 @@ foreach ($t in Get-ChildItem test_*.py) { .\venv\Scripts\python.exe $t.Name }
     **8.16× notional** against a 1.25× capital base, overstating funding ~2×. Rebalance **each leg
     to its target notional**, and divide P&L by the capital actually deployed that day. Check
     `max gross exposure` in the construction block, not just the mean.
+30. **A funded account's rules are not what stops a carry — the missing leg is.** The carry breaches
+    a 6% static drawdown and a 3% daily limit **0.0%** of the time at 2.0× notional (D27), so no
+    amount of "prop firms are too strict" explains its absence there. Do not survey firms for
+    friendlier drawdown terms. Check the **instrument list** first: if the venue has no spot market,
+    the position cannot exist and the rule set is irrelevant.
+31. **A funded account's short leg pays swap; an exchange perp short receives funding.** Same word,
+    opposite sign. Crypto CFD shorts are quoted at −4%/yr (IG) to −15%/yr (broker survey) while a
+    Binance perp short *received* +11.6%/yr on notional. Never carry a funding number across venues
+    without checking the direction of the payment; a "delta-neutral carry" on a CFD account is a
+    delta-neutral **cost**.
+32. **A prop evaluation is not a test of the strategy — it is a purchase of a correlated bet.**
+    Measured on Propr's own rule shape, the only structure a perp-only account can hold (naked short
+    perp) returned **−$999 per $999 fee** on both BTC and ETH, because the evaluations that pass are
+    selected for the regime that kills the funded year (2.5% / 0.6% survival at 0.25×, 0/409 and
+    0/407 at 1.0×). Paying a fee to "see if it works live" buys a data point the history already
+    contains, and it is the wrong sign.
 
 ---
 
@@ -1009,6 +1084,29 @@ A rule may go live only if **all** hold:
   the binding constraint.**
 - Record: `docs/V2_F1_FUNDING_TEST_2026-11-18.md`.
 
+**2026-11-18 (latest) — the funded-account question: measured, and rejected**
+
+- Reviewer asked whether the carry can run on a funded/prop account, which is the obvious next
+  probe after "the venue is the constraint". Researched the current rule landscape (hedging,
+  arbitrage, spot-in-futures clauses, swap direction) and then **measured** the one structure that
+  is actually permitted instead of arguing it.
+- `research/alpha/prop_account_math.py`: every rolling 252-day window, BTC+ETH, under Propr
+  Classic 1-Step (6% static DD, 3% daily, 10% target, 80% split, $999/$100k). **Carry: 0.0% breach
+  at 0.25x–2.00x, EV +$4,000 to +$11,503. Naked short perp: 75–83% annual breach, EV −$999 at every
+  size;** of passing evaluations 2.5%/0.6% of funded years survive at 0.25x, **0/409 and 0/407** at
+  1.0x. The evaluations that pass are selected for the regime that kills the funded year.
+- The four joins and why each fails: carry in one prop account (no spot market; HyroTrader bans
+  spot trading and "combining spot and margin" by name), spot elsewhere + perp on the prop
+  (cross-firm hedging — 16/17 futures firms, FTMO across other providers, Propr "against an outside
+  exchange"), same-account CFD hedge (short **pays** swap −4% to −15%/yr → sign inverts), naked
+  short perp (permitted, measured above).
+- Decision **D27**: funded accounts are **not a venue** for this strategy — rejected for a
+  structural reason, not a rule threshold. No evaluation purchased, no capital moved, nothing
+  deployed. Trials remain **87**. Rule citations are dated snapshots; the reopening condition is
+  written down (spot **and** perp on one underlier inside one funded account, exchange-rate funding
+  passthrough).
+- Record: `docs/V2_PROP_ACCOUNT_2026-11-18.md`.
+
 ---
 
 ## 12. Open questions for the owner (reviewer)
@@ -1038,3 +1136,15 @@ as a queue the work waits on.
    source this account does not currently offer), pre-registered, and would be alpha trial ≥87 at
    DSR N≥86. A lookback, filter, universe subset or "small size to see" on the falsified books
    is not authorised.
+8. **The funded-account route is answered, not parked (D27).** It was the natural escape from
+   "the venue is the constraint", and it is closed on measurement: the carry breaches a prop risk
+   rule **0.0%** of the time, and the only structure a prop account can hold loses the fee with
+   near-certainty. **Do not buy an evaluation to test it.** The listed reopening condition
+   (`docs/V2_PROP_ACCOUNT_2026-11-18.md` §5) is the only thing that would change the answer, and
+   no programme in the survey meets it.
+9. **One decision genuinely remains, and it is the reviewer's.** The carry is the only object in
+   the programme with a positive measured expectation (**+9.31%/yr, CI [+6.54, +12.81], MDD
+   −1.28%**). It needs an exchange account with perpetuals and owned capital — not this MT5
+   account, and not a prop account. Whether to open that account is a venue decision, with the
+   unmeasured risks named in D26 §4 (exchange solvency, intraday liquidation, funding regime).
+   Until then the correct state is $100k flat and no runner.
