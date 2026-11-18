@@ -103,6 +103,10 @@ It is deliberately blunt about what has failed.
   [−0.85, +4.74], SR 0.29 unchanged. At 0% financing the trend book reaches SR 0.74 and the hold
   SR 0.88 — **the ranking never reverses** at any financing rate from 0% to 6%. A different
   broker improves the risk premium, not the active layer.
+- **The terminal artifact is `docs/V2_STRATEGY_FLOWCHART_LOCKED_2026-11-18.md`.** One page: the gate,
+  the venue fork, the demo protocol, the kill tests, and the invariants that cannot move without a
+  new dated decision. If a future agent needs the current strategy in one screen, read that page
+  first and this document second. It is frozen, not a work in progress.
 - **Owner actions pending:** none operational. The $100k balance is set and ETHUSDm is gone
   (closed via its SL on 14 Nov). The next decisions are research decisions, not broker ones.
 
@@ -637,6 +641,10 @@ So: slow, broad, volatility-targeted, and **financing-aware**. Not four symbols 
     the condition for reopening is in `docs/V2_PROP_ACCOUNT_2026-11-18.md` §5: spot **and** perp on
     the same underlier inside one funded account, with exchange-rate funding passthrough. No firm in
     the survey offers it.
+16. **The flowchart is frozen (2026-11-18).** `docs/V2_STRATEGY_FLOWCHART_LOCKED_2026-11-18.md` is
+    the terminal artifact: gate → venue fork → demo → micro-live → scale → kill tests, plus the
+    invariants table. It is the answer to "what is the strategy now" and it does not need
+    re-deriving. Change a box only with a new dated decision.
 
 **Do not relaunch the runner** unless a rule clears §10 *and* has 4 weeks of shadow.
 
