@@ -164,5 +164,44 @@ PAIRS = {
     }
 }
 
+# ── Competition Week 1 policy (competition-week1, 17 Oct 2026) ───────────────
+# Post-gate pair P&L (n≈237) sits at the bottom of the book in GBPUSDm (≈ −$239)
+# and XAUUSDm (≈ −$223), with USOILm next (≈ −$149), while the process itself is
+# still BE_Hit-driven (BE_Hit True pays, BE_Hit False / BROKER_SL bleeds). Week 1
+# of the competition therefore removes the tax instead of rewriting the signal:
+# new entries are paused on the two worst names, USOILm keeps its rules at half
+# risk, and every other pair — entry signal, BE/LOCK formulas, vol-group
+# thresholds, loss caps and MAGIC_NUMBER — is untouched.
+#
+# Paused symbols stay in SYMBOLS on purpose: manage_open_trades() still runs on
+# their open tickets, loss caps still arm on them, and the ledger keeps closing
+# them normally. Only the NEW-ENTRY path in execution.execute_entries() is gated.
+PAUSED_SYMBOLS = ["GBPUSDm", "XAUUSDm"]
+
+# ── Competition Week 6 policy (competition-week6, 21 Nov 2026) ───────────────
+# Week 5 (15–21 Nov) closed n=21 / −$329.79: BE_False 12 trades −$609.33, and the
+# loss was concentrated where the multiplier was still 1.0 — USTECm −$183.00 on
+# 3 closes (3/3 BE_False) and EURGBPm the standing competition-era drag (15 closes,
+# −$642.32 since 17 Oct, 13/15 BE_False). Owner decision: extend the half-risk
+# multiplier to USTECm and EURGBPm. This is a NAMED universe/risk pass, not a pure
+# freeze — the entry signal, SL/BE/LOCK formulas, spread gate, RISK_OFF filter,
+# loss caps, MAGIC_NUMBER and order-request shape are unchanged.
+#
+# Multiplier applied on top of PAIRS[sym]["RISK_PERCENT"] at entry sizing time.
+# 0.5 = half risk; absent symbol = 1.0 (unchanged).
+RISK_MULTIPLIER = {"USOILm": 0.5, "USTECm": 0.5, "EURGBPm": 0.5}
+
+
+def is_paused(symbol: str) -> bool:
+    """True when a symbol must not open NEW entries (management still runs)."""
+    return symbol in PAUSED_SYMBOLS
+
+
+def get_risk_percent(symbol: str) -> float:
+    """Effective RISK_PERCENT for a new entry = pair base x policy multiplier."""
+    base = PAIRS.get(symbol, {}).get("RISK_PERCENT", 1.0)
+    return base * RISK_MULTIPLIER.get(symbol, 1.0)
+
+
 # Derived list for legacy backward-compatibility
 SYMBOLS = list(PAIRS.keys())

@@ -184,3 +184,228 @@ Logging pipeline works — all three LTF columns populate on new entries. No pro
 [observation] 2026-09-26 — Post-gate multi_pair n=96, net ≈ −$302
 (Seg2 ≈ +$22). BROKER_SL primary drag. LTF flags: Liq still 0;
 FVG=1 not better; no live filters.
+
+## [observation] - 2026-10-03 (Week 27 Sep–3 Oct)
+
+### Runtime Behaviour — No Code Changes
+- This week: n=57 closes, net ≈ −$371 (29W/28L approx, WR ≈ 53%).
+  Full post-gate: n≈153, net ≈ −$0.67k.
+- BROKER_SL primary drag (n=16, ≈ −$845). BE_Hit split persists
+  (True +$650 vs False −$1,022).
+- No entry-logic changes. No live LTF filters. No ZR, no flip,
+  no ATR-breakout live, no standalone Grid copy.
+
+### Key Observation
+[observation] 2026-10-03 — Week 27 Sep–3 Oct: n=57, net ≈ −$371.
+BROKER_SL primary drag; BE_Hit split persists. Full post-gate
+≈ −$0.67k. LTF: Liq still 0; no live filters. Next week status quo.
+
+### Key Observation
+[observation] 2026-10-10 — Week 4–9 Oct: n=42, net ≈ +$444. Post-gate ≈ −$0.23k. BE_Hit split persists. Pair drag: GBP/EURGBP/USOIL; carry: BTC/USTEC. Weekday: Thu best / Fri worst on sample — not a live filter. LTF: Liq still 0. Next week status quo; after week graded options A–D (no automatic full retire).
+
+## v18.8 — Competition Week 1: Pair Pause + Half-Risk (17 Oct 2026)
+
+**Classification:** Universe + risk policy change. **Zero entry-signal change.**
+
+**What changed**
+
+| Item | Action |
+|------|--------|
+| GBPUSDm (post-gate ≈ −$239) | `PAUSED_SYMBOLS` — no new entries, open tickets still managed |
+| XAUUSDm (post-gate ≈ −$223) | `PAUSED_SYMBOLS` — no new entries, open tickets still managed |
+| USOILm (post-gate ≈ −$149) | `RISK_MULTIPLIER = 0.5` — half risk, rules otherwise identical |
+| EURUSDm, BTCUSDm, ETHUSDm, USTECm, XAGUSDm, AUDNZDm, USDJPYm, EURGBPm | Unchanged, full current rules |
+
+**Rationale:** post-gate is only ≈ +$295 after two green weeks and the process is
+still BE_Hit-driven (BE_Hit True pays, BE_Hit False / BROKER_SL bleeds). The first
+competition move is to remove the tax (worst pairs) and shrink the third-worst
+instead of rewriting the signal. Same class of decision as the standalone bot's
+pair retirement: universe policy, not curve-fit entry math. Full brief in
+`docs/competition_week1_multipair.md`.
+
+**Unchanged:** entry signal (`check_h4_inversion`), BE_GATE_R / LOCK_GATE_R /
+H1_MIN_HOURS vol-group split, HALF_RISK_AFTER_HOURS, SYMBOL/PORTFOLIO loss caps,
+MAGIC_NUMBER 999555, LTF log-only flags, single-leg inversion (no CAB grid copy).
+
+**Files touched:** `config.py` (PAUSED_SYMBOLS, RISK_MULTIPLIER, `is_paused()`,
+`get_risk_percent()`), `execution.py` (`[PAUSE]` gate after the signal check;
+`[HALF_RISK]` sizing), `main.py` (`[POLICY]` startup line). `trade_manager.py`,
+`ledger.py`, `signals.py` untouched.
+
+**Frozen** for the trading week after deploy — no mid-week second change.
+
+## v18.9 — Competition Week 2: frozen Week 1 policy (24 Oct 2026)
+
+**Classification:** Documentation / observation update. **No code or policy change.**
+
+**Week 1 result (17–23 Oct):** 36 closes, ≈ −$358, 18W/18L. BE_Hit was 16 True / 20
+False. Exit mix: H1_STRUCT_BREACH 11, BROKER_TP 10, BROKER_SL 8, OPP_H4_SIGNAL 7.
+GBPUSDm and XAUUSDm remained paused with no closes. USOILm half-risk produced six
+closes at ≈ −$72. EURGBPm ≈ −$240 and EURUSDm ≈ −$173; other active symbols were an
+approximate +$127 residual in aggregate.
+
+**Decision:** retain the Week 1 policy for Competition Week 2: GBPUSDm/XAUUSDm remain
+paused, USOILm remains ×0.5 risk, and all other rules remain unchanged. The policy
+contained the targeted universe and oil exposure; overall edge remains weak. No
+mid-week code changes, no LTF live gates, and no CAB Smart Recovery copy.
+
+**References:** `docs/week_Oct17_23_summary.md`, `docs/next_week_plan_multipair.md`,
+and `docs/session_handoff.md`.
+
+## v18.10 — Competition Week 2 result + Week 3 freeze (1 Nov 2026)
+
+**Classification:** Documentation / observation update. **No code or policy change.**
+
+**Week 2 result (25 Oct – 1 Nov):** 29 closes, ≈ +$435 (ledger: +$434.95), 18W/11L.
+BE_Hit split persists: 15 True / +$708 vs 14 False / −$273. Exit mix: BROKER_TP 11
+(≈ +$601), H1_STRUCT_BREACH 8 (≈ +$6), BROKER_SL 5 (≈ −$179), STAGNATION_DECAY 3,
+OPP_H4_SIGNAL 2. GBPUSDm and XAUUSDm had zero closes — pause held two weeks running.
+USOILm half-risk produced 3 small closes (vols 0.02–0.03) at ≈ −$32: the ×0.5
+multiplier contained the drag. By-symbol: AUDNZDm ≈ +$521, EURUSDm ≈ +$54; mild drags
+BTCUSDm ≈ −$73, ETHUSDm ≈ −$37, USOILm ≈ −$32, EURGBPm ≈ −$15.
+
+**Outlier caveat:** the green week was driven in large part by one AUDNZDm BROKER_TP
+of ≈ +$559 on 28 Oct. Same frozen policy as Week 1 (≈ −$358 / 36 closes) produced the
+opposite sign — a single large outlier is not a new edge baseline, consistent with the
+W33/W34 reversion lesson above. Post-gate running net since 13 Sep: ≈ +$372 (n=302).
+
+**Decision:** retain the identical policy for Competition Week 3 — GBPUSDm/XAUUSDm
+remain paused, USOILm remains ×0.5 risk, all other rules unchanged. No code changes,
+no LTF live gates, and no CAB Smart Recovery copy (CAB is a separate book; it moves to
+Smart Recovery v1.1 on its own tracker). End-of-week-only Week-4 candidate: if red and
+BROKER_SL + H1_STRUCT_BREACH dominate, paper a manage-side path cut (earlier flatten
+at MAE ≤ −0.5R with BE not armed within H1_MIN); no automatic implementation.
+
+**References:** `docs/week_Oct25_Nov1_summary.md`, `docs/next_week_plan_multipair.md`,
+and `docs/session_handoff.md`.
+
+## v18.11 - Competition Week 3 result + early-flatten counterfactual verdict (7 Nov 2026)
+
+**Classification:** Documentation / observation update. **No code, config, pause-list or
+risk change. No CAB-repo change.**
+
+**Week 3 result (2 - 7 Nov):** 25 closes, net **+$206.08**, WR 56.0% (14W/11L).
+BE_Hit split persists: 13 True / **+$597.52** vs 12 False / **-$391.44**. Exit mix:
+BROKER_TP 8, H1_STRUCT_BREACH 7, BROKER_SL 6 (**-$312.70**), OPP_H4_SIGNAL 4.
+GBPUSDm and XAUUSDm had zero closes - pause held a third consecutive week. USOILm
+x0.5 held: 3 closes (vols 0.01-0.03, avg entry risk ~$54.6 vs USTEC $76.6 / BTC $38.0
+peers - consistent with the throttle), net **+$229.30**, the week's largest symbol
+contributor. By-symbol: ETHUSDm +$78.35, XAGUSDm +$29.30, EURUSDm +$17.16 versus
+EURGBPm **-$132.29**, USDJPYm -$19.39.
+
+**Outlier caveat (non-evidence week):** top ticket USOILm 2696076298 (+$149.24,
++3.49R) = **72.4% of the week net**; strip it and the remaining 24 closes are
+roughly -$56. Third week of the same frozen policy with alternating signs
+(W1 -$358 / W2 +$435 / W3 +$206) - policy noise, not edge. Edge remains NOT claimed.
+Post-gate running net since 13 Sep: **+$577.88** (n=327).
+
+**Early-flatten counterfactual (pre-registered, 7 Nov 2026):**
+`docs/research_early_flatten_counterfactual_2026-11-07.md` +
+`research/early_flatten_cf.py` (read-only). "Hope dies -> flatten at -0.5R after
+H1_min hours, BE never hit": eligible n=20 of 327, actual -$483.32 vs CF -$508.97,
+delta **-$25.66**; sensitivity -0.4R +$56.36 / -0.6R -$50.91 (sign not stable);
+1-of-9 week sign flips (would have killed the week-39 EURGBPm rescue). Structural
+finding: BROKER_SL rows in the eligible set close at exactly -0.50R - the stop level
+IS the flatten level, so the rule only re-times an existing cut.
+**V2 verdict: do NOT propose live early-flatten. No live deploy.**
+
+**Decision:** Competition Week 4 (Nov 8-14) runs the identical freeze: GBPUSDm/
+XAUUSDm paused, USOILm x0.5, all other rules unchanged; no code, no new pauses
+unless the operator later names one. Manage-side ideas are design-freeze-gated
+only. Method note for future studies: the first CF draft had a sign error
+(`-thresh x risk` produced a phantom +$992 delta); corrected per the owner's
+formula `CF_USD = thresh x EntryRiskMoney` (negative).
+
+**References:** `docs/week_Nov2_7_multipair_summary.md`, `docs/next_week_plan_multipair.md`,
+`docs/session_handoff.md`, `docs/research_early_flatten_counterfactual_2026-11-07.md`.
+
+
+## v18.12 - Competition Week 4 result + Week 5 freeze (14 Nov 2026)
+
+**Classification:** Documentation / observation update. **No code, config, pause-list,
+risk-multiplier or CAB-repo change.**
+
+**Week 4 result (8 - 14 Nov):** 28 closes, net **+$935.18**, WR 46.4% (13W/15L).
+BE_Hit split persists and widens: 13 True / **+$1,490.76** vs 15 False /
+**-$555.58**. Exit mix: H1_STRUCT_BREACH 8, BROKER_SL 7, STAGNATION_DECAY 5,
+BROKER_TP 5, OPP_H4_SIGNAL 3. GBPUSDm and XAUUSDm had zero closes - pause held a
+**fourth** consecutive week. USOILm x0.5 held: 4 closes (vols 0.02-0.04), net
+**+$8.30**. EURGBPm was the drag: 5 closes **-$254.79** (worst symbol). By-symbol
+green: EURUSDm +$408.16, ETHUSDm +$273.32, AUDNZDm +$115.64, USDJPYm +$113.34,
+BTCUSDm +$111.84, USTECm +$98.87, XAGUSDm +$60.50.
+
+**Outlier caveat (milder, still non-evidence):** top ticket ETHUSDm 2722149097
++$298.15 = **31.9% of the week net** - below the W2/W3 ~72% concentration but above
+the strict outlier rule; green spread over 8 positive symbols, yet WR < 50% means
+BE/late management carried the week, not entry accuracy. Four weeks under the
+identical frozen policy: W1 -$358 / W2 +$435 / W3 +$206.08 / W4 +$935.18 -
+alternating-sign policy noise, not edge. Post-gate running net since 13 Sep:
+**+$1,513.06** (n=355). Edge NOT claimed; no live deploy inferred from this green.
+
+**Early-flatten:** still **V2 - not live**
+(`docs/research_early_flatten_counterfactual_2026-11-07.md`; eligible n=20,
+delta -$25.66 at -0.5R, threshold-sign unstable). No new study this pass.
+
+**Watch item (paper-only):** EURGBPm repeat drag (-$254.79, W4 worst). A *named*
+EURGBP pause or x0.5 candidate may be taken to the operator if the drag continues -
+NOT auto-live, NOT this week, no algorithmic pause.
+
+**Decision:** Competition Week 5 (15-21 Nov) runs the identical freeze: GBPUSDm/
+XAUUSDm paused, USOILm x0.5, all other rules unchanged; no code, no new pauses
+unless the operator later names one.
+
+**References:** `docs/week_Nov8_14_multipair_summary.md`,
+`docs/next_week_plan_multipair.md`, `docs/session_handoff.md`, and the CAB twin
+week `Super/docs/week_Nov8_14_v11_measurement.md`.
+
+
+## v18.13 - Competition Week 5 result + Week 6 USTEC/EURGBP x0.5 (21 Nov 2026)
+
+**Classification:** Week 5 = documentation / observation. Week 6 = **owner-named
+universe/risk pass** (code + config + tests this pass). No CAB-repo change.
+
+**Week 5 result (15 - 21 Nov):** 21 closes, net **-$329.79**, WR 42.9% (9W/12L).
+BE_Hit split: 9 True / **+$279.54** vs 12 False / **-$609.33**. Exit mix:
+H1_STRUCT_BREACH 8, BROKER_SL 6 (**-$404.19**, 4 at -1.00R, 2 at ~-0.50R),
+BROKER_TP 4, OPP_H4_SIGNAL 3. GBPUSDm and XAUUSDm had zero closes - pause held a
+**fifth** consecutive week. USOILm x0.5 held: 2 closes (vol 0.03), net **+$3.84**.
+USTECm was the week's drag: 3 closes, 3/3 BE_False, **-$183.00**. By-symbol:
+XAGUSDm +$94.60, ETHUSDm +$14.07, USOILm +$3.84, BTCUSDm -$9.58, AUDNZDm -$17.99,
+EURUSDm -$99.53, USDJPYm -$132.20; EURGBPm no closes. Broad loss, not one accident:
+best ticket XAG +$140.80 covers 42.7% of the loss, ex-it **-$470.59**. No EDGE read
+in either direction - a red week is as uninformative as a green one. Post-gate
+running net since 13 Sep: **+$1,183.27** (n=376).
+
+**NON-EVIDENCE note:** the long-run positive is a BE-management spread, not entry
+accuracy - all-time 194 BE_False closes lose **-$6,063.80 = 96.2% of gross losing
+dollars**. Five weeks of one policy alternate sign: -358 / +435 / +206 / +935 / -330.
+
+**Decision - Competition Week 6 (22-28 Nov), owner-named, NOT a pure freeze:**
+- `config.py`: `RISK_MULTIPLIER = {"USOILm": 0.5, "USTECm": 0.5, "EURGBPm": 0.5}`
+  (USTECm + EURGBPm added); `PAUSED_SYMBOLS` unchanged - `["GBPUSDm", "XAUUSDm"]`.
+- `main.py`: `policy_line()` derives and logs the exact live build at startup:
+  `[POLICY] Competition W6 | paused=GBPUSDm,XAUUSDm | half-risk=USOILm,USTECm,EURGBPm x0.5`
+- `execution.py`: comment/log-text only - pause gate, `get_risk_percent()` sizing for
+  all symbols, `[HALF_RISK]` logging and order-request shape are unchanged.
+- Rationale: EURGBPm is the competition-era worst (15 closes **-$642.32**; 13 BE_False
+  **-$668.60**; dragged W1/W3/W4); USTECm was W5's worst (3/3 BE_False, -$183.00) and
+  its all-time +$20.44 is smaller than its BE_False hole (-$582.46). Half risk contains
+  a drag; it cannot turn a negative pair positive.
+- **Kill / Week-7 candidate (end of week only):** if USTECm or EURGBPm still dominates
+  BE_False after W6 (individually worse than -$150 BE_False, or still the top-2 BE_False
+  drag in a red week) -> **named full-pause decision** at week close. No mid-week pause,
+  no automatic rule.
+
+**Verification:** new `test_competition_week6.py` **44/44** (universe/risk build,
+exact POLICY line, zero GBP/XAU orders, USTEC/EURGBP/USOIL lots at 0.2 vs EURUSD 0.4,
+BTC 0.17 base risk, spread/RISK_OFF/bar-lock gates, and a paused GBP ticket still
+reaching its BE stop through `manage_open_trades()`); `test_competition_week1.py`
+**30/30**; `test_health.py` green; `py_compile` clean on touched modules.
+
+**Unchanged:** entry signal, SL distance, BE/LOCK/vol-group thresholds, spread gate,
+RISK_OFF filter, loss caps, MAGIC_NUMBER, order-request shape. No early-flatten live
+(V2 verdict stands), no ADX entry gate, LTF log-only, no CAB Smart Recovery copy.
+
+**References:** `docs/week_Nov15_21_multipair_summary.md`,
+`docs/next_week_plan_multipair.md`, `docs/session_handoff.md`, and the CAB twin week
+`cab/docs/week_Nov15_21_v11_measurement.md`.

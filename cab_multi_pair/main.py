@@ -18,6 +18,24 @@ from trade_manager import manage_open_trades
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
+
+def policy_line() -> str:
+    """Single startup line that proves the live universe/risk build on restart.
+
+    Derived from config so it cannot drift from the code actually running.
+    """
+    paused = ",".join(config.PAUSED_SYMBOLS) or "none"
+    half = ",".join(s for s, m in config.RISK_MULTIPLIER.items() if m != 1.0) or "none"
+    factors = sorted({m for m in config.RISK_MULTIPLIER.values() if m != 1.0})
+    if not factors:
+        factor = "x1.0"
+    elif len(factors) == 1:
+        factor = f"x{factors[0]:g}"
+    else:
+        factor = "x[" + ",".join(f"{m:g}" for m in factors) + "]"
+    return f"[POLICY] Competition W6 | paused={paused} | half-risk={half} {factor}"
+
+
 def run_brain():
     """Core runtime engine."""
     if not connection.initialize_mt5():
@@ -34,6 +52,7 @@ def run_brain():
     print(f"==================================================")
     print(f"Ledger Output Path: {config.LEDGER_FILE}")
     print(f"==================================================")
+    logging.info(policy_line())
     
     # Pre-fetch and display currently managed open positions
     active_positions = mt5.positions_get()

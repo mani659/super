@@ -46,6 +46,18 @@ def execute_entries() -> None:
         if not signal:
             continue
 
+        # competition pair throttle (owner-named; W1 GBP/XAU, held through W6).
+        # Deliberately placed AFTER the signal so the log records a suppressed entry
+        # rather than polling noise, and after the H4 bar-lock above so it fires at
+        # most once per new H4 bar. Open tickets on a paused symbol are untouched —
+        # management and loss caps still run.
+        if config.is_paused(sym):
+            logging.info(
+                f"[PAUSE] {sym} — {signal} entry suppressed (owner-named competition "
+                f"pair pause). Open tickets on this symbol are still managed."
+            )
+            continue
+
         # Data-backed filter: Block entries in RISK_OFF + COMPRESSION_LOW
         intel = get_entry_intelligence(sym)
         atr_state = intel.get("H1_ATR_State", "UNKNOWN")
@@ -61,7 +73,20 @@ def execute_entries() -> None:
             continue
 
         sl_dist = atr * pair_conf["ATR_MULT_SL"]
-        lot = calculate_lot(sym, sl_dist, pair_conf["RISK_PERCENT"])
+
+        # Symbol-level risk policy multiplier, applied to EVERY symbol (W6:
+        # USOILm, USTECm, EURGBPm at x0.5; all others 1.0). Formula, SL distance
+        # and gates are unchanged; only the risk % fed into calculate_lot() is
+        # scaled.
+        base_risk_pct = pair_conf["RISK_PERCENT"]
+        risk_pct = config.get_risk_percent(sym)
+        lot = calculate_lot(sym, sl_dist, risk_pct)
+        risk_mult = config.RISK_MULTIPLIER.get(sym, 1.0)
+        if risk_mult != 1.0:
+            logging.info(
+                f"[HALF_RISK] {sym} risk {base_risk_pct:.2f}% -> {risk_pct:.2f}% "
+                f"(x{risk_mult:g}) | Lot: {lot}"
+            )
         tick = mt5.symbol_info_tick(sym)
         if tick is None:
             continue
