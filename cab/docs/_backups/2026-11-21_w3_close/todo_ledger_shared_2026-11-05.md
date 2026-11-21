@@ -1,0 +1,80 @@
+# CAB Shared Todo Ledger
+**Started:** 2026-11-05 (file created 2026-11-07 during the v1.1 measurement-week pass —
+no earlier ledger copy was found; entries below carry the state as of creation)
+**Scope:** CAB standalone book. One variable at a time; every entry records decision date + evidence.
+**P&L rule:** per-ticket lifecycles from the statement are authoritative; the runner logs a
+partial line (partial-$) and a final line (remainder-$) per partial+trail cycle — never sum both.
+
+---
+
+## P1.1 — Smart Recovery v1.1 measurement (OPEN — carry to third week)
+**Status:** Weeks Nov 2–7 and Nov 8–14 measured + reconciled. v1.1 stays live
+UNCHANGED for the **third measurement week (Nov 16–22)**.
+
+- **Progress (14 Nov 2026, week 2):** 4 closed lifecycles, statement net
+  **+$574.11** — Grid/SR: EURUSDm 2213608297 partial+trail +$120.34, EURUSDm
+  2223130905 `GRID_KILL_ADX35` −$188.10 (net −$67.76); Inversion: ETH 2208347698
+  TRAILING_STOP +$604.10, ETH 2222265149 H1_STRUCT_INVALID +$37.77 (+$641.87).
+  AUDNZDm BASE (13 Nov) still open — excluded. `GRID_BE_RECOVERY` 0,
+  `GRID_TIME_STOP` 0; ADX ≥ 35 kill exercised once, unchanged.
+- **Recovery sample count: still 0** (no AGAINST B, M15 CHOP three weeks
+  running) — v1.2 gates remain unsatisfied by design.
+- Evidence: `Super/docs/week_Nov8_14_v11_measurement.md` (+ week 1
+  `Super/docs/week_Nov2_7_v11_measurement.md`); statement
+  `cab/ReportHistory-262924445.xlsx` (stamp 2026.11.14 16:12) authoritative.
+
+- **Progress (7 Nov 2026):** lone-BASE partial+trail observed live, 9/9 lifecycles
+  complete (`GRID_VWAP_PARTIAL` half → `GRID_TRAIL_EXIT` remainder), 0 partial-only.
+  Week closed P&L +$1,469.07: partial legs $692.96 + remainders $842.15 (green
+  $1,535.11) − 2 × `GRID_KILL_ADX35` (−$66.04: BTC 2192911165 −$62.12,
+  ETH 2189140953 −$3.92). `GRID_BE_RECOVERY` 0 (M15 CHOP, no AGAINST B),
+  `GRID_TIME_STOP` 0 (fuse off by design).
+- Evidence: `Super/docs/week_Nov2_7_v11_measurement.md` +
+  `Super/research/reconcile_partial_trail_nov2026.py`; statement
+  `cab/ReportHistory-262924445.xlsx` (stamp 2026.11.07 11:07) authoritative.
+- Machinery = validated in sample. Recovery = untested. Edge = NOT claimed
+  (outlier rule stands, `Super/docs/research_adx_path_edge_2026-11-05.md`).
+- Next: keep metrics identical for the third week (Nov 16–22);
+  `GRID_BE_RECOVERY` whenever an AGAINST B appears; kill tails stay small (watch
+  any repeat single kill > $150); no lower-TF expansion, no fluid-ADX live.
+
+## P2.11 — Smart Recovery v1.2 (DESIGN ONLY — DO NOT IMPLEMENT NEXT WEEK)
+**Status:** idea registered 7 Nov 2026. **Explicitly not to be implemented during
+the Nov 16–22 third measurement week, and not until BOTH gate conditions below hold.**
+
+Concept (paper only, for a future design-freeze doc):
+1. **Trail recovery leg:** after a recovery BASE leg banks profit, allow the
+   recovery exit to become a trail (same `LONE_BASE_TRAIL_*` family) instead of
+   a hard BE+costs take — recovers more of strong reversal days.
+2. **Optional BASE size reduce from realized recovery profit:** only from
+   **realized** (closed) recovery profit of the same book — never from floating
+   P/L, never a drawdown-builder.
+3. **Further addons only while the hole remains:** addon ladder stops the moment
+   the book's realized+hole accounting says the adverse gap is closed.
+4. **Hard caps kept:** equity 2% fuse, cap-fail flatten, max legs unchanged —
+   v1.2 adds scheduling, never risk.
+5. **ADX kill policy by book shape (logged 7 Nov 2026, operator/architect note):**
+   - **Lone BASE (or same-direction addon):** the current ADX ≥ 35 full-basket
+     flatten remains **good** — the regime has left the scrape world, kill as today.
+   - **Mixed book (BASE one way, recovery B opposite):** a blind ADX ≥ 35 full
+     flatten can be **bad** — rising ADX often *is* the move the recovery leg is
+     aligned with to cover BASE; killing both legs cancels the repair.
+   - Candidates for the frozen v1.2 rule (pick ONE at design freeze, never two):
+     (a) suppress the ADX full kill while the book is mixed and rely on
+     BE+costs / basket peak-retrace / equity fuse; (b) reduce or close only the
+     regime-wrong leg, keep the aligned leg; (c) ADX soft-warn only (log tag, no
+     forced flatten). **The hard equity fuse always remains** in every candidate.
+   - Scope: **CAB-only P2.11 ADX mixed-book note** — multi_pair has no mixed
+     grid-recovery product and takes no such change.
+
+Gates before any implementation:
+- (a) A **multi-leg sample exists**: `GRID_*RECOVERY` legs + `GRID_BE_RECOVERY`
+  observed live over ≥ 2 measurement weeks (current live evidence: 0 recovery
+  legs ever under v1.1 — nothing to tune).
+- (b) **Design freeze doc written and operator-approved** (same discipline as
+  `docs/smart_recovery_v1_1_design_freeze.md`).
+
+Do NOT implement v1.2 next week. Nov 16–22 is a pure v1.1 repeat measurement —
+that includes **no change to the live ADX ≥ 35 kill behaviour (no mixed-book
+exception in code)**. The live v1.1 ADX ≥ 35 full-basket kill is UNCHANGED until
+a frozen v1.2 rule is designed, sampled, and approved.
