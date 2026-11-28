@@ -1,0 +1,408 @@
+"""Offline tests for the CAB Smart Recovery v1 demo hypothesis.
+
+Run from the repository root with:
+    python cab/test_smart_recovery_v1.py
+No MT5 terminal or live account is accessed.
+"""
+import logging
+import os
+import sys
+import tempfile
+import types
+from types import SimpleNamespace
+
+
+H = {}
+
+
+class FakePosition:
+    def __init__(self, ticket, symbol, type_, volume, price_open, profit=0.0,
+                 swap=0.0, time=1, comment="GRID_BASE"):
+        self.ticket = ticket
+        self.symbol = symbol
+        self.type = type_
+        self.volume = volume
+        self.price_open = price_open
+        self.price_current = price_open
+        self.profit = profit
+        self.swap = swap
+        self.commission = 0.0
+        self.time = time
+        self.magic = 9995553
+        self.comment = comment
+
+
+class FakeSymInfo:
+    def __init__(self):
+        self.point = 0.00001
+        self.digits = 5
+        self.spread = 10
+        self.visible = True
+        self.volume_min = 0.01
+        self.volume_step = 0.01
+        self.volume_max = 100.0
+        self.trade_tick_value = 1.0
+        self.trade_tick_size = self.point
+
+
+def reset_state():
+    H.clear()
+    H.update({
+        "positions": [], "symbols": {}, "tick": (1.09800, 1.09800),
+        "tick_time": 1_700_000_000, "adx": 20.0, "atr": 0.002,
+        "equity": 10_000.0, "balance": 10_000.0, "orders": [],
+        "closes": [], "signals": {}, "bar_time": 1_700_000_000,
+        "m15": [], "logs": [], "order_id": 50_000,
+    })
+
+
+def _positions_get(*_args, **_kwargs):
+    return list(H["positions"])
+
+
+def _copy_rates(_sym, timeframe, start, count):
+    if timeframe == 16388:
+        return [{"time": H["bar_time"], "tick_volume": 100}]
+    return list(H["m15"])
+
+
+def _order_send(req):
+    H["orders"].append(dict(req))
+    H["order_id"] += 1
+    if req.get("action") == 1:
+        H["positions"].append(FakePosition(
+            H["order_id"], req["symbol"], req["type"], req["volume"], req["price"],
+            time=H["tick_time"], comment=req["comment"],
+        ))
+    return SimpleNamespace(retcode=10009, order=H["order_id"], deal=H["order_id"] + 1000)
+
+
+def _close_position(pos, reason, _magic):
+    H["closes"].append((pos.ticket, reason))
+    H["positions"] = [p for p in H["positions"] if p.ticket != pos.ticket]
+    return True
+
+
+mt5_stub = types.ModuleType("MetaTrader5")
+for name, value in {
+    "ORDER_TYPE_BUY": 0, "ORDER_TYPE_SELL": 1, "TRADE_ACTION_DEAL": 1,
+    "ORDER_TIME_GTC": 0, "TRADE_RETCODE_DONE": 10009,
+    "TIMEFRAME_H4": 16388, "TIMEFRAME_M15": 15,
+}.items():
+    setattr(mt5_stub, name, value)
+mt5_stub.positions_get = _positions_get
+mt5_stub.symbol_info = lambda sym: H["symbols"].get(sym)
+mt5_stub.symbol_info_tick = lambda _sym: SimpleNamespace(
+    bid=H["tick"][0], ask=H["tick"][1], time=H["tick_time"]
+)
+mt5_stub.copy_rates_from_pos = _copy_rates
+mt5_stub.account_info = lambda: SimpleNamespace(equity=H["equity"], balance=H["balance"])
+mt5_stub.order_send = _order_send
+mt5_stub.history_deals_get = lambda **_kwargs: None
+mt5_stub.last_error = lambda: (0, "stub")
+
+
+def _dynamic_lot(_sym, _distance, _risk_pct=0.01):
+    return 0.20
+
+
+su_stub = types.ModuleType("shared_utils")
+su_stub._get_filling_mode = lambda _sym: 0
+su_stub.get_atr = lambda *_args, **_kwargs: H["atr"]
+su_stub.get_adx_directional = lambda *_args, **_kwargs: (H["adx"], 20.0, 20.0)
+su_stub.check_h4_inversion = lambda sym: H["signals"].get(sym)
+su_stub.check_exhaustion_filter = lambda *_args, **_kwargs: (False, "")
+su_stub.check_smc_confluence = lambda *_args, **_kwargs: (True, "")
+su_stub._close_position = _close_position
+su_stub.snapshot_ltf_context = lambda *_args, **_kwargs: {}
+su_stub.calculate_dynamic_lot = _dynamic_lot
+
+metrics_stub = types.ModuleType("metrics")
+metrics_stub.register_trade_context = lambda **_kwargs: None
+metrics_stub.log_structural_flip = lambda ticket, **_kwargs: H["logs"].append(f"flip:{ticket}")
+
+sys.modules["MetaTrader5"] = mt5_stub
+sys.modules["shared_utils"] = su_stub
+sys.modules["metrics"] = metrics_stub
+
+import config  # noqa: E402
+import strat_grid  # noqa: E402
+
+capture = logging.Handler()
+capture.emit = lambda record: H["logs"].append(record.getMessage())
+strat_grid.logger.addHandler(capture)
+strat_grid.logger.setLevel(logging.DEBUG)
+
+SYM = "EURUSDm"
+
+
+def setup():
+    reset_state()
+    H["symbols"] = {SYM: FakeSymInfo()}
+    config.SYMBOLS = [SYM]
+    config.RETIRED_SYMBOLS = []
+    config.SMART_RECOVERY_V1 = True
+    strat_grid.last_h4_bar = {SYM: None}
+    strat_grid._smart_state.clear()
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".json")
+    tmp.close()
+    strat_grid._SMART_STATE_FILE = tmp.name
+    return tmp.name
+
+
+def cleanup(path):
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
+def bars(direction, count=4):
+    result = []
+    low, high = 1.0, 1.001
+    result.append({"time": 100, "low": low, "high": high, "close": 1.0005})
+    for index in range(1, count + 1):
+        if direction == "AGAINST":
+            close = low - index * 0.001
+            low = close - 0.0002
+            high = close + 0.0002
+        elif direction == "WITH":
+            close = high + index * 0.001
+            high = close + 0.0002
+            low = close - 0.0002
+        else:
+            close = 1.0005
+            low, high = 1.0, 1.001
+        result.append({"time": 100 + index * 900, "low": low, "high": high, "close": close})
+    return result
+
+
+def test_config_and_base_sizing():
+    path = setup()
+    try:
+        assert config.SMART_RECOVERY_V1 is True
+        assert config.BASE_RISK_FRAC == 0.45
+        assert config.MAX_LEGS == 3
+        assert config.LTF_TF == "M15"
+        sym_info = H["symbols"][SYM]
+        lot, budget = strat_grid._smart_base_lot(sym_info, 0.005, 10_000)
+        full_budget_lot, _ = strat_grid._smart_base_lot(sym_info, 0.005, 10_000 / 0.45)
+        assert abs(lot / full_budget_lot - 0.45) < 0.02, (lot, full_budget_lot)
+        assert abs(budget - 135.0) < 1e-9
+    finally:
+        cleanup(path)
+
+
+def test_state_classifier_against_with_chop():
+    path = setup()
+    try:
+        H["m15"] = bars("AGAINST")
+        assert strat_grid._smart_structure_state(SYM, True)[0:2] == ("AGAINST", 4)
+        H["m15"] = bars("WITH")
+        assert strat_grid._smart_structure_state(SYM, True)[0:2] == ("WITH", 4)
+        H["m15"] = bars("CHOP")
+        assert strat_grid._smart_structure_state(SYM, True)[0] == "CHOP"
+    finally:
+        cleanup(path)
+
+
+def test_against_opens_opposite_b_at_adx_32():
+    path = setup()
+    try:
+        H["adx"] = 32.0
+        H["m15"] = bars("AGAINST")
+        H["positions"] = [FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-54.0, time=1_699_999_000)]
+        H["tick"] = (1.09800, 1.09800)
+        strat_grid._smart_state[SYM] = {
+            "base_ticket": 1, "base_time": 1_699_999_000, "base_direction": "BUY",
+            "base_equity": 10_000.0, "recovery_legs_opened": 0, "recovery_ticket": 0,
+            "first_recovery_time": 0, "closed_leg_pnl": {}, "awaiting_c": False, "pending_exit": "",
+        }
+        strat_grid.execute_grid_entries()
+        orders = [o for o in H["orders"] if o["comment"] == "GRID_RECOVERY_B"]
+        assert len(orders) == 1, H["orders"]
+        assert orders[0]["type"] == 1, orders[0]
+        assert 0.32 <= orders[0]["volume"] <= 0.33, orders[0]
+        assert any("state=AGAINST" in line for line in H["logs"]), H["logs"]
+    finally:
+        cleanup(path)
+
+
+def test_with_and_chop_skip_recovery():
+    for state, expected in (("WITH", "SKIP_WITH"), ("CHOP", "SKIP_CHOP")):
+        path = setup()
+        try:
+            H["m15"] = bars(state)
+            H["positions"] = [FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-54.0, time=1_699_999_000)]
+            H["tick"] = (1.09800, 1.09800)
+            strat_grid.execute_grid_entries()
+            assert not H["orders"], H["orders"]
+            assert any(expected in line for line in H["logs"]), H["logs"]
+        finally:
+            cleanup(path)
+
+
+def test_cap_fail_flattens_base():
+    path = setup()
+    try:
+        H["equity"] = H["balance"] = 1_000.0
+        H["m15"] = bars("AGAINST")
+        base = FakePosition(1, SYM, 0, 0.10, 1.10000, profit=-10.0, time=1_699_999_000)
+        H["positions"] = [base]
+        H["tick"] = (1.09800, 1.09800)
+        strat_grid.execute_grid_entries()
+        assert not H["orders"], H["orders"]
+        assert H["closes"] == [(1, "GRID_CAP_FAIL_FLATTEN")], H["closes"]
+        assert not H["positions"], H["positions"]
+    finally:
+        cleanup(path)
+
+
+def test_mixed_basket_be_exit_closes_every_leg():
+    path = setup()
+    try:
+        H["positions"] = [
+            FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-30.0, time=H["tick_time"] - 100, comment="GRID_BASE"),
+            FakePosition(2, SYM, 1, 0.33, 1.09800, profit=36.0, time=H["tick_time"], comment="GRID_RECOVERY_B"),
+        ]
+        strat_grid.manage_grid_positions()
+        assert sorted(H["closes"]) == [(1, "GRID_BE_RECOVERY"), (2, "GRID_BE_RECOVERY")], H["closes"]
+    finally:
+        cleanup(path)
+
+
+def test_equity_fuse_closes_basket():
+    path = setup()
+    try:
+        H["positions"] = [
+            FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-150.0, time=100, comment="GRID_BASE"),
+            FakePosition(2, SYM, 1, 0.33, 1.09800, profit=-60.0, time=200, comment="GRID_RECOVERY_B"),
+        ]
+        strat_grid._smart_state[SYM] = {
+            "base_ticket": 1, "base_equity": 10_000.0, "base_direction": "BUY",
+            "recovery_legs_opened": 1, "recovery_ticket": 2, "first_recovery_time": H["tick_time"],
+            "closed_leg_pnl": {}, "awaiting_c": False, "pending_exit": "",
+        }
+        strat_grid.manage_grid_positions()
+        assert sorted(H["closes"]) == [(1, "GRID_EQUITY_STOP"), (2, "GRID_EQUITY_STOP")], H["closes"]
+    finally:
+        cleanup(path)
+
+
+def test_adx_35_kills_even_if_recovery_is_green():
+    path = setup()
+    try:
+        H["adx"] = 35.0
+        H["positions"] = [
+            FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-10.0, time=100, comment="GRID_BASE"),
+            FakePosition(2, SYM, 1, 0.33, 1.09800, profit=20.0, time=200, comment="GRID_RECOVERY_B"),
+        ]
+        strat_grid.manage_grid_positions()
+        assert sorted(H["closes"]) == [(1, "GRID_KILL_ADX35"), (2, "GRID_KILL_ADX35")], H["closes"]
+    finally:
+        cleanup(path)
+
+
+def test_time_fuse_closes_recovery_basket():
+    path = setup()
+    try:
+        opened = H["tick_time"] - 24 * 3600
+        H["positions"] = [
+            FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-10.0, time=opened - 100, comment="GRID_BASE"),
+            FakePosition(2, SYM, 1, 0.33, 1.09800, profit=5.0, time=opened, comment="GRID_RECOVERY_B"),
+        ]
+        strat_grid._smart_state[SYM] = {
+            "base_ticket": 1, "base_equity": 10_000.0, "base_direction": "BUY",
+            "recovery_legs_opened": 1, "recovery_ticket": 2, "first_recovery_time": opened,
+            "closed_leg_pnl": {}, "awaiting_c": False, "pending_exit": "",
+        }
+        strat_grid.manage_grid_positions()
+        assert sorted(H["closes"]) == [(1, "GRID_TIME_STOP"), (2, "GRID_TIME_STOP")], H["closes"]
+    finally:
+        cleanup(path)
+
+
+def test_adx_32_denies_base():
+    path = setup()
+    try:
+        H["adx"] = 32.0
+        H["signals"] = {SYM: "BULLISH"}
+        strat_grid.execute_grid_entries()
+        assert not H["orders"], H["orders"]
+    finally:
+        cleanup(path)
+
+
+def test_adx_32_allows_against_recovery():
+    # Shares the full opposite-B exercise above; this name makes the ADX split explicit.
+    test_against_opens_opposite_b_at_adx_32()
+
+
+def test_c_closes_b_then_opens_recovery_sized_c():
+    path = setup()
+    try:
+        H["m15"] = bars("WITH")
+        base = FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-60.0, time=1_699_999_000, comment="GRID_BASE")
+        b_leg = FakePosition(2, SYM, 1, 0.33, 1.09800, profit=10.0, time=1_700_000_000, comment="GRID_RECOVERY_B")
+        H["positions"] = [base, b_leg]
+        H["tick"] = (1.09800, 1.09800)
+        strat_grid._smart_state[SYM] = {
+            "base_ticket": 1, "base_time": base.time, "base_direction": "BUY", "base_equity": 10_000.0,
+            "recovery_legs_opened": 1, "recovery_ticket": 2, "first_recovery_time": b_leg.time,
+            "closed_leg_pnl": {}, "awaiting_c": False, "pending_exit": "",
+        }
+        strat_grid.execute_grid_entries()
+        assert H["closes"] == [(2, "GRID_RECOVERY_FLIP_CLOSE_B")], H["closes"]
+        c_orders = [o for o in H["orders"] if o["comment"] == "GRID_RECOVERY_C"]
+        assert len(c_orders) == 1, H["orders"]
+        assert c_orders[0]["type"] == 0, c_orders[0]
+        assert c_orders[0]["volume"] <= 0.33, c_orders[0]
+        assert strat_grid._smart_state[SYM]["recovery_legs_opened"] == 2
+    finally:
+        cleanup(path)
+
+
+def test_legacy_mode_keeps_old_addon_callable():
+    path = setup()
+    try:
+        config.SMART_RECOVERY_V1 = False
+        H["positions"] = [FakePosition(1, SYM, 0, 0.20, 1.10000, profit=-40.0, time=1)]
+        H["tick"] = (1.09800, 1.09800)
+        strat_grid.execute_grid_entries()
+        assert any(o["comment"] == "GRID_ADDON" for o in H["orders"]), H["orders"]
+    finally:
+        cleanup(path)
+
+
+TESTS = [
+    test_config_and_base_sizing,
+    test_state_classifier_against_with_chop,
+    test_against_opens_opposite_b_at_adx_32,
+    test_with_and_chop_skip_recovery,
+    test_cap_fail_flattens_base,
+    test_mixed_basket_be_exit_closes_every_leg,
+    test_equity_fuse_closes_basket,
+    test_adx_35_kills_even_if_recovery_is_green,
+    test_time_fuse_closes_recovery_basket,
+    test_adx_32_denies_base,
+    test_adx_32_allows_against_recovery,
+    test_c_closes_b_then_opens_recovery_sized_c,
+    test_legacy_mode_keeps_old_addon_callable,
+]
+
+
+def main():
+    failures = []
+    for test in TESTS:
+        try:
+            test()
+            print(f"PASS  {test.__name__}")
+        except Exception as exc:  # noqa: BLE001 - show complete harness failures
+            failures.append((test.__name__, f"{type(exc).__name__}: {exc}"))
+            print(f"FAIL  {test.__name__}: {type(exc).__name__}: {exc}")
+    print(f"\n{len(TESTS) - len(failures)}/{len(TESTS)} smart recovery checks passed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

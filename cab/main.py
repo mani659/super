@@ -53,6 +53,20 @@ def main():
     logger.info("ONLINE | Multi-Regime Architecture Active | Inversion (9995551), Continuation (9995552), Grid (9995553)")
     if not config.ENABLE_CONTINUATION:
         logger.info("CONTINUATION ENTRIES DISABLED (post-gate plan 13 Sep 2026) | manage_continuation still active")
+    if getattr(config, "SMART_RECOVERY_V1", False):
+        logger.info(
+            "[POLICY] Smart Recovery v1.1 | BASE_RISK_FRAC=%s | "
+            "MULTI_LEG_TIME_STOP_ENABLED=%s | BASKET_PEAK_RETRACE_FRAC=%s | "
+            "LONE_BASE half@VWAP %.0f%% + trail (MFE %.2f, arm 1.0R) | "
+            "fuses: equity 2%% + ADX>=35 + cap-fail flatten"
+            % (
+                getattr(config, "BASE_RISK_FRAC", "?"),
+                getattr(config, "MULTI_LEG_TIME_STOP_ENABLED", "?"),
+                getattr(config, "BASKET_PEAK_RETRACE_FRAC", "?"),
+                getattr(config, "LONE_BASE_VWAP_PARTIAL_FRAC", 0) * 100,
+                getattr(config, "LONE_BASE_TRAIL_MFE_FRAC", "?"),
+            )
+        )
     
     # Startup grace: let the freshly-launched terminal finish syncing before trading.
     time.sleep(STARTUP_GRACE_SECONDS)

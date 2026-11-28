@@ -200,6 +200,9 @@ def execute_inversion_entries():
                 open_positions.setdefault(p.symbol, []).append(p)
 
     for sym in config.SYMBOLS:
+        if sym in config.RETIRED_SYMBOLS:
+            continue
+
         sym_info = mt5.symbol_info(sym)
         if sym_info is None or not sym_info.visible: 
             continue
