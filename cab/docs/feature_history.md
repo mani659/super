@@ -399,3 +399,40 @@ Code touched ONLY inside cab/: `config.py`, `strat_grid.py`, `test_smart_recover
   production log has no line after 20 Nov 23:28:14, so a start at 12:36 left a heartbeat and
   nothing else. Week 4 measures nothing until a human starts MT5 `Copy (2)` and the runner and
   sees a fresh `[POLICY]` line. Nothing was started or stopped this pass.
+
+## [v2.1.8] — 2026-11-28 D1 chop loss gate (−0.75R)
+
+**Classification:** design freeze + code (CAB standalone only). No change to the
+entry signal, recovery AGAINST rules, VWAP partial, trail formula, BASE_RISK_FRAC,
+ADX thresholds, retired universe or `ENABLE_CONTINUATION`.
+
+**Week Nov 22–28 evidence (fourth v1.1 measurement week):** `GRID_BE_RECOVERY` **0**
+again (recovery B still 0 live samples); the dominant loss was the oil `USOILm`
+ADX ≥ 35 kill at **−$1,128 (−1.69R)**. Oil's peak MFE was only **~0.21R**, so an
+early MFE-BE/trail arm would never have protected it; oil also never printed
+AGAINST (CHOP + SKIP_CHOP). Across the Nov 1–28 GRID partial→trail sample
+(33 winners), a −0.75R stop would have closed **0/33** — the chop gate is aimed
+at the ADX-kill tail, not at the scrape cohort.
+
+**Frozen rule (D1):** when the book is a lone `GRID_BASE`
+(`recovery_legs_opened == 0`, exactly one leg) and floating P/L ≤
+**−0.75 × stored entry `risk_amount`**, market-close the BASE with exit tag
+**`GRID_CHOP_LOSS_075R`**. Recovery books never reach the gate; their existing
+fuses are unchanged. Precedence: the ADX ≥ 35 full kill is evaluated first, so
+`GRID_KILL_ADX35` wins if both are true; otherwise D1, then the existing VWAP
+partial / trail path. If the stored `risk_amount` is missing, D1 skips with a
+throttled log — risk is never inferred from price/ATR.
+
+**Config:** `CHOP_LOSS_GATE_ENABLED = True`, `CHOP_LOSS_GATE_R = 0.75`.
+Startup proof extended to `… | CHOP_LOSS=0.75R`.
+
+**Tests:** `test_smart_recovery_v1.py` gains 7 D1 cases (fire at −0.75R, no fire
+at −0.74R, no fire with a recovery leg, flag off, missing risk safe, ADX-kill
+precedence, VWAP-partial unchanged) — **29/29** with the existing 22;
+`test_grid_recovery.py` **14/14**; `py_compile` clean.
+
+**Non-goals:** D2 early MFE BE/trail arm, D3 non-consecutive M15 AGAINST,
+D4 mixed-book ADX exception, multi_pair / Super. v1.2 remains P2.11 design-only.
+
+**Pre-D1 rollback ref:** `e72a922`. Design freeze:
+`cab/docs/d1_chop_loss_gate_design_freeze.md`.

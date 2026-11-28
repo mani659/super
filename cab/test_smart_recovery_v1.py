@@ -125,6 +125,7 @@ su_stub.snapshot_ltf_context = lambda *_args, **_kwargs: {}
 su_stub.calculate_dynamic_lot = _dynamic_lot
 
 metrics_stub = types.ModuleType("metrics")
+metrics_stub.trade_context = {}
 metrics_stub.register_trade_context = lambda **_kwargs: None
 metrics_stub.log_structural_flip = lambda ticket, **_kwargs: H["logs"].append(f"flip:{ticket}")
 
@@ -145,6 +146,7 @@ SYM = "EURUSDm"
 
 def setup():
     reset_state()
+    metrics_stub.trade_context.clear()
     H["symbols"] = {SYM: FakeSymInfo()}
     config.SYMBOLS = [SYM]
     config.RETIRED_SYMBOLS = []
@@ -615,6 +617,128 @@ def test_t12_smart_trail_log_throttled_by_m15_bar():
         cleanup(path)
 
 
+# ── D1 lone-BASE chop loss gate (freeze docs/d1_chop_loss_gate_design_freeze.md) ──
+
+def _set_entry_risk(ticket, amount):
+    metrics_stub.trade_context[int(ticket)] = {"risk_amount": float(amount)}
+
+
+def test_t13_chop_gate_fires_at_minus_075r():
+    # D1: floating == -0.75 x stored entry risk (100) -> full close, D1 tag.
+    path = setup()
+    try:
+        _fresh_lone_base(volume=0.20, profit=-75.0)
+        _set_entry_risk(1, 100.0)
+        H["tick"] = (1.09900, 1.09900)  # below VWAP target -> no partial
+        strat_grid.manage_grid_positions()
+        assert sorted(H["closes"]) == [(1, "GRID_CHOP_LOSS_075R")], H["closes"]
+        assert not H["positions"], H["positions"]
+        assert any("[SMART CHOP LOSS]" in m and "floating=$-75.00" in m
+                   for m in H["logs"]), H["logs"]
+    finally:
+        cleanup(path)
+
+
+def test_t14_chop_gate_does_not_fire_at_minus_074r():
+    # D1 boundary: -0.74R stays open (strictly worse than -0.75R is required).
+    path = setup()
+    try:
+        _fresh_lone_base(volume=0.20, profit=-74.0)
+        _set_entry_risk(1, 100.0)
+        H["tick"] = (1.09900, 1.09900)
+        strat_grid.manage_grid_positions()
+        assert not H["closes"], H["closes"]
+        assert H["positions"], H["positions"]
+        assert not [m for m in H["logs"] if "[SMART CHOP LOSS]" in m], H["logs"]
+    finally:
+        cleanup(path)
+
+
+def test_t15_chop_gate_skips_when_recovery_leg_open():
+    # D1 scope: a recovery book never reaches the gate; existing fuses only.
+    path = setup()
+    try:
+        H["positions"] = [
+            FakePosition(1, SYM, 0, 0.20, 1.10000, profit=-80.0,
+                         time=1_699_999_000, comment="GRID_BASE"),
+            FakePosition(2, SYM, 1, 0.10, 1.10100, profit=0.0,
+                         time=1_700_000_000, comment="GRID_RECOVERY_B"),
+        ]
+        strat_grid._smart_state[SYM] = {
+            "base_ticket": 1, "base_time": 1_699_999_000, "base_direction": "BUY",
+            "base_equity": 10_000.0, "recovery_legs_opened": 1, "recovery_ticket": 2,
+            "first_recovery_time": 1_700_000_000, "closed_leg_pnl": {},
+            "awaiting_c": False, "pending_exit": "",
+        }
+        _set_entry_risk(1, 100.0)
+        H["tick"] = (1.09900, 1.09900)
+        strat_grid.manage_grid_positions()
+        assert not [c for c in H["closes"] if c[1] == "GRID_CHOP_LOSS_075R"], H["closes"]
+        assert H["positions"], H["positions"]
+    finally:
+        cleanup(path)
+
+
+def test_t16_chop_gate_disabled_flag():
+    # D1 flag off -> no flatten even at -1.50R (above the 2% equity fuse).
+    path = setup()
+    try:
+        _fresh_lone_base(volume=0.20, profit=-150.0)
+        _set_entry_risk(1, 100.0)
+        config.CHOP_LOSS_GATE_ENABLED = False
+        H["tick"] = (1.09900, 1.09900)
+        strat_grid.manage_grid_positions()
+        assert not H["closes"], H["closes"]
+        assert H["positions"], H["positions"]
+    finally:
+        config.CHOP_LOSS_GATE_ENABLED = True
+        cleanup(path)
+
+
+def test_t17_chop_gate_missing_risk_skips_safely():
+    # D1 risk source missing -> no crash, no close, throttled skip log.
+    path = setup()
+    try:
+        _fresh_lone_base(volume=0.20, profit=-150.0)
+        H["tick"] = (1.09900, 1.09900)
+        strat_grid.manage_grid_positions()
+        assert not H["closes"], H["closes"]
+        assert H["positions"], H["positions"]
+        assert any("no stored entry risk_amount" in m for m in H["logs"]), H["logs"]
+    finally:
+        cleanup(path)
+
+
+def test_t18_adx_kill_precedes_chop_gate():
+    # Precedence: ADX >= 35 kill wins when both are true; D1 does not log.
+    path = setup()
+    try:
+        _fresh_lone_base(volume=0.20, profit=-150.0)
+        _set_entry_risk(1, 100.0)
+        H["adx"] = 36.0
+        H["tick"] = (1.09900, 1.09900)
+        strat_grid.manage_grid_positions()
+        assert sorted(H["closes"]) == [(1, "GRID_KILL_ADX35")], H["closes"]
+        assert not [m for m in H["logs"] if "[SMART CHOP LOSS]" in m], H["logs"]
+    finally:
+        cleanup(path)
+
+
+def test_t19_chop_gate_does_not_block_vwap_partial():
+    # Green path unchanged: VWAP partial still fires with risk context present.
+    path = setup()
+    try:
+        _fresh_lone_base(volume=0.20, profit=30.0)
+        _set_entry_risk(1, 100.0)
+        H["tick"] = (1.10120, 1.10120)
+        strat_grid.manage_grid_positions()
+        partials = [o for o in H["orders"] if o.get("comment") == "GRID_VWAP_PARTIAL"]
+        assert len(partials) == 1, H["orders"]
+        assert not H["closes"], H["closes"]
+    finally:
+        cleanup(path)
+
+
 TESTS = [
     test_config_and_base_sizing,
     test_state_classifier_against_with_chop,
@@ -637,6 +761,13 @@ TESTS = [
     test_t10_no_lone_base_rules_when_recovery_leg_open,
     test_t11_retire_log_throttled,
     test_t12_smart_trail_log_throttled_by_m15_bar,
+    test_t13_chop_gate_fires_at_minus_075r,
+    test_t14_chop_gate_does_not_fire_at_minus_074r,
+    test_t15_chop_gate_skips_when_recovery_leg_open,
+    test_t16_chop_gate_disabled_flag,
+    test_t17_chop_gate_missing_risk_skips_safely,
+    test_t18_adx_kill_precedes_chop_gate,
+    test_t19_chop_gate_does_not_block_vwap_partial,
     test_legacy_mode_keeps_old_addon_callable,
 ]
 

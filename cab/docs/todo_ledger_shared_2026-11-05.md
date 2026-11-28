@@ -7,10 +7,19 @@ partial line (partial-$) and a final line (remainder-$) per partial+trail cycle 
 
 ---
 
-## P1.1 — Smart Recovery v1.1 measurement (OPEN — carry to fourth week)
-**Status:** Weeks Nov 2–7, Nov 8–14 and Nov 15–21 measured + reconciled. v1.1 stays
-live UNCHANGED for the **fourth measurement week (Nov 22–28)**.
+## P1.1 — Smart Recovery v1.1 measurement + D1 (OPEN — week Nov 30–Dec 5)
+**Status:** Weeks Nov 2–7, Nov 8–14, Nov 15–21 and Nov 22–28 measured + reconciled.
+v1.1 recovery B / VWAP partial / trail stay unchanged. **D1 (lone-BASE −0.75R chop
+loss gate) is implemented and goes live for the week Nov 30–Dec 5** — the only
+code change. Freeze: `docs/d1_chop_loss_gate_design_freeze.md`; pre-D1 ref `e72a922`.
 
+- **Progress (28 Nov 2026, week 4):** `GRID_BE_RECOVERY` **0** again (recovery B
+  still **0 live samples**; no AGAINST B, CHOP + SKIP_CHOP). Dominant tail: oil
+  `USOILm` `GRID_KILL_ADX35` **−$1,128 (−1.69R)**; oil peak MFE ~0.21R, so an
+  early MFE-BE/trail arm would not have armed. Nov 1–28 partial→trail sample:
+  **33 winners; a −0.75R stop would have closed 0/33**; 4 ADX kills in the
+  sample. D1 frozen + implemented for week Nov 30–Dec 5 (ADX kill first, else
+  D1, else partial/trail; missing `risk_amount` → skip, never inferred).
 - **Progress (21 Nov 2026, week 3):** 14 closed lifecycles, statement net
   **+$1,641.24** (12W/2L) — Grid/SR **+$1,562.90** (10 closes, **10/10
   partial→trail**, partials $788.14 + remainders $774.76 = 50.4/49.6%);
@@ -66,9 +75,11 @@ live UNCHANGED for the **fourth measurement week (Nov 22–28)**.
   `GRID_BE_RECOVERY` whenever an AGAINST B appears; kill tails stay small (watch
   any repeat single kill > $150); no lower-TF expansion, no fluid-ADX live.
 
-## P2.11 — Smart Recovery v1.2 (DESIGN ONLY — DO NOT IMPLEMENT NEXT WEEK)
-**Status:** idea registered 7 Nov 2026. **Explicitly not to be implemented during
-the Nov 22-28 fourth measurement week, and not until BOTH gate conditions below hold.**
+## P2.11 — Smart Recovery v1.2 (DESIGN ONLY — DO NOT IMPLEMENT)
+**Status:** idea registered 7 Nov 2026. **Still design-only for Nov 30–Dec 5 and
+until BOTH gate conditions below hold.** D1 (lone-BASE −0.75R chop gate) is a
+separate, frozen patch and is **not** a v1.2 item; the v1.2 ideas (D2–D5, incl.
+the ADX kill by book shape) remain unimplemented.
 Gate (a) has had **0 qualifying observations in four measurement weeks** (wk3:
 0 AGAINST in 79 M15 evaluations, 0 recovery legs, 0 same-symbol overlaps).
 

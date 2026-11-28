@@ -2,6 +2,48 @@
 
 ---
 
+**Date of Handoff:** 28 Nov 2026
+**Current Phase:** **Smart Recovery v1.1 + D1 — lone-BASE chop loss gate at −0.75R.**
+D1 is the only code change; recovery B / VWAP partial / trail math unchanged.
+Live measurement week: **Nov 30–Dec 5**. Design freeze:
+`docs/d1_chop_loss_gate_design_freeze.md`.
+
+- **Pre-D1 rollback ref:** `e72a922` (`checkpoint(cab): pre-D1 v1.1 measurement
+  baseline 2026-11-28`). Local commits only — **push skipped by operator order**
+  after an HTTPS/TLS abort to `github.com`; no remote ref moved.
+- **Week Nov 22–28 (fourth v1.1 measurement week):** `GRID_BE_RECOVERY` **0**
+  (recovery B still **0 live samples**; no AGAINST B, CHOP + SKIP_CHOP). The
+  dominant tail was the oil `USOILm` `GRID_KILL_ADX35` at **−$1,128 (−1.69R)**.
+  Oil peak MFE was only **~0.21R**, so an early MFE-BE/trail arm would not have
+  armed. In the Nov 1–28 partial→trail sample (**33 winners**), a −0.75R stop
+  would have closed **0/33**; 4 ADX kills in the sample.
+- **D1 rule (frozen):** lone `GRID_BASE` only (`recovery_legs_opened == 0`,
+  exactly one leg). If floating P/L ≤ **−0.75 × stored entry `risk_amount`**
+  (`metrics.trade_context[ticket]["risk_amount"]`, the same unit used for R),
+  market-close the BASE with tag **`GRID_CHOP_LOSS_075R`**. Recovery books never
+  reach the gate. Missing `risk_amount` → skip with a throttled log; risk is
+  never inferred from price/ATR. Precedence: **ADX ≥ 35 kill first, else D1,
+  else VWAP partial / trail**.
+- **Code delta this pass:** `config.py` (`CHOP_LOSS_GATE_ENABLED = True`,
+  `CHOP_LOSS_GATE_R = 0.75`), `strat_grid.py` (gate + stored-risk resolution in
+  the lone-BASE path only), `main.py` (`[POLICY] … | CHOP_LOSS=0.75R`). No change
+  to recovery AGAINST consecutive-4, `BASE_RISK_FRAC = 0.25`, partial/trail
+  formulas, ADX thresholds, retired universe, `ENABLE_CONTINUATION`.
+  Tests: `test_smart_recovery_v1.py` **29/29** (7 new D1 cases),
+  `test_grid_recovery.py` **14/14**, `py_compile` clean.
+- **Unchanged / non-goals:** D2 early MFE BE/trail arm, D3 non-consecutive M15
+  AGAINST, D4 mixed-book ADX exception — all design-only; v1.2 remains P2.11
+  design-only; multi_pair and Super untouched.
+- **Runner:** **not started or restarted in this pass.** The operator restarts
+  the single CAB runner after reviewing the D1 commit and must confirm one
+  fresh `[POLICY] … CHOP_LOSS=0.75R` line before counting week Nov 30–Dec 5.
+- Week plan: `docs/next_week_plan_standalone.md`; D1 history entry:
+  `docs/feature_history.md` `[v2.1.8]`.
+
+---
+
+## Prior handoff (21 Nov 2026)
+
 **Date of Handoff:** 21 Nov 2026
 **Current Phase:** **Smart Recovery v1.1 — third measurement week Nov 15–21 COMPLETE (**+$1,641.24**, 14 closes, 0 ADX kills). v1.1 stays live unchanged; next week is the FOURTH pure measurement week, no changes.**
 

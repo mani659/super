@@ -1,52 +1,92 @@
 # Next Week Plan — CAB Standalone
-**From:** 1 Nov 2026 (updated 21 Nov 2026 after measurement week 3; prior versions 14 Nov / 7 Nov / 1 Nov / 17 Oct kept below)
-**Phase:** **v1.1 LIVE AND UNCHANGED (third measurement week Nov 15–21 done: +$1,641.24 / 14 closes, 0 ADX kills, 10/10 partial→trail). Next week = FOURTH pure measurement week under the same freeze. No mid-week redesign, no code changes.**
-The design (`docs/smart_recovery_v1_1_design_freeze.md`) is in code and confirmed live via the
-`[POLICY] Smart Recovery v1.1` line: `BASE_RISK_FRAC = 0.25`,
-`MULTI_LEG_TIME_STOP_ENABLED = False`, basket peak-retrace 0.40,
-lone-BASE 50%-at-VWAP + trail. Week Nov 15–21 scoreboard:
-`cab/docs/week_Nov15_21_v11_measurement.md` (v1.1 machinery OK at 10/10 cycles; green
-without an outlier, unlike week 2; no kills; recovery still untested —
-`GRID_BE_RECOVERY` 0 for a fourth week; edge NOT claimed).
+**From:** 28 Nov 2026 (prior versions 21 Nov / 14 Nov / 7 Nov / 1 Nov / 17 Oct kept below)
+**Phase:** **v1.1 + D1 measurement — week Nov 30–Dec 5.** D1 (lone-BASE chop loss
+gate at −0.75R) is the only code change this pass; v1.1 recovery B / VWAP partial /
+trail math are unchanged. **Not a pure freeze.**
+D1 design freeze: `docs/d1_chop_loss_gate_design_freeze.md`.
+Pre-D1 rollback ref: `e72a922`.
 
-## Week Nov 22–28: fourth pure v1.1 measurement week, unchanged
-- Success metrics identical to weeks 1–3:
-  - `GRID_VWAP_PARTIAL` / `GRID_TRAIL_EXIT` banking on lone BASE
-    (wk1 9/9 complete, wk2 1/1, **wk3 10/10**; partial/remainder split 50.4/49.6%).
-  - Kill tails stay small (`GRID_KILL_ADX35`; wk1 −$66.04 on 2 kills,
-    wk2 −$188.10 on 1 kill, **wk3 0 kills** — watch whether a >$150 single kill
-    returns after a clean week; one clean week is not a reduced tail).
-  - `GRID_BE_RECOVERY` when an AGAINST B finally appears (**0 four weeks running**,
-    0 AGAINST in 79 M15 evaluations, 0 same-symbol overlaps since 1 Nov;
-    the recovery path remains untested until then).
-  - Watch the trail's contribution: wk3 remainders exited 60–61 s after the partial
-    and beat the partial price in only 1 of 10 cycles (+$41.77 / 2.7% give-up vs a
-    full close at VWAP). Record it; **do not change the arming rule this week.**
-- **No lower-TF expansion. No fluid-ADX live. No v1.2 implementation**
-  (v1.2 is design-only, see `docs/todo_ledger_shared_2026-11-05.md` P2.11 and
-  `docs/smart_recovery_v1_2_design_notes.md`).
-- **No change to the ADX ≥ 35 kill behaviour this week** — including no
-  mixed-book exception in code; the live v1.1 kill is unchanged.
-- P&L accounting: quote per-ticket lifecycles from the statement; the statement
-  Positions row is the lifecycle total and the Deals rows carry the partial and
-  remainder separately. The runner logs a partial line (partial-$) and may log the
-  trail exit without a second profit line (remainder from the statement only) —
-  statement is the lifecycle authority, and log timestamps run 3 h ahead of
-  statement server time. Never quote statement-total deltas.
+## Week Nov 22–28 record (fourth v1.1 measurement week)
+- `GRID_BE_RECOVERY` **0** — recovery B still has **0 live samples**; no AGAINST
+  B printed (CHOP + SKIP_CHOP), so the recovery path remains untested, not passing.
+- Dominant tail: oil `USOILm` `GRID_KILL_ADX35` **−$1,128 (−1.69R)**. Oil's peak
+  MFE was only **~0.21R**, so an early MFE-BE/trail arm would not have armed.
+- Nov 1–28 GRID partial→trail sample: **33 winners; a −0.75R stop would have
+  closed 0/33**. D1 targets the ADX-kill tail, not the scrape cohort.
+- 4 ADX kills in that sample; the oil kill was the dominant one.
+- Full D1 evidence and rule: `docs/d1_chop_loss_gate_design_freeze.md`.
 
+## Live build (Nov 30–Dec 5)
 
-## Frozen design (v1.1) — call it after implementation
-- Throttle `[RETIRE]` / `[SMART ADDON SKIP]` / CHOP logs: per symbol per state change or per H4 bar.
+| Item | Setting |
+|------|---------|
+| Retired (no new entries) | GBPUSDm, USDJPYm, EURGBPm — `manage_*` still runs |
+| Active universe | EURUSDm, AUDNZDm, USOILm, BTCUSDm, ETHUSDm, XAGUSDm |
+| BASE risk | `BASE_RISK_FRAC = 0.25` of the 3% basket budget |
+| Lone-BASE exit | 50% at VWAP (`GRID_VWAP_PARTIAL`) + trail remainder (unchanged) |
+| **D1 chop gate** | **lone BASE floating ≤ −0.75 × stored entry risk → full close, `GRID_CHOP_LOSS_075R`** |
+| Recovery B | consecutive-4 M15 AGAINST only (unchanged) |
+| Basket exit | `GRID_BE_RECOVERY` / `GRID_BASKET_PEAK_RETRACE` (unchanged) |
+| Fuses | equity 2% + ADX ≥ 35 kill + cap-fail flatten (unchanged; **ADX first, else D1**) |
+| Continuation | OFF (`ENABLE_CONTINUATION = False`) |
+| Grid/Smart Recovery from multi_pair | **Not** copied either way |
+
+Startup proof (must appear on restart):
+
+```
+[POLICY] Smart Recovery v1.1 | BASE_RISK_FRAC=0.25 | MULTI_LEG_TIME_STOP_ENABLED=False | BASKET_PEAK_RETRACE_FRAC=0.4 | LONE_BASE half@VWAP 50% + trail (MFE 0.40, arm 1.0R) | fuses: equity 2% + ADX>=35 + cap-fail flatten | CHOP_LOSS=0.75R
+```
+
+D1 scope: only the lone-BASE path (`recovery_legs_opened == 0`, exactly one
+`GRID_BASE` leg). Recovery books never reach the gate. If the stored
+`risk_amount` is missing, D1 skips with a throttled log — risk is never inferred
+from price/ATR.
+
+## Scoreboard to track
+- `GRID_CHOP_LOSS_075R` count; for each: symbol, floating $, entry risk $, R,
+  hold time, and whether the ADX kill would have fired in the same cycle.
+- **Max Grid loss R** (success: no lone-BASE close materially worse than ~−0.75R).
+- Scrape cohort: partial→trail count and net; confirm D1 did not cut winners
+  (0/33 in the Nov 1–28 sample).
+- `GRID_KILL_ADX35`: count, $, R (W4: oil −$1,128 / −1.69R was the tail).
+- `GRID_BE_RECOVERY` count (still 0 live samples; recovery remains untested).
+- Post-gate running net since 13 Sep.
+
+## Success / kill (week Nov 30–Dec 5)
+- **Success:** no lone-BASE close materially worse than ~−0.75R; scrape cohort
+  still green; D1 never fires on a recovery book.
+- **Kill patch:** clear evidence D1 stops paths that would have scraped (revisit
+  the threshold) or an implementation defect. Revisit at week close only.
+
+## Non-goals (this week)
+- **D2** early MFE BE/trail arm; **D3** non-consecutive M15 AGAINST; **D4**
+  mixed-book ADX exception — all design-only.
+- v1.2 implementation (P2.11 is design-only, gates unchanged).
+- Copying multi_pair policy into CAB or vice versa; books stay separate.
+- Lower-TF expansion, fluid-ADX live, new magics, ZR.
+- No mid-week parameter edits, no re-tuning on a single trade.
+
+## Frozen v1.1 design (unchanged, for reference)
+- Throttle `[RETIRE]` / `[SMART ADDON SKIP]` / CHOP logs: per symbol per state
+  change or per H4 bar.
 - `BASE_RISK_FRAC = 0.25` (of 3% basket budget; was ~0.45).
-- Lone BASE: close 50% at VWAP touch, trail the rest (`BE + cost buffer` or `peak − 0.40 × peak MFE`); if VWAP never touched but MFE ≥ 1.0R, trail full remaining size.
-- Basket (BASE + recovery legs): primary `GRID_BE_RECOVERY` (BE + costs); secondary `GRID_BASKET_PEAK_RETRACE` (40% retrace from peak basket MFE).
-- Multi-leg time stop: OFF (`MULTI_LEG_TIME_STOP_ENABLED = False`) or 120h max — no-swap account.
-- Keep: 2% equity fuse, ADX ≥ 35 kill, cap-fail flatten, AGAINST-only M15 recovery B, retired universe, Cont OFF.
+- Lone BASE: close 50% at VWAP touch, trail the rest (`BE + cost buffer` or
+  `peak − 0.40 × peak MFE`); if VWAP never touched but MFE ≥ 1.0R, trail full
+  remaining size.
+- Basket (BASE + recovery legs): primary `GRID_BE_RECOVERY` (BE + costs);
+  secondary `GRID_BASKET_PEAK_RETRACE` (40% retrace from peak basket MFE).
+- Multi-leg time stop: OFF (`MULTI_LEG_TIME_STOP_ENABLED = False`) — no-swap
+  account.
+- Keep: 2% equity fuse, ADX ≥ 35 kill, cap-fail flatten, AGAINST-only M15
+  recovery B, retired universe, Cont OFF.
 
-## Live until implement — no silent code change in this doc pass
-- What runs if the bot is up right now is **still Smart Recovery v1** exactly as coded on 24 Oct (`SMART_RECOVERY_V1 = True`). This doc pass changed no `.py` file and no config default.
-- After implement: **one clean measurement week under the v1.1 freeze rules** — no mid-week redesign; features from §D/§E of the freeze doc are the scoreboard (trail path banked above VWAP, `GRID_BE_RECOVERY`/`GRID_BASKET_PEAK_RETRACE` present or time-stop dominance reduced, no basket loss > ~2% equity, readable logs).
-- Dual scoreboard vs `multi_pair` still compared at week close; books and policies remain separate (no cross-copy either way).
+## P&L accounting rule
+Quote per-ticket lifecycles from the statement; the statement Positions row is
+the lifecycle total and the Deals rows carry the partial and remainder
+separately. The runner logs a partial line (partial-$) and may log the trail exit
+without a second profit line (remainder from the statement only) — statement is
+the lifecycle authority, and log timestamps run **+3 h** ahead of statement
+server time. Never quote statement-total deltas.
 
 ## Prior plan (17 Oct 2026) — historical, for reference
 

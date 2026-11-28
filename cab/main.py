@@ -54,17 +54,22 @@ def main():
     if not config.ENABLE_CONTINUATION:
         logger.info("CONTINUATION ENTRIES DISABLED (post-gate plan 13 Sep 2026) | manage_continuation still active")
     if getattr(config, "SMART_RECOVERY_V1", False):
+        chop_loss = (
+            "%.2fR" % getattr(config, "CHOP_LOSS_GATE_R", 0.75)
+            if getattr(config, "CHOP_LOSS_GATE_ENABLED", False) else "off"
+        )
         logger.info(
             "[POLICY] Smart Recovery v1.1 | BASE_RISK_FRAC=%s | "
             "MULTI_LEG_TIME_STOP_ENABLED=%s | BASKET_PEAK_RETRACE_FRAC=%s | "
             "LONE_BASE half@VWAP %.0f%% + trail (MFE %.2f, arm 1.0R) | "
-            "fuses: equity 2%% + ADX>=35 + cap-fail flatten"
+            "fuses: equity 2%% + ADX>=35 + cap-fail flatten | CHOP_LOSS=%s"
             % (
                 getattr(config, "BASE_RISK_FRAC", "?"),
                 getattr(config, "MULTI_LEG_TIME_STOP_ENABLED", "?"),
                 getattr(config, "BASKET_PEAK_RETRACE_FRAC", "?"),
                 getattr(config, "LONE_BASE_VWAP_PARTIAL_FRAC", 0) * 100,
                 getattr(config, "LONE_BASE_TRAIL_MFE_FRAC", "?"),
+                chop_loss,
             )
         )
     

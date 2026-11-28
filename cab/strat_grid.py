@@ -7,6 +7,7 @@ import os
 import time
 from datetime import datetime
 import config
+import metrics
 from metrics import register_trade_context, log_structural_flip
 from shared_utils import (
     _get_filling_mode,
@@ -498,6 +499,67 @@ def _smart_partial_close(sym, pos, volume, reason="GRID_VWAP_PARTIAL"):
     return False
 
 
+def _smart_entry_risk(base, state=None):
+    """Stored entry risk_amount for a BASE ticket (same unit as R in metrics).
+
+    Resolution order: live `metrics.trade_context[ticket]["risk_amount"]`, then a
+    value cached on the smart state from an earlier cycle. Never inferred from
+    price/ATR. A successful read is cached so a restart that loses the live
+    context can still gate the ticket it already saw.
+    """
+    risk = 0.0
+    try:
+        ctx = metrics.trade_context.get(int(base.ticket), {})
+        risk = float(ctx.get("risk_amount", 0.0) or 0.0)
+    except Exception:
+        risk = 0.0
+    if risk <= 0 and state is not None:
+        try:
+            risk = float(state.get("base_risk_amount", 0.0) or 0.0)
+        except Exception:
+            risk = 0.0
+    if risk > 0 and state is not None and not state.get("base_risk_amount"):
+        state["base_risk_amount"] = risk
+        _save_smart_state()
+    return risk if risk > 0 else 0.0
+
+
+def _smart_chop_loss_gate(sym, basket, state, cycle_pnl):
+    """D1 (freeze 2026-11-28): flatten a lone BASE at -0.75 x stored entry risk.
+
+    Scope: called only from `_smart_lone_base_manage`, i.e. exactly one GRID_BASE
+    leg and no recovery leg has ever opened in this cycle. Recovery books never
+    reach this function, so their existing fuses are untouched.
+
+    Precedence: the ADX >= 35 kill is evaluated earlier in `_smart_exit_reason`,
+    so if both are true the `GRID_KILL_ADX35` tag wins and this gate never runs
+    that cycle. Otherwise D1 runs before the VWAP partial / trail path.
+
+    Missing risk: skip with a throttled log; risk is never inferred from price.
+    """
+    if not getattr(config, "CHOP_LOSS_GATE_ENABLED", False):
+        return False
+    base = basket[0]
+    risk = _smart_entry_risk(base, state)
+    if risk <= 0:
+        if _log_throttled_ok(sym, "CHOP_NO_RISK", "chop", _m15_closed_bar_id(sym)):
+            logger.info(
+                f"[SMART CHOP LOSS] {sym} skipped — no stored entry risk_amount "
+                f"for ticket #{base.ticket}; D1 cannot size -0.75R"
+            )
+        return False
+    gate_r = float(getattr(config, "CHOP_LOSS_GATE_R", 0.75))
+    threshold = -gate_r * risk
+    if cycle_pnl > threshold:
+        return False
+    logger.info(
+        f"[SMART CHOP LOSS] {sym} floating=${cycle_pnl:.2f} risk=${risk:.2f} "
+        f"threshold=${threshold:.2f} (-{gate_r:g}R) — flatten"
+    )
+    _smart_close_basket(sym, basket, "GRID_CHOP_LOSS_075R", state)
+    return True
+
+
 def _smart_lone_base_manage(sym, basket, state, cycle_pnl, at_vwap, sym_info, atr, adx):
     """v1.1 freeze §B3 — lone-BASE exit (exactly one leg, no recovery leg has ever
     opened in this cycle: state['lone_base'] is only maintained then).
@@ -517,6 +579,8 @@ def _smart_lone_base_manage(sym, basket, state, cycle_pnl, at_vwap, sym_info, at
     with GRID_VWAP_TARGET instead — never leave an unfillable remainder.
     """
     base = basket[0]
+    if _smart_chop_loss_gate(sym, basket, state, cycle_pnl):
+        return
     step = float(sym_info.volume_step) if sym_info.volume_step > 0 else 0.01
     total_volume = float(base.volume)
     lone = state.setdefault("lone_base", {})

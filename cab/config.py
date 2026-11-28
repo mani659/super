@@ -63,6 +63,16 @@ LONE_BASE_VWAP_PARTIAL_FRAC = 0.50
 LONE_BASE_TRAIL_MFE_FRAC = 0.40
 LONE_BASE_TRAIL_ARM_R = 1.0
 
+# ── D1 — lone-BASE chop loss gate (design freeze docs/d1_chop_loss_gate_design_freeze.md) ──
+# Flatten a lone GRID_BASE (no recovery leg ever opened) when its floating P/L
+# reaches -0.75 x the stored entry risk_amount. Caps the chop tail the ADX >= 35
+# kill cannot see (oil 22-28 Nov: peak MFE ~0.21R, kill at -1.69R). The risk unit
+# is metrics.trade_context[ticket]["risk_amount"] (the same unit used for R); if
+# it is missing the gate skips — risk is never inferred from price/ATR.
+# Recovery books keep their existing fuses; this gate never runs on them.
+CHOP_LOSS_GATE_ENABLED = True
+CHOP_LOSS_GATE_R = 0.75
+
 # ── REAPER bailout tuning (fix-reaper-scale) ─────────────────────────────────
 # The REAPER closes a losing trade (-0.5R) when the last closed H1 bar shows a
 # reversal body. That body was being compared against the M15 ATR — a unit
