@@ -409,3 +409,39 @@ RISK_OFF filter, loss caps, MAGIC_NUMBER, order-request shape. No early-flatten 
 **References:** `docs/week_Nov15_21_multipair_summary.md`,
 `docs/next_week_plan_multipair.md`, `docs/session_handoff.md`, and the CAB twin week
 `cab/docs/week_Nov15_21_v11_measurement.md`.
+
+## v18.14 - Competition Week 6 result + policy retain (29 Nov 2026)
+
+**Classification:** Documentation / observation. **No code or policy change this pass.**
+Zero `.py` mtime or hash changes.
+
+**Week 6 result (22 - 28 Nov, ledger):** 38 closes, net **-$257.02**, WR 52.6%
+(20W/18L). BE_Hit split: 20 True / **+$398.77** vs 18 False / **-$655.79**. Exit mix:
+BROKER_SL 9 (**-$483.05**, 7 at -1.00R, 2 at ~-0.50R), BROKER_TP 14 (+$223.78),
+H1_STRUCT_BREACH 8 (+$106.74), OPP_H4_SIGNAL 7 (-$104.49). GBPUSDm and XAUUSDm had
+zero closes - pause held a **sixth** consecutive week. Half-risk: USTECm **+$60.49**
+with **0 BE_False** (3 closes, avg risk $38.70 vs $76.69 pre-W6); EURGBPm **-$39.46**
+with 4 BE_False **-$121.10** (6 closes, avg risk $46.47 vs $85.46); USOILm -$8.83.
+Broad red week: 6 of 9 symbols negative, worst AUDNZDm -$133.61, best EURUSDm +$99.00
+(ex-best -$356.02). Ledger export ends **27 Nov**; statement stamp 2026.11.28 12:43
+cross-checks **-$257.40** ($0.38 commission/swap gap). Post-gate running net since
+13 Sep: **+$926.25** (n=414). No edge read in either direction.
+
+**Decision - retain Competition W6 policy through ~Dec 5 / next weekend close:**
+- `PAUSED_SYMBOLS` unchanged: `["GBPUSDm", "XAUUSDm"]`.
+- `RISK_MULTIPLIER` unchanged: `{"USOILm": 0.5, "USTECm": 0.5, "EURGBPm": 0.5}`.
+- No new pauses or half-risk names mid-week; all other rules frozen.
+- Rationale: one week of half-risk evidence is not a verdict (USTEC improved,
+  EURGBP contained not cured); the GBP/XAU pause still holds; two soft-red weeks
+  (W5 -$329.79, W6 -$257.02) do not justify mid-sample churn while CAB runs D1
+  separately. Kill/pause is **end-of-week only**: if a half-risk name still
+  dominates BE_False (worse than -$150, or top-2 BE_False drag in a red week), the
+  next step is a **named full pause**, not another re-size.
+
+**Unchanged:** entry signal, SL distance, BE/LOCK manage, spread gate, RISK_OFF
+filter, loss caps, magic, order-request shape. No CAB D1/CHOP_LOSS or Smart
+Recovery copy.
+
+**References:** `docs/week_Nov22_28_multipair_summary.md`,
+`docs/next_week_plan_multipair.md`, `docs/session_handoff.md`, and the CAB twin
+`cab/docs/d1_chop_loss_gate_design_freeze.md`.

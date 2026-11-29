@@ -2,6 +2,54 @@
 
 ---
 
+**Date of Handoff:** 29 Nov 2026
+**Current Phase:** **Competition W6 policy retained — measurement week to ~Dec 5 /
+next weekend close.** No code change this pass. GBPUSDm + XAUUSDm stay paused;
+USOILm + USTECm + EURGBPm stay at ×0.5; everything else frozen.
+
+- **W6 result (22–28 Nov, ledger): n=38, net −$257.02, WR 52.6%** (20W/18L),
+  BE True **+$398.77** / BE False **−$655.79**. Exits: BROKER_SL 9 (**−$483.05**,
+  7 at −1.00R), BROKER_TP 14 (+$223.78), H1_STRUCT 8 (+$106.74), OPP_H4 7
+  (−$104.49). GBP/XAU **0 closes (6th week)**; USTEC ×0.5 **+$60.49** with
+  **0 BE_False**; EURGBP ×0.5 −$39.46 (4 BE_False −$121.10); USOIL ×0.5 −$8.83.
+  Ledger export ends **27 Nov**; statement stamp 2026.11.28 12:43 cross-checks
+  **−$257.40** ($0.38 commission/swap gap). Broad red week: 6/9 symbols negative,
+  worst AUDNZDm −$133.61; best EURUSDm +$99.00. Post-gate n=414 **+$926.25**.
+- **Retain decision (owner/architect, 29 Nov):** one week of half-risk evidence is
+  not a verdict (USTEC improved, EURGBP contained not cured); the GBP/XAU pause
+  still holds; two soft-red weeks (W5 −$329.79, W6 −$257.02) do not justify
+  mid-sample churn while CAB runs D1 separately. Kill/pause is **end-of-week
+  only**.
+- **Live constants (unchanged):** `PAUSED_SYMBOLS = ["GBPUSDm", "XAUUSDm"]`;
+  `RISK_MULTIPLIER = {"USOILm": 0.5, "USTECm": 0.5, "EURGBPm": 0.5}`. Startup
+  proof unchanged:
+  `[POLICY] Competition W6 | paused=GBPUSDm,XAUUSDm | half-risk=USOILm,USTECm,EURGBPm x0.5`
+- **No code / config / test change this pass.** Docs only; zero `.py` mtime or
+  hash changes. Signal, SL distance, BE/LOCK manage, spread gate, RISK_OFF
+  filter, loss caps, magic and order shape untouched.
+- **End-of-week kill candidate only:** if a half-risk name still dominates
+  BE_False (worse than −$150, or top-2 BE_False drag in a red week) → **named
+  full pause next cycle**, not another re-size this week; no mid-week change.
+- Week summary: `docs/week_Nov22_28_multipair_summary.md`. Week plan:
+  `docs/next_week_plan_multipair.md`. History: `docs/feature_history.md` v18.14.
+- **Dual book:** CAB ran v1.1 in the same calendar (oil `USOILm` ADX kill
+  **−$1,128 / −1.69R** was the tail, `GRID_BE_RECOVERY` 0) and **D1 (−0.75R
+  lone-BASE chop gate) goes live 29 Nov**. multi_pair has **no D1**, no CAB Smart
+  Recovery and no CHOP_LOSS; books stay separate, no cross-copy.
+
+### Dual scoreboard — same calendar
+
+| Book | Window | Note |
+|---|---|---|
+| multi_pair (this) | W6, 38 closes, **−$257.02** | BE_False 18 / −$655.79; USTEC +$60 at half size, EURGBP still negative |
+| CAB standalone | v1.1, then D1 from 29 Nov | oil ADX kill −$1,128 / −1.69R; `GRID_BE_RECOVERY` 0; D1 live next week |
+
+Both books: edge not claimed; the standing outlier rule applies.
+
+---
+
+## Prior handoff (21 Nov 2026)
+
 **Date of Handoff:** 21 Nov 2026
 **Current Phase:** **Competition Week 6 — LIVE half-risk expansion** (owner-named universe/risk pass, **not** a pure freeze). Code changed this pass: USTECm + EURGBPm join USOILm at ×0.5; GBPUSDm/XAUUSDm stay paused; everything else unchanged.
 
