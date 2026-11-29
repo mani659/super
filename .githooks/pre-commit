@@ -1,0 +1,3 @@
+#!/bin/sh
+# Git hook shim: run the credential scanner with the local Python.
+exec python "$(dirname "$0")/pre_commit_secret_scan.py"
