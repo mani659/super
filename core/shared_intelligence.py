@@ -15,6 +15,9 @@ from mt5_gateway import MT5Gateway
 
 logger = logging.getLogger("MarketPulseEngine")
 
+# Pre-W13 (Oct 11 2026): first-publish tracking for the INFO->DEBUG noise cut.
+_PUBLISHED_ONCE = set()
+
 class MarketPulseEngine:
     """
     Centralized calculation engine for Layer 0 facts.
@@ -136,7 +139,15 @@ class MarketPulseEngine:
             current_spread=current_spread,
             normal_spread=normal_spread
         )
-        logger.info(f"MarketPulseEngine published {symbol} {tf_str} state")
+        # Pre-W13 noise cut (Oct 11 2026): this line was ~42.5% of log bytes.
+        # INFO only the FIRST time per (symbol, timeframe) after startup,
+        # DEBUG afterwards. No calculation or publish call touched.
+        _pub_key = (symbol, tf_str)
+        if _pub_key not in _PUBLISHED_ONCE:
+            _PUBLISHED_ONCE.add(_pub_key)
+            logger.info(f"MarketPulseEngine published {symbol} {tf_str} state")
+        else:
+            logger.debug(f"MarketPulseEngine published {symbol} {tf_str} state")
 
     def _percentile_rank(self, series: pd.Series, value: float) -> int:
         arr = series.dropna().values

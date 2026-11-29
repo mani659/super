@@ -63,6 +63,59 @@ def find_rotations(basepath: str):
             paths.append(p)
     return paths
 
+# Pre-W13 (Oct 11 2026): overridable logs dir + freshness guard so a stale
+# extract can never look valid. Logging/output behaviour otherwise unchanged.
+LOGS_DIR = "logs"
+
+
+def LP(*parts: str) -> str:
+    """Join a log path under the configured logs dir."""
+    return os.path.join(LOGS_DIR, *parts)
+
+
+def find_here_or_root(name: str):
+    """find_rotations under LOGS_DIR, falling back to the launch dir.
+
+    Pre-lock fix (Oct 12 2026): when the file exists in BOTH places, return
+    the side whose newest rotation has the newer mtime, and print which was
+    chosen. (Live writers use root-relative paths, so logs/ copies can be
+    frozen duplicates.) Applies to unified_session_log.csv, sniper_brain.log
+    and sniper_v51_live_audit.csv."""
+    live = find_rotations(os.path.join(LOGS_DIR, name))
+    root = find_rotations(name)
+
+    def _newest(paths):
+        try:
+            return max(os.path.getmtime(p) for p in paths)
+        except Exception:
+            return -1.0
+
+    if live and root:
+        if _newest(root) > _newest(live):
+            print(f"  [path] {name}: root copy is newer — using launch dir "
+                  f"(logs/ copy is stale)")
+            return root
+        print(f"  [path] {name}: {LOGS_DIR}/ copy is newer — using it")
+    if live:
+        return live
+    return root
+
+
+def source_span(paths):
+    """(first_ts, last_ts, n_lines) over timestamped lines. None when empty."""
+    first = last = None
+    n = 0
+    for line in iter_lines(paths):
+        ts = line_ts(line)
+        if ts is None:
+            continue
+        n += 1
+        if first is None or ts < first:
+            first = ts
+        if last is None or ts > last:
+            last = ts
+    return first, last, n
+
 def iter_lines(paths):
     for p in paths:
         try:
@@ -137,12 +190,11 @@ BRAIN_PATTERNS = {
 }
 
 def process_brain_log(cutoff, outdir):
-    paths = (find_rotations("logs/sniper_brain.log") +
-             find_rotations("sniper_brain.log"))
+    paths = find_here_or_root("sniper_brain.log")
     paths = list(dict.fromkeys(paths))  # deduplicate
 
     if not paths:
-        return None, ["sniper_brain.log not found (checked logs/ and root)"]
+        return None, [f"sniper_brain.log not found (checked {LOGS_DIR}/ and root)"]
 
     counts = Counter()
     grid_tp_r, grid_stop_r, protector_r, trend_gone_r = [], [], [], []
@@ -211,7 +263,7 @@ def process_brain_log(cutoff, outdir):
 # ──────────────────────────────────────────────────────────────────────────────
 
 def process_unified_session(cutoff, outdir):
-    paths = find_rotations("unified_session_log.csv")
+    paths = find_here_or_root("unified_session_log.csv")
     if not paths:
         return None, ["unified_session_log.csv not found"]
 
@@ -281,7 +333,7 @@ def process_unified_session(cutoff, outdir):
 # ──────────────────────────────────────────────────────────────────────────────
 
 def process_ghost_audit(cutoff, outdir):
-    paths = find_rotations("sniper_v51_live_audit.csv")
+    paths = find_here_or_root("sniper_v51_live_audit.csv")
     if not paths:
         return None, ["sniper_v51_live_audit.csv not found"]
 
@@ -346,7 +398,7 @@ def process_ghost_audit(cutoff, outdir):
 # ──────────────────────────────────────────────────────────────────────────────
 
 def process_ghost_conviction(cutoff, outdir):
-    paths = find_rotations("sniper_conviction_log.csv")
+    paths = find_here_or_root("sniper_conviction_log.csv")
     if not paths:
         return None, ["sniper_conviction_log.csv not found"]
 
@@ -411,10 +463,10 @@ CAB_PATTERNS = {
 }
 
 def process_cab_log(cutoff, outdir):
-    paths = find_rotations("logs/cab_watcher.log")
-    paths = list(dict.fromkeys(paths))
+    paths = find_rotations(LP("cab_watcher.log"))
+
     if not paths:
-        return None, ["logs/cab_watcher.log not found"]
+        return None, [f"{LP('cab_watcher.log')} not found"]
 
     counts   = Counter()
     reaper_r = []
@@ -482,9 +534,9 @@ ST_PATTERNS = {
 ST_CLOSE_R = re.compile(r"R=([+-]?[\d.]+) \| SI@close=")
 
 def process_supertrend(cutoff, outdir):
-    files = sorted(glob.glob("logs/supertrend_*.log"))
+    files = sorted(glob.glob(LP("supertrend_*.log")))
     if not files:
-        return None, ["logs/supertrend_*.log not found"]
+        return None, [f"{LP('supertrend_*.log')} not found"]
 
     per_sym = {}
     for path in files:
@@ -542,10 +594,10 @@ RUNNER_PATTERNS = {
 }
 
 def process_runner_health(cutoff, outdir):
-    paths = find_rotations("logs/unified_runner.log")
-    if not paths:
-        return None, ["logs/unified_runner.log not found"]
+    paths = find_rotations(LP("unified_runner.log"))
 
+    if not paths:
+        return None, [f"{LP('unified_runner.log')} not found"]
     counts = Counter()
     first_hb = last_hb = None
     start_times = []
@@ -591,13 +643,19 @@ def main():
     ap = argparse.ArgumentParser(description="Extract and summarise bot logs for review")
     ap.add_argument("--days", type=int, default=7, help="Trailing days to include (default 7)")
     ap.add_argument("--out",  default="log_extract", help="Output folder name")
+    ap.add_argument("--logs-dir", default="logs",
+                    help="Folder holding the live logs (default logs/)")
     args = ap.parse_args()
+
+    global LOGS_DIR
+    LOGS_DIR = args.logs_dir
 
     cutoff = datetime.now() - timedelta(days=args.days)
     outdir = args.out
     os.makedirs(outdir, exist_ok=True)
 
     print(f"Extracting last {args.days} days (cutoff: {cutoff:%Y-%m-%d %H:%M})")
+    print(f"Logs dir (resolved): {os.path.abspath(LOGS_DIR)}")
     print(f"Output: {outdir}/\n")
 
     missing = []
@@ -637,10 +695,58 @@ def main():
                   f, indent=2, default=str)
 
     # ── human summary.md ──────────────────────────────────────────────────
+    # Pre-W13 freshness guard: per-source first/last timestamps + span, with a
+    # prominent STALE/INCOMPLETE block at the TOP so a stale extract can never
+    # look valid. Read-only w.r.t. live logs; existing outputs untouched.
+    _now = datetime.now()
+    _sources = [
+        ("brain", find_here_or_root("sniper_brain.log")),
+        ("session", find_here_or_root("unified_session_log.csv")),
+        ("ghost_audit", find_here_or_root("sniper_v51_live_audit.csv")),
+        ("ghost_conviction", find_here_or_root("sniper_conviction_log.csv")),
+        ("cab", find_rotations(LP("cab_watcher.log"))),
+        ("supertrend", sorted(glob.glob(LP("supertrend_*.log")))),
+        ("runner", find_rotations(LP("unified_runner.log"))),
+    ]
+    _span_lines = []
+    _stale_flags = []
+    for _name, _paths in _sources:
+        _paths = list(dict.fromkeys(_paths))
+        _first, _last, _n = source_span(_paths)
+        if _first is None:
+            _span_lines.append(f"- {_name}: NO timestamped lines "
+                               f"({len(_paths)} file(s))")
+            _stale_flags.append(f"{_name}: no data")
+            continue
+        _span_h = (_last - _first).total_seconds() / 3600.0
+        _age_h = (_now - _last).total_seconds() / 3600.0
+        _span_lines.append(
+            f"- {_name}: {len(_paths)} file(s), {_n:,} ts-lines, "
+            f"first {_first:%Y-%m-%d %H:%M}, last {_last:%Y-%m-%d %H:%M}, "
+            f"span {_span_h:.1f}h, age {_age_h:.1f}h")
+        if _age_h > 24:
+            _stale_flags.append(
+                f"{_name}: last data {_age_h:.1f}h old (>24h)")
+        if _span_h < args.days * 24 - 1:
+            _stale_flags.append(
+                f"{_name}: span {_span_h:.1f}h < requested {args.days}d")
     with open(os.path.join(outdir,"summary.md"),"w",encoding="utf-8") as f:
         f.write(f"# Bot log extract — trailing {args.days} days\n")
         f.write(f"Generated: {datetime.now():%Y-%m-%d %H:%M:%S}\n")
-        f.write(f"Cutoff: {cutoff:%Y-%m-%d %H:%M:%S}\n\n")
+        f.write(f"Cutoff: {cutoff:%Y-%m-%d %H:%M:%S}\n")
+        f.write(f"Logs dir: {os.path.abspath(LOGS_DIR)}\n\n")
+        f.write("## Log freshness (pre-W13 guard)\n")
+        for _ln in _span_lines:
+            f.write(_ln + "\n")
+        f.write("\n")
+        if _stale_flags:
+            f.write("```\n")
+            f.write("!!! STALE/INCOMPLETE LOGS — do not treat as a full window !!!\n")
+            for _fl in _stale_flags:
+                f.write(f"- {_fl}\n")
+            f.write("```\n\n")
+        else:
+            f.write("Freshness: OK — all sources cover the requested window.\n\n")
 
         if missing:
             f.write("## Files not found\n")

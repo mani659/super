@@ -1,0 +1,67 @@
+{
+ "20261017.log": {
+  "file": "20261017.log",
+  "first_ts": "01:27:15.312",
+  "last_ts": "20:49:42.414",
+  "terminal_starts": [
+   "OO\t0\t12:10:09.995\tTerminal\tMetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd",
+   "IJ\t0\t18:56:09.100\tTerminal\tMetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd",
+   "FP\t0\t20:49:42.413\tTerminal\tMetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd"
+  ],
+  "stop_like_lines": []
+ },
+ "20261018.log": {
+  "file": "20261018.log",
+  "first_ts": "00:27:10.418",
+  "last_ts": "00:27:10.743",
+  "terminal_starts": [],
+  "stop_like_lines": []
+ },
+ "20261019.log": {
+  "file": "20261019.log",
+  "first_ts": "00:21:40.955",
+  "last_ts": "00:21:40.956",
+  "terminal_starts": [
+   "QL\t0\t00:21:40.955\tTerminal\tMetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd"
+  ],
+  "stop_like_lines": []
+ },
+ "20261020.log": {
+  "file": "20261020.log",
+  "first_ts": null,
+  "last_ts": null,
+  "terminal_starts": [],
+  "stop_like_lines": []
+ },
+ "20261021.log": {
+  "file": "20261021.log",
+  "first_ts": null,
+  "last_ts": null,
+  "terminal_starts": [],
+  "stop_like_lines": []
+ },
+ "20261022.log": {
+  "file": "20261022.log",
+  "first_ts": null,
+  "last_ts": null,
+  "terminal_starts": [],
+  "stop_like_lines": []
+ },
+ "20261023.log": {
+  "file": "20261023.log",
+  "first_ts": null,
+  "last_ts": null,
+  "terminal_starts": [],
+  "stop_like_lines": []
+ },
+ "20261024.log": {
+  "file": "20261024.log",
+  "first_ts": "10:14:29.785",
+  "last_ts": "22:52:07.854",
+  "terminal_starts": [
+   "KS\t0\t14:58:12.917\tTerminal\tMetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd",
+   "RP\t0\t14:58:27.398\tTerminal\tMetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd"
+  ],
+  "stop_like_lines": []
+ }
+}

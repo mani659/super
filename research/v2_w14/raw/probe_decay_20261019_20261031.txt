@@ -1,0 +1,58 @@
+====================================================================================================
+DECAYING_TIMEOUT PROBE - V2 SuperTrend, closes 2026-10-19 .. 2026-10-31 UTC
+Price path rebuilt from logs/supertrend_<SYM>.log CYCLE lines (V1 runner, alive 100% of the week).
+No MT5 call. R basis = |entry - initial_sl| from v2_trade_ledger.jsonl.
+====================================================================================================
+
+
+1. COHORT SHAPE  (n=65 of 112 ST closes)
+   net +34.05 | mean +0.524 | WR 50.8% | ex-top-3 -2.38
+   side: {'BUY': 63, 'SELL': 2} | symbol: {'BTCUSDm': 7, 'XAGUSDm': 5, 'XAUUSDm': 3, 'AUDNZDm': 11, 'USOILm': 16, 'GBPUSDm': 6, 'ETHUSDm': 8, 'EURUSDm': 5, 'USDJPYm': 2, 'EURGBPm': 2}
+   hold h: min 1.00 | median 1.08 | max 4.71
+   share of hold times inside 0.95-1.30 h: 74%  (the 2-bar fingerprint of tolerance=1 on M30)
+   realized R: mean +0.143 | median +0.015 | min -0.67 | max +1.92
+   R>0 share 51%
+
+2. COUNTERFACTUAL: hold vs exit-at-decay  (n=65 priced)
+   symbol   n     realized +30m     +1h      +2h      +4h      hold/stop stop hit <4h
+   AUDNZDm  11      -0.041   +0.035   -0.062   -0.108   -0.235   -0.143 3/11
+   BTCUSDm  7       +0.292   +0.158   +0.226   +0.063   -0.242   +0.031 4/7
+   ETHUSDm  8       +0.158   +0.016   +0.063   +0.020   -0.299   -0.192 4/8
+   EURGBPm  2       +0.661   -0.072   -0.389   -0.654   -1.585   -1.000 2/2
+   EURUSDm  5       -0.015   +0.089   -0.235   +0.079   +0.402   -0.419 3/5
+   GBPUSDm  6       +0.455   +0.371   -0.094   -0.648   -0.115   +0.203 2/6
+   USDJPYm  2       -0.243   +0.146   -0.233   -0.460   -0.169   -0.039 1/2
+   USOILm   16      +0.197   +0.228   +0.121   +0.179   -0.055   -0.204 8/16
+   XAGUSDm  5       +0.058   +0.411   +0.223   +0.036   +0.079   +0.134 2/5
+   XAUUSDm  3       -0.213   -0.214   -0.609   -0.736   -0.661   -0.581 2/3
+   ALL      65      +0.141   +0.146   -0.006   -0.084   -0.174   -0.157 31/65
+
+3. DELTA (hold - realized), same trades, mean R per trade
+   +30m MTM         delta  +0.005 R  (hold better on 33/65)  sd 0.47  t +0.09
+   +1h MTM          delta  -0.146 R  (hold better on 30/65)  sd 0.62  t -1.92
+   +2h MTM          delta  -0.225 R  (hold better on 24/65)  sd 0.85  t -2.14
+   +4h MTM          delta  -0.315 R  (hold better on 29/65)  sd 1.19  t -2.14
+   hold to SL / +4h delta  -0.298 R  (hold better on 22/65)  sd 0.91  t -2.64
+
+4. THE TWO SUB-POPULATIONS (what the exit is actually buying)
+   stop would have been hit inside 4 h : n=31  realized -0.033 R  hold -1.000 R  delta -0.967
+   stop not hit inside 4 h            : n=34  realized +0.299 R  hold +0.612 R  delta +0.313
+   => the decay exit is PROTECTIVE (it avoids stops more than it costs upside)
+
+5. CONTROL: the rest of the ST book the same week (not decay-exited)
+   n=47  net -123.90  mean -2.636  WR 6.4%
+   exits: {'DEAD': 5, '[sl 98.44700]': 1, '[sl 98.21000]': 1, '[sl 98.31700]': 1, '[sl 57.76500]': 1, '[sl 1.12387]': 1, '[sl 158.28600]': 1, '[sl 4124.45500]': 1, '[sl 1.12253]': 2, '[sl 2472.23000]': 1, '[sl 83305.27000]': 1, '[sl 158.174]': 1, '[sl 2396.44000]': 1, '[sl 81539.01]': 1, '[sl 2408.60000]': 5, '[sl 2408.60]': 4, '[sl 0.83876]': 1, '[sl 0.83870]': 1, '[sl 0.83871]': 1, '[sl 0.83811]': 1, '[sl 1.23618]': 1, '[sl 1.23386]': 1, '[sl 157.72700]': 1, '[tp 1.24180]': 1, '[sl 0.83705]': 1, '[sl 100.93700]': 1, '[sl 4039.33000]': 1, '[sl 0.83741]': 1, '[sl 1.11285]': 1, '[sl 158.17400]': 1, '[sl 1.25139]': 1, '[sl 4030.28200]': 1, '[sl 0.83659]': 1, '[sl 0.83608]': 1, '[sl 1.11875]': 1}
+
+6. PER-DAY DECAY COUNT (is this a stable behaviour or one day?)
+   2026-10-19  n=8   net  -24.78
+   2026-10-20  n=6   net  +23.11
+   2026-10-21  n=9   net   +9.84
+   2026-10-22  n=5   net  +19.60
+   2026-10-23  n=6   net   +9.70
+   2026-10-25  n=1   net   +1.28
+   2026-10-26  n=3   net   -2.91
+   2026-10-27  n=4   net   -0.15
+   2026-10-28  n=12  net   +3.86
+   2026-10-29  n=6   net   -0.49
+   2026-10-30  n=4   net   -4.99
+   2026-10-31  n=1   net   -0.02

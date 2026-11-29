@@ -1,0 +1,26 @@
+{
+ "w14_cab_exit_types": {
+  "OSI": {
+   "n": 44,
+   "net": -112.94,
+   "win": 0
+  },
+  "IMMEDIATE_EXIT": {
+   "n": 23,
+   "net": -60.73,
+   "win": 0
+  }
+ },
+ "residual": [
+  "CAB Reversal Close",
+  "CAB Reversal Close",
+  "CAB Reversal Close",
+  "CAB Reversal Close",
+  "[sl 2389.22000]",
+  "CAB Reversal Close",
+  "CAB Reversal Close",
+  "[sl 156.121]",
+  "CAB Reversal Close",
+  "CAB Reversal Close"
+ ]
+}

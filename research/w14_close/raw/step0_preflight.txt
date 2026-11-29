@@ -1,0 +1,192 @@
+====================================================================================================
+STEP 0 - PREFLIGHT (runner / terminal / switch state), Oct 17 -> Oct 24 2026
+Timezone basis: bot + MT5-journal wall clock = UTC+3 -> UTC = wall - 3 h.
+Sources: logs/unified_runner.log{,.1,.2,.3} (primary), MT5 terminal journals
+         20261017..20261024.log (primary, local clock, date from filename).
+====================================================================================================
+
+--- 0a.1 UNIFIED RUNNER boots (banner + fingerprint + switch state) ---
+#    boot wall (UTC+3)      boot UTC               log file                   switch state at boot
+1    2026-10-11 10:00:38    2026-10-11 07:00:38    logs/unified_runner.log.4  st=True cab=True 201=False 202=False 204=True allowlist=None
+2    2026-10-11 10:04:02    2026-10-11 07:04:02    logs/unified_runner.log.4  st=True cab=True 201=False 202=False 204=True allowlist=None
+3    2026-10-11 23:31:21    2026-10-11 20:31:21    logs/unified_runner.log.4  st=True cab=True 201=False 202=False 204=True allowlist=None
+4    2026-10-17 12:10:02    2026-10-17 09:10:02    logs/unified_runner.log.3  st=True cab=True 201=False 202=False 204=True allowlist=None
+5    2026-10-19 00:22:26    2026-10-18 21:22:26    logs/unified_runner.log.3  st=True cab=True 201=False 202=False 204=True allowlist=None
+
+Distinct BUILD_FINGERPRINT values in the Oct 17-24 window:
+  [2 boots] code=[unified_runner.py=c58344e4,ghost_sniper.py=dd4518fa,sniper_watcher.py=963ab989,ghost_cache.py=16d2bc54,supertrend_bot.py=7974f44e,knowledge_register.py=44644ef9,shared_intelligence.py=a809ea0d,cab_entry.py=c76204df,cab_watcher.py=a1ead093,cab_ob_shadow.py=0e5af5d2,mt5_gateway.py=58ed0021,extract_bot_logs.py=bfc0c328] config_mtime=<m> symbols=['XAUUSDm', 'BTCUSDm', 'ETHUSDm', 'USOILm', 'EURUSDm', 'GBPUSDm', 'USDJPYm', 'EURGBPm', 'AUDNZDm', 'XAGUSDm'] switches={'supertrend_enabled': True, 'cab_enabled': True, 'ghost_grid': {'201': False, '202': False, '204': True}, 'st_symbol_allowlist': None}
+    at: 2026-10-11 07:00:38, 2026-10-11 07:04:02
+  [3 boots] code=[unified_runner.py=c58344e4,ghost_sniper.py=dd4518fa,sniper_watcher.py=963ab989,ghost_cache.py=16d2bc54,supertrend_bot.py=7974f44e,knowledge_register.py=44644ef9,shared_intelligence.py=a809ea0d,cab_entry.py=c76204df,cab_watcher.py=a1ead093,cab_ob_shadow.py=0e5af5d2,mt5_gateway.py=58ed0021,extract_bot_logs.py=659d10fb] config_mtime=<m> symbols=['XAUUSDm', 'BTCUSDm', 'ETHUSDm', 'USOILm', 'EURUSDm', 'GBPUSDm', 'USDJPYm', 'EURGBPm', 'AUDNZDm', 'XAGUSDm'] switches={'supertrend_enabled': True, 'cab_enabled': True, 'ghost_grid': {'201': False, '202': False, '204': True}, 'st_symbol_allowlist': None}
+    at: 2026-10-11 20:31:21, 2026-10-17 09:10:02, 2026-10-18 21:22:26
+
+--- 0a.2 Heartbeat OK: first / last per UTC day (all rotations) ---
+UTC day      n      first HB (UTC)       last HB (UTC)        gap within day
+2026-10-17   61     2026-10-17 09:11:18  2026-10-17 10:11:19  max 1.0 min
+2026-10-18   156    2026-10-18 21:24:13  2026-10-18 23:59:16  max 1.0 min
+2026-10-19   1439   2026-10-19 00:00:17  2026-10-19 23:59:00  max 1.0 min
+2026-10-20   1440   2026-10-20 00:00:00  2026-10-20 23:59:44  max 1.0 min
+2026-10-21   1439   2026-10-21 00:00:44  2026-10-21 23:59:44  max 1.1 min
+2026-10-22   1439   2026-10-22 00:00:44  2026-10-22 23:59:20  max 1.1 min
+2026-10-23   1439   2026-10-23 00:00:21  2026-10-23 23:59:03  max 1.0 min
+2026-10-24   435    2026-10-24 00:00:03  2026-10-24 07:14:15  max 1.0 min
+
+--- 0a.3 MT5 terminal journal: start / stop / EA load-remove (UTC) ---
+UTC                    local      event
+2026-10-16 22:27:13    01:27:13   ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-16 22:27:16    01:27:16   terminal_stop    shutdown with 0
+2026-10-17 09:10:09    12:10:09   terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-17 09:10:13    12:10:13   ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-17 10:11:41    13:11:41   ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-17 10:11:43    13:11:43   terminal_stop    shutdown with 0
+2026-10-17 15:56:09    18:56:09   terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-17 15:56:10    18:56:10   ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-17 17:10:47    20:10:47   ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-17 17:10:48    20:10:48   terminal_stop    shutdown with 0
+2026-10-17 17:49:42    20:49:42   terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-17 17:49:44    20:49:44   ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-17 21:27:08    00:27:08   ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-17 21:27:10    00:27:10   terminal_stop    shutdown with 0
+2026-10-18 21:21:40    00:21:40   terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-18 21:21:44    00:21:44   ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-24 07:14:28    10:14:28   ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-24 07:14:30    10:14:30   terminal_stop    shutdown with 0
+2026-10-24 11:58:12    14:58:12   terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-24 11:58:15    14:58:15   ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-24 11:58:27    14:58:27   terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-24 11:58:28    14:58:28   ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+
+--- 0a.4 IPC send failed (all rotations) ---
+  -> logs/unified_runner.log.9: 0
+  -> logs/unified_runner.log.8: 0
+  -> logs/unified_runner.log.7: 0
+  -> logs/unified_runner.log.6: 0
+  -> logs/unified_runner.log.5: 0
+  logs/unified_runner.log.4  2026-10-09 21:11:51  symbol_info_tick(XAUUSDm) → None | (-10001, 'IPC send failed') (consecutive fail
+  logs/unified_runner.log.4  2026-10-09 21:11:51  symbol_info_tick(XAGUSDm) → None | (-10001, 'IPC send failed') (consecutive fail
+  -> logs/unified_runner.log.4: 2
+  logs/unified_runner.log.3  2026-10-16 22:27:16  symbol_info_tick(XAUUSDm) → None | (-10001, 'IPC send failed') (consecutive fail
+  logs/unified_runner.log.3  2026-10-17 10:11:43  symbol_info_tick(XAUUSDm) → None | (-10001, 'IPC send failed') (consecutive fail
+  -> logs/unified_runner.log.3: 2
+  -> logs/unified_runner.log.2: 0
+  -> logs/unified_runner.log.1: 0
+  logs/unified_runner.log    2026-10-24 07:14:30  symbol_info_tick(XAUUSDm) → None | (-10001, 'IPC send failed') (consecutive fail
+  -> logs/unified_runner.log: 1
+  TOTAL IPC send failed: 5
+
+--- 0a.5 Hours the runner was ALIVE, day by day, Oct 19 00:00 -> Oct 23 23:59:59 UTC ---
+Alive intervals recovered from log-line continuity (gap > 15 min = down):
+  2026-10-09 04:19:39 -> 2026-10-09 21:11:52   (16.87 h)
+  2026-10-11 07:00:38 -> 2026-10-11 07:09:05   (0.14 h)
+  2026-10-11 20:31:21 -> 2026-10-16 22:27:16   (121.93 h)
+  2026-10-17 09:10:02 -> 2026-10-17 10:11:43   (1.03 h)
+  2026-10-18 21:22:26 -> 2026-10-24 07:14:30   (129.87 h)
+
+UTC day      alive h    down h     coverage  note
+2026-10-19   24.00      0.00       100%      no down time
+2026-10-20   24.00      0.00       100%      no down time
+2026-10-21   24.00      0.00       100%      no down time
+2026-10-22   24.00      0.00       100%      no down time
+2026-10-23   24.00      0.00       100%      no down time
+W14 TOTAL    120.00     0.00       100.0% of 120 h
+
+--- 0b. RESTART_TIME for W14 plan section 4b (evidence only) ---
+Boots in the Oct 17 00:00 -> Oct 19 00:00 UTC run-up:
+  wall 2026-10-17 12:10:02  =  UTC 2026-10-17 09:10:02   (logs/unified_runner.log.3)
+  wall 2026-10-19 00:22:26  =  UTC 2026-10-18 21:22:26   (logs/unified_runner.log.3)
+Terminal journal events in the same run-up:
+  2026-10-17 09:10:09  terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Techno
+  2026-10-17 09:10:13  ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+  2026-10-17 10:11:41  ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+  2026-10-17 10:11:43  terminal_stop    shutdown with 0
+  2026-10-17 15:56:09  terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Techno
+  2026-10-17 15:56:10  ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+  2026-10-17 17:10:47  ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+  2026-10-17 17:10:48  terminal_stop    shutdown with 0
+  2026-10-17 17:49:42  terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Techno
+  2026-10-17 17:49:44  ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+  2026-10-17 21:27:08  ea_removed       expert UnifiedFailover (XAUUSDm,H1) removed
+  2026-10-17 21:27:10  terminal_stop    shutdown with 0
+  2026-10-18 21:21:40  terminal_start   MetaTrader 5 EXNESS x64 build 6230 started for Exness Techno
+  2026-10-18 21:21:44  ea_loaded        expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+Runner last line before W14: 2026-10-17 10:11:43
+
+RESTART_TIME (UTC) = 2026-10-18 21:22:26
+  evidence: 'UNIFIED RUNNER - Starting' banner at wall 2026-10-19 00:22:26 (= UTC 2026-10-18 21:22:26) in logs/unified_runner.log.3,
+  immediately followed by SWITCH_STATE / BUILD_FINGERPRINT at wall 2026-10-19 00:22:39.
+  MT5 journal shows the matching terminal start at 2026-10-18 21:21:40 UTC.
+  This is the restart that ended the Oct 17 10:11:43 UTC outage (G3b) and
+  carried the runner into W14; there was NO further restart inside Oct 19-23.
+
+--- 0c. Log span per file family (all rotations present on disk) ---
+  unified_runner               logs/unified_runner.log.9          2026-10-09 07:19:39 -> 2026-10-09 10:50:25  (  3.5 h,   45242 ts-lines)
+  unified_runner               logs/unified_runner.log.8          2026-10-09 10:50:25 -> 2026-10-09 14:27:19  (  3.6 h,   45071 ts-lines)
+  unified_runner               logs/unified_runner.log.7          2026-10-09 14:27:19 -> 2026-10-09 17:06:04  (  2.6 h,   43317 ts-lines)
+  unified_runner               logs/unified_runner.log.6          2026-10-09 17:06:04 -> 2026-10-09 19:47:10  (  2.7 h,   43487 ts-lines)
+  unified_runner               logs/unified_runner.log.5          2026-10-09 19:47:12 -> 2026-10-09 23:08:17  (  3.4 h,   45266 ts-lines)
+  unified_runner               logs/unified_runner.log.4          2026-10-09 23:08:17 -> 2026-10-14 09:36:35  (106.5 h,  208194 ts-lines)
+  unified_runner               logs/unified_runner.log.3          2026-10-14 09:36:35 -> 2026-10-19 01:46:04  (112.2 h,  202378 ts-lines)
+  unified_runner               logs/unified_runner.log.2          2026-10-19 01:46:04 -> 2026-10-21 22:47:22  ( 69.0 h,  204340 ts-lines)
+  unified_runner               logs/unified_runner.log.1          2026-10-21 22:47:22 -> 2026-10-24 08:56:42  ( 58.2 h,  206668 ts-lines)
+  unified_runner               logs/unified_runner.log            2026-10-24 08:56:42 -> 2026-10-24 10:14:30  (  1.3 h,    5136 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.8             2026-10-09 03:29:44 -> 2026-10-09 07:37:48  (  4.1 h,   53493 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.7             2026-10-09 07:37:48 -> 2026-10-09 11:48:01  (  4.2 h,   53470 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.6             2026-10-09 11:48:01 -> 2026-10-09 15:43:35  (  3.9 h,   52714 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.5             2026-10-09 15:43:35 -> 2026-10-09 18:40:30  (  2.9 h,   50513 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.4             2026-10-09 18:40:31 -> 2026-10-09 22:28:59  (  3.8 h,   52955 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.3             2026-10-09 22:29:00 -> 2026-10-14 16:24:29  (113.9 h,  233120 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.2             2026-10-14 16:24:29 -> 2026-10-19 18:25:46  (122.0 h,  225815 ts-lines)
+  cab_watcher                  logs/cab_watcher.log.1             2026-10-19 18:25:53 -> 2026-10-22 15:28:34  ( 69.0 h,  229966 ts-lines)
+  cab_watcher                  logs/cab_watcher.log               2026-10-22 15:28:34 -> 2026-10-24 10:14:30  ( 42.8 h,  146496 ts-lines)
+  supertrend_runner            logs/supertrend_runner.log         2026-08-16 02:14:45 -> 2026-10-24 10:14:11  (1664.0 h,  152877 ts-lines)
+  cab_ob_shadow                logs/cab_ob_shadow.log             2026-09-26 00:21:43 -> 2026-10-24 03:00:02  (674.6 h,     244 ts-lines)
+  ghost_shadow_fills           logs/ghost_shadow_fills.csv        2026-10-04 22:14:52 -> 2026-10-09 20:55:59  (118.7 h,      61 ts-lines)
+  kpi_ledger                   logs/kpi_ledger.csv                2026-08-15 23:15:45 -> 2026-10-24 07:14:15  (1664.0 h,   76973 ts-lines)
+  trade_excursions             logs/trade_excursions.csv          2026-08-16 16:00:05 -> 2026-10-23 20:57:53  (1637.0 h,    1043 ts-lines)
+  unified_session_log(root)    unified_session_log.csv            2026-10-11 10:00:39 -> 2026-10-24 10:14:32  (312.2 h,  557861 ts-lines)
+  unified_session_log(logs)    logs/unified_session_log.csv       2026-08-16 02:14:43 -> 2026-10-10 00:11:52  (1318.0 h, 2275431 ts-lines)
+  sniper_brain(root)           sniper_brain.log                   2026-10-11 01:11:01 -> 2026-10-16 06:51:03  (125.7 h,     132 ts-lines)
+  sniper_brain(logs)           logs/sniper_brain.log              2026-08-16 02:14:43 -> 2026-10-10 00:51:16  (1318.6 h,    8819 ts-lines)
+  sniper_hunter                logs/sniper_hunter.log             2026-08-17 01:12:34 -> 2026-10-23 22:23:02  (1629.2 h,    3604 ts-lines)
+  v2_exit_ledger               v2_exit_ledger.csv                 no timestamps
+
+  File sizes / mtimes:
+  logs/unified_runner.log.9                 5.2 MB  mtime 2026-10-09 10:50:25.440090
+  logs/unified_runner.log.8                 5.2 MB  mtime 2026-10-09 14:27:19.457689
+  logs/unified_runner.log.7                 5.2 MB  mtime 2026-10-09 17:06:04.446556
+  logs/unified_runner.log.6                 5.2 MB  mtime 2026-10-09 19:47:10.765996
+  logs/unified_runner.log.5                 5.2 MB  mtime 2026-10-09 23:08:17.235887
+  logs/unified_runner.log.4                26.2 MB  mtime 2026-10-14 09:36:35.426598
+  logs/unified_runner.log.3                26.2 MB  mtime 2026-10-19 01:46:04.181216
+  logs/unified_runner.log.2                26.2 MB  mtime 2026-10-21 22:47:22.337565
+  logs/unified_runner.log.1                26.2 MB  mtime 2026-10-24 08:56:42.614628
+  logs/unified_runner.log                   0.6 MB  mtime 2026-10-24 10:14:30.942992
+  logs/cab_watcher.log.8                    5.2 MB  mtime 2026-10-09 07:37:48.084815
+  logs/cab_watcher.log.7                    5.2 MB  mtime 2026-10-09 11:48:01.206311
+  logs/cab_watcher.log.6                    5.2 MB  mtime 2026-10-09 15:43:35.070847
+  logs/cab_watcher.log.5                    5.2 MB  mtime 2026-10-09 18:40:30.215246
+  logs/cab_watcher.log.4                    5.2 MB  mtime 2026-10-09 22:28:59.266904
+  logs/cab_watcher.log.3                   26.2 MB  mtime 2026-10-14 16:24:29.589904
+  logs/cab_watcher.log.2                   26.2 MB  mtime 2026-10-19 18:25:46.960393
+  logs/cab_watcher.log.1                   26.2 MB  mtime 2026-10-22 15:28:34.583287
+  logs/cab_watcher.log                     16.8 MB  mtime 2026-10-24 10:14:30.943568
+  logs/supertrend_runner.log               15.3 MB  mtime 2026-10-24 10:14:11.322675
+  logs/cab_ob_shadow.log                    0.1 MB  mtime 2026-10-24 03:00:02.227175
+  logs/ghost_shadow_fills.csv               0.0 MB  mtime 2026-10-09 23:55:59.517194
+  logs/kpi_ledger.csv                       6.1 MB  mtime 2026-10-24 10:14:15.178465
+  logs/trade_excursions.csv                 0.1 MB  mtime 2026-10-23 23:57:53.602868
+  unified_session_log.csv                  36.6 MB  mtime 2026-10-24 10:14:32.812076
+  logs/unified_session_log.csv            149.5 MB  mtime 2026-10-10 00:11:52.012524
+  sniper_brain.log                          0.0 MB  mtime 2026-10-16 06:51:03.536273
+  logs/sniper_brain.log                     1.1 MB  mtime 2026-10-10 00:51:16.101958
+  logs/sniper_hunter.log                    0.4 MB  mtime 2026-10-23 22:23:02.633249
+  v2_exit_ledger.csv                        0.0 MB  mtime 2026-10-23 23:10:18.313649
+
+--- 0d. Switch state during W14 ---
+  SWITCH_CHANGE lines in all runner rotations: 0
+  SWITCH_STATE lines (boots) in the Oct 17-24 window:
+    2026-10-11 07:00:38 UTC  st=True cab=True 201=False 202=False 204=True allowlist=None
+    2026-10-11 07:04:02 UTC  st=True cab=True 201=False 202=False 204=True allowlist=None
+    2026-10-11 20:31:21 UTC  st=True cab=True 201=False 202=False 204=True allowlist=None
+    2026-10-17 09:10:02 UTC  st=True cab=True 201=False 202=False 204=True allowlist=None
+    2026-10-18 21:22:26 UTC  st=True cab=True 201=False 202=False 204=True allowlist=None
+  ==> 201 off (False), 202 off (False), 204 on (True) confirmed at every boot; no SWITCH_CHANGE line exists, so the state was constant through W14.

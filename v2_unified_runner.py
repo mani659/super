@@ -22,6 +22,7 @@ import os
 import sys
 import csv
 import threading
+import subprocess
 
 # V2 Core Modules
 from v2.core.knowledge_register import KnowledgeRegister
@@ -30,28 +31,87 @@ from v2.execution.mt5_gateway import MT5Gateway
 from v2.execution.failover_heartbeat import FailoverHeartbeat
 from v2.execution.order_router import OrderRouter
 from v2.execution.trade_manager import TradeManager
+from v2.bots.supertrend_bot import SuperTrendConfig, SuperTrendBot
+from v2.bots.ghost_bot import GhostConfig, GhostBot
+from v2.bots.cab_bot import CABConfig, CABBot
+
 # Sep 27 2026 authorized change set (V2 only):
 #   R1 inverted_shadow  — mirrors Ghost's signals, places no orders
 #   R3 risk_guard       — cost-of-stop / per-trade / per-symbol entry veto
 from v2.execution.risk_guard import RiskGuard, load_risk_guard_config
 from v2.execution.inverted_shadow import InvertedGhostShadow
 
-# V2 Bot Modules
-from v2.bots.supertrend_bot import SuperTrendBot, SuperTrendConfig
-from v2.bots.ghost_bot import GhostBot, GhostConfig
-from v2.bots.cab_bot import CABBot, CABConfig
+# Week-12 pressure-meter KPI surface (authorized today): per-signal meter
+# decision log + enable/block/move logic for the meter-eligible bots only.
+from v2.week12_signal_log import KpiWriter
+from v2.core.pressure_config import (
+    calibration_snapshot,
+    KPI_COLUMNS,
+    HOLD_ENABLED,
+    HOLD_MAX_SECONDS,
+    METER_ALLOW_BLOCK_BOTS,
+    METER_ALLOW_MOVE_BOTS,
+    TV_SURGE_MULT,
+    TV_DEPLETED_MULT,
+    CONVICTION_RELEASE_MIN,
+    SPREAD_SURGE_PENALTY_PIP,
+    METER_READ_TF,
+    METER_ATR_PCT_RELEASE_MIN,
+    METER_BODY_PCT_RELEASE_MIN,
+)
+
+# Week-12 regime routing layer (authorized today): regime-aware per-bot approval.
+# Measurement-first — the default table approves nothing, so importing/enabling this
+# does not change live behaviour.  Any change to the table is an explicit scope gate.
+from v2.core.w12_regime_routing_constants import (
+    DEFAULT_REGIME_ROUTING_TABLE,
+    REGIME_ROUTING_TABLE,
+    is_regime_approved_for_bot,
+    normalise_regime,
+    bot_regime_approval_summary,
+    paused_regimes_example,
+    RegimeEvidenceRow,
+    build_regime_evidence_table,
+    evidence_level_from_counts,
+)
+REGIME_ROUTING_TABLE = dict(DEFAULT_REGIME_ROUTING_TABLE)
+
+# Week-12 pressure-meter KPI surface (authorized today): per-signal meter
+# decision log + enable/block/move logic for the meter-eligible bots only.
+from v2.week12_signal_log import KpiWriter
+
 
 # Setup Logging — dual handler: file INFO, console WARNING (matches V1)
 _fmt = logging.Formatter('%(asctime)s [%(name)s] %(levelname)s | %(message)s', datefmt='%Y-%m-%d %H:%M:%S')
 
 _fh = logging.handlers.RotatingFileHandler(
-    "logs/v2_unified_runner.log", maxBytes=5*1024*1024, backupCount=5, encoding="utf-8"
+    "logs/v2_unified_runner.log", maxBytes=50*1024*1024, backupCount=10, encoding="utf-8"
 )
 _fh.setFormatter(_fmt)
 _fh.setLevel(logging.INFO)
 
+
+class _ConsoleClipFormatter(logging.Formatter):
+    """Clip very long lines to the console width so they never wrap.
+
+    2026-11-07: the boot snapshot lines (`PRESSURE_METER_KPI_WRITER_ACTIVE`,
+    `CONFORMANCE_SNAPSHOT`) run past 500 characters, and at a 118-column console
+    each one used to wrap into five rows of ragged text — the reason the window
+    was unreadable while the bot was trading. Truncation happens in the console
+    FORMATTER only, never on the record, so the file handler still receives the
+    complete line. Do not move this into a filter that edits record.msg: handlers
+    share the record and the log file would be truncated too.
+    """
+
+    MAX = 116
+
+    def format(self, record: logging.LogRecord) -> str:
+        s = super().format(record)
+        return s if len(s) <= self.MAX else s[: self.MAX - 3] + "..."
+
+
 _ch = logging.StreamHandler()
-_ch.setFormatter(logging.Formatter('%(asctime)s [%(name)s] %(message)s', datefmt='%Y-%m-%d %H:%M:%S'))
+_ch.setFormatter(_ConsoleClipFormatter('%(asctime)s [%(name)s] %(message)s', datefmt='%Y-%m-%d %H:%M:%S'))
 _ch.setLevel(logging.INFO)
 
 _root = logging.getLogger()
@@ -61,9 +121,37 @@ _root.addHandler(_ch)
 
 logger = logging.getLogger("V2Runner")
 
-# Suppress noisy per-tick loggers on console (file still gets everything)
-for _noisy in ["MarketOracle", "KnowledgeRegister", "FailoverHeartbeat", "MT5Gateway", "SuperTrendBotV2"]:
-    logging.getLogger(_noisy).setLevel(logging.WARNING)
+# Suppress noisy per-tick loggers on CONSOLE only (the file still gets everything)
+#
+# D2 FIX (week-1 readout, 2026-10-03): this used to be
+#     for _noisy in [...]: logging.getLogger(_noisy).setLevel(logging.WARNING)
+# which does NOT match the comment above it. setLevel() on a LOGGER truncates
+# records before they reach ANY handler, so it silenced the file handler too and
+# SuperTrendBotV2 emitted nothing after 2026-09-06 — no CYCLE, no ENTRY, and no
+# ST_M1_TIMING_PROBE. That made conformance gate C3 impossible to evaluate.
+# The suppression now lives on the console handler, which is what the comment
+# always claimed: the file is complete, the console is quiet.
+_NOISY_CONSOLE = {
+    "MarketOracle", "KnowledgeRegister", "FailoverHeartbeat",
+    "MT5Gateway", "SuperTrendBotV2",
+}
+
+
+class _ConsoleNoiseFilter(logging.Filter):
+    """Drop the listed per-tick loggers from the console handler only.
+
+    Installed on the handler rather than the logger so the file handler still
+    receives every record. Handler-level filters run at emit time, after the
+    logger's own level check, so this removes console noise without touching
+    what the file keeps.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return record.name not in _NOISY_CONSOLE
+
+
+_ch.addFilter(_ConsoleNoiseFilter())
+
 
 
 # ─────────────────────────────────────────────────────────────
@@ -75,9 +163,23 @@ for _noisy in ["MarketOracle", "KnowledgeRegister", "FailoverHeartbeat", "MT5Gat
 #  failure mode the switches block's own _comment in config.json warns about.
 # ─────────────────────────────────────────────────────────────
 
-SWITCHES_CONFIG_PATH = os.path.join(
+# V2-DETACH (2026-11-01): V2 owns its own config file. Until today both runners
+# read config/config.json, so a switch flipped for V2 also stopped V1 — the two
+# books could not be operated independently. V2 now reads config/v2_config.json;
+# V1 keeps config/config.json untouched. Override with V2_CONFIG_PATH.
+# Fallback to the shared file only if the V2 copy is missing, so a lost file
+# cannot silently boot the runner on built-in defaults.
+_V2_CONFIG_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "config", "v2_config.json"
+)
+_V1_CONFIG_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "config", "config.json"
 )
+SWITCHES_CONFIG_PATH = os.environ.get("V2_CONFIG_PATH") or (
+    _V2_CONFIG_PATH if os.path.isfile(_V2_CONFIG_PATH) else _V1_CONFIG_PATH
+)
+if not os.path.isfile(SWITCHES_CONFIG_PATH):
+    logger.warning(f"V2 config not found at {SWITCHES_CONFIG_PATH} — loader defaults apply")
 
 _DEFAULT_SWITCHES = {
     "supertrend_enabled": True,
@@ -204,9 +306,12 @@ def main():
     # re-login would redirect V2 without emitting a single log line.
     #
     # Config is loaded BEFORE initialize() for exactly this reason.
-    config_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "config", "config.json"
-    )
+    # V2-DETACH: same path resolution as SWITCHES_CONFIG_PATH above, so a single
+    # config/v2_config.json feeds the boot config, the switches, the risk guard
+    # and the inverted shadow. config/config.json stays V1's.
+    config_path = SWITCHES_CONFIG_PATH
+    logger.info(f"CONFIG | v2={config_path} | detached_from_v1="
+                f"{os.path.abspath(config_path) != os.path.abspath(_V1_CONFIG_PATH)}")
     try:
         with open(config_path, "r", encoding="utf-8") as f:
             config_data = json.load(f)
@@ -357,6 +462,16 @@ def main():
         #     ST's own book the 2-6h bucket is its BEST (n=31, +$5.02/trade), so
         #     adding a time stop here would cut the profitable cohort.
         #   m1_timing_probe : MEASURE-ONLY, default False.
+        #   st_decaying_tolerance_bars : OPT-IN override, Oct 24 2026.
+        #     Reason: the config file has carried `decaying_tolerance_bars: 3` for
+        #     XAUUSDm and BTCUSDm since Sep 23, and NEITHER runner ever read it --
+        #     V1 gets 3 from its dataclass default, V2 gets 1 from its own. So the
+        #     key has been decorative on both books, and W14's review compared
+        #     "V1 tol=3 vs V2 tol=1" as if that were a configured choice. It was
+        #     two different defaults. The `st_` prefix is used for the same reason
+        #     as sl/tp above: binding the shared key would change V1's meaning too.
+        #     Nothing sets `st_decaying_tolerance_bars` yet, so behaviour is
+        #     unchanged until an evidence-backed value is written into config.json.
         cfg = SuperTrendConfig(
             symbol=sym,
             magic_number=magic,
@@ -367,11 +482,15 @@ def main():
                 "st_tp_multiplier", SuperTrendConfig.tp_safety_multiplier)),
             time_stop_hours=float(sym_cfg.get("time_stop_hours", 0.0)),
             m1_timing_probe=bool(sym_cfg.get("m1_timing_probe", False)),
+            decaying_tolerance_bars=int(sym_cfg.get(
+                "st_decaying_tolerance_bars",
+                SuperTrendConfig.decaying_tolerance_bars)),
         )
         st_bots.append(SuperTrendBot(cfg, gateway, router, kr))
         logger.info(
             f"ST_CONFIG_EFFECTIVE | {sym} | risk_pct={cfg.risk_percent} | "
             f"sl_mult={cfg.sl_multiplier} | tp_mult={cfg.tp_safety_multiplier} | "
+            f"decay_tol={cfg.decaying_tolerance_bars} | "
             f"time_stop_h={cfg.time_stop_hours} | m1_probe={cfg.m1_timing_probe}"
         )
 
@@ -406,6 +525,110 @@ def main():
             )
             cab_bots.append(CABBot(cab_cfg, gateway, router, kr))
 
+    # ── Week-12 pressure-meter KPI writer (authorized today) ─────────────────
+    # One per-signal row, append-only for the run. Default meter is OFF so the
+    # Monday run is a measurement run on the existing book; meter gating is
+    # enabled only for the bots listed in METER_ALLOW_BLOCK_BOTS / MOVE_BOTS.
+    PROCESS_START_UTC = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    SYMBOL_ALLOWLIST_SNAPSHOT = ";".join(all_symbols)
+    METER_CALIB_SNAPSHOT = calibration_snapshot(
+        allow_block_bots=";".join(sorted(METER_ALLOW_BLOCK_BOTS)),
+        allow_move_bots=";".join(sorted(METER_ALLOW_MOVE_BOTS)),
+        tv_surge_mult=TV_SURGE_MULT,
+        tv_depleted_mult=TV_DEPLETED_MULT,
+        hold_max_seconds=HOLD_MAX_SECONDS,
+        hold_enabled=HOLD_ENABLED,
+        conviction_release_min=CONVICTION_RELEASE_MIN,
+        spread_surge_penalty_pip=SPREAD_SURGE_PENALTY_PIP,
+        meter_read_tf=METER_READ_TF,
+        atr_pct_release_min=METER_ATR_PCT_RELEASE_MIN,
+        body_pct_release_min=METER_BODY_PCT_RELEASE_MIN,
+    )
+    # Snapshots filled by the runner just before the main loop starts; passed to
+    # the writer at that point so the CSV carries the live config, not a stale one.
+    _meter_rg_snapshot: str = ""
+    _meter_shadow_snapshot: str = ""
+    _meter_cab_snapshot: str = ""
+    _meter_kpi_writer = KpiWriter(run_id="week12-press", path=None)
+    REGIME_ROUTING_TABLE_SNAPSHOT = ";".join(
+        f"{bot}:{sorted(regs)}" for bot, regs in sorted(REGIME_ROUTING_TABLE.items())
+    )
+    # D6 fix: the KPI writer used to be start_run()-ed TWICE at boot (here
+    # with empty guard/shadow snapshots, then again below once those objects
+    # existed). start_run is defined as once-per-run; the double call
+    # re-snapshotted metadata mid-boot and the first call wrote placeholders.
+    # The single start_run now happens only after ALL snapshots are filled.
+    logger.info(
+        f"PRESSURE_METER_KPI_WRITER_ACTIVE | file={_meter_kpi_writer.path_str} | "
+        f"calibration={METER_CALIB_SNAPSHOT} | regime_routing_table={REGIME_ROUTING_TABLE_SNAPSHOT}"
+    )
+
+    # ── risk guard + shadow config snapshots (filled after those objects exist) ─
+    _meter_rg_snapshot = (
+        f"mode={_rg['mode']};"
+        f"max_cost_fraction={100*_rg['max_cost_fraction']:.4f};"
+        f"min_stop_distance={_rg['min_stop_distance']};"
+        f"min_stop_atr_mult={_rg['min_stop_atr_mult']};"
+        f"max_risk_per_trade_pct={_rg['max_risk_per_trade_pct']};"
+        f"max_symbol_risk_pct={_rg['max_symbol_risk_pct']};"
+        f"apply_to={';'.join(_rg.get('apply_to',[]))}"
+    )
+    _meter_shadow_snapshot = (
+        f"enabled={_sh['enabled']};"
+        f"wide_mult={_sh['wide_mult']};"
+        f"min_stop_distance={_sh['min_stop_distance']};"
+        f"max_hold_minutes={_sh['max_hold_minutes']};"
+        f"spread_cost={_sh['spread_cost']};"
+        f"price_to_usd={_sh['price_to_usd']}"
+    )
+    # D6 fix: real value for the cab immediate-exit snapshot read from the
+    # same switches config the conformance snapshot uses — no CSV row may
+    # ever again carry a "PLACEHOLDER-by-runner" literal. Read failure →
+    # "unknown" (a measurement column must never crash the boot).
+    try:
+        _cab_ie = load_switches(SWITCHES_CONFIG_PATH).get("global_settings", {}).get(
+            "cab_immediate_exit_enabled"
+        )
+    except Exception as _iee:
+        logger.debug(f"cab_immediate_exit snapshot read skipped: {_iee}")
+        _cab_ie = None
+    _meter_cab_snapshot = (
+        f"cab_immediate_exit_enabled={_cab_ie if _cab_ie is not None else 'unknown'}"
+    )
+    _meter_kpi_writer.start_run(
+        process_start_utc=PROCESS_START_UTC,
+        symbol_allowlist_snapshot=SYMBOL_ALLOWLIST_SNAPSHOT,
+        meter_calib_snapshot=METER_CALIB_SNAPSHOT,
+        risk_guard_config_snapshot=_meter_rg_snapshot,
+        shadow_config_snapshot=_meter_shadow_snapshot,
+        cab_immediate_exit_snapshot=_meter_cab_snapshot,
+        dispatch_slot_ms=0.0,
+        park_slot_ms=0.0,
+        allocator_rejections=0,
+        raw_logging_mode="false",
+        regime_routing_table_snapshot=REGIME_ROUTING_TABLE_SNAPSHOT,
+    )
+
+    # wire the meter KPI writer into the router and the shadow so they can write
+    # one row per evaluated signal. The shadow gets the writer at the same time
+    # the bot gets the shadow tracker, so the invoice is emitted at the signal
+    # point before any gate.
+    # D6 fix: exactly one regime-routing attach happens below (the earlier
+    # boot-stage duplicate — and its premature empty-snapshot start_run —
+    # were removed); attach order here is writer first, regime table last,
+    # matching the original single-attach semantics.
+    router.attach_meter_writer(_meter_kpi_writer)
+    shadow.attach_meter_writer(_meter_kpi_writer)
+
+    # wire the regime routing table into the router so it can consult regime
+    # approval before allowing a signal through. Measurement-first: the default
+    # table approves nothing, so this does not change live behaviour until a table
+    # is filled in and enabled.
+    try:
+        router.attach_regime_routing(REGIME_ROUTING_TABLE)
+    except Exception as _rre:
+        logger.debug(f"regime routing attach skipped: {_rre}")
+
     # fix-deploy-provenance: W4-W7 V2 SuperTrend showed zero trades and it took a
     # forensic audit to explain why — the bot module simply did not exist in the running
     # process until it was first imported at 2026-09-06 21:11, ten minutes before its
@@ -427,6 +650,55 @@ def main():
     # 3. Deterministic Tick Loop
     last_heartbeat_time = time.time()
     last_isolation_check = time.time()
+
+    # ── NP-1 Phase-0 daily snapshot — BAT-DEPENDENT by owner decision 2026-11-07 ──
+    # Until today this ran as a detached `pythonw np1/np1_daily.py` daemon that
+    # survived closing the bat console: it kept writing NP-1 rows while the bot
+    # was "stopped", which breaks the owner's one rule — the bat is the only
+    # thing that runs. The snapshot now fires from inside this loop instead, so
+    # closing the console stops it with everything else.
+    #
+    # Semantics are unchanged: at most one row per UTC day, at the first loop
+    # pass that finds today's row missing (`--if-due`). That is exactly what the
+    # daemon did — its 03:01 rows were simply the first check after midnight,
+    # never a scheduled time. A missed 03:01 is therefore caught on the next
+    # boot, which is what keeps the study's >=20 valid trading days reachable.
+    _np1_script = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "np1", "np1_daily.py"
+    )
+    _np1_thread = {"t": None}
+
+    def _np1_daily_tick():
+        """Fire the NP-1 snapshot at most once per UTC day, in a daemon thread."""
+        try:
+            t = _np1_thread["t"]
+            if t is not None and t.is_alive():
+                return  # a snapshot is still running — never launch a second
+            if not os.path.isfile(_np1_script):
+                return
+
+            def _run():
+                try:
+                    p = subprocess.run(
+                        [sys.executable, _np1_script, "--once", "--if-due"],
+                        cwd=os.path.dirname(_np1_script),
+                        capture_output=True, text=True,
+                        encoding="utf-8", errors="replace", timeout=1500,
+                    )
+                    tail = (p.stdout or "").strip().splitlines()
+                    logger.info(
+                        "NP1_HOOK | exit=%s | %s"
+                        % (p.returncode, tail[-1] if tail else "(no output)")
+                    )
+                except Exception as e:
+                    # A measurement hook must never take down the trading loop.
+                    logger.warning(f"NP1_HOOK | snapshot failed: {e}")
+
+            t = threading.Thread(target=_run, name="np1-daily", daemon=True)
+            _np1_thread["t"] = t
+            t.start()
+        except Exception as e:
+            logger.debug(f"NP1_HOOK tick error: {e}")
     
     acc_info = gateway.account_info()
     daily_start_equity = acc_info.equity if acc_info else 0.0
@@ -591,6 +863,10 @@ def main():
                 
             if time.time() - last_isolation_check > 300:
                 check_magic_isolation_v2(gateway, config_data)
+
+                # NP-1 shadow snapshot rides this 300 s block: one row per UTC
+                # day, only while the runner is alive (see _np1_daily_tick).
+                _np1_daily_tick()
 
                 # Weekly-conformance telemetry (Sep 27 2026): one line per check so
                 # the change set's own counters are readable from the log without

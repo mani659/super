@@ -1,0 +1,21 @@
+STEP 1 + STEP 2 combined
+======================================================================
+
+CAB
+  R3 window      close_time   n=221 mean=0.019095 LB=-1.063529 verdict=FAIL
+  W14            close_time   n=77 mean=-2.171299 LB=-3.273896 verdict=FAIL
+  WE             close_time   n=4 mean=-1.680000 LB=-5.535000 verdict=FAIL
+  R3 window      open_time    n=0
+  W14            open_time    n=0
+  WE             open_time    n=0
+
+ST
+  R3 window      close_time   n=159 mean=-1.021509 LB=-1.838616 verdict=FAIL
+  W14            close_time   n=54 mean=-0.528519 LB=-1.710370 verdict=FAIL
+  WE             close_time   n=0
+  R3 window      open_time    n=0
+  W14            open_time    n=0
+  WE             open_time    n=0
+
+Ghost204 excluded (closed by rule).
+======================================================================

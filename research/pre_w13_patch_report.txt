@@ -1,0 +1,101 @@
+# Pre-W13 patch report — 2026-10-11 (V1 only, no trading-logic changes)
+
+## Assumptions confirmed
+- 202=false verified in config (shadow since Oct 3); 201 set false by this
+  task (Step 1, was true); 204=true unchanged; no other config key touched
+  (key set identical before/after; JSON re-validated by load).
+- EURGBPm untouched (still in symbols; docs-only flagging).
+- Windows local, Python/PowerShell only. No file moved/renamed/deleted in
+  this task. config accounts block never printed; config backed up to
+  config/config.backup_20261011.json BEFORE editing.
+
+## 1. Step 0 summary
+- 12 files fingerprinted (see research/pre_w13_inventory.txt); 5 with diffs
+  vs 88752e7, all documented W12 work (T1 bar-gate, T2 reconcile, T6a/T6b,
+  T3 shadow CSV, T4 IE flag default-on, T5 dormant).
+- NO undocumented trading-logic change found → patches proceeded.
+- Oct 10 relocations listed old->new in inventory; all 10 imports resolve
+  (MT5/talib mocked, sklearn real).
+- research/deployed_snapshot_2026-10-11.zip (133,585 bytes): 12 files +
+  switches/symbol-magic keys, accounts REMOVED (temp file deleted).
+
+## 2. Files changed (pre-W13 hunks only; line numbers = new file)
+- config/config.json: 201 true->false + _ghost_grid_note (Step 1). Backup kept.
+- unified_runner.py:
+  - setup_logging: maxBytes 5M->25M, backupCount 5->10.
+  - cab thread handler: same 25Mx10.
+  - _KR_SYNC_LOG_LAST + _kr_sync_warn_gate() (new helper); watcher scan
+    collects {ticket: thesis} and gates the WARNING through it (unregister
+    path untouched).
+  - _BLOCK_LOG_STATE + _block_log_gate() (new helper); ST_LONG (per-ticket
+    key, replaces older epoch check, same 60 s granularity), H4_DOWN and
+    SESSION wrapped; wait/continue flow byte-identical.
+  - _SWITCHES_LAST + SWITCH_STATE (first read) / SWITCH_CHANGE (on diff)
+    WARNINGs in load_switches(); fail-open paths untouched.
+  - BUILD_FINGERPRINT WARNING at startup (sha1-8 x12 files, config mtime,
+    symbols, switches); wrapped in try/except.
+  - GHOST_FIRE_SUMMARY INFO (gate=PASS|BLOCK + 201/202/204 on|off) on both
+    gate branches.
+- core/shared_intelligence.py: _PUBLISHED_ONCE set; publish line INFO first
+  time per (symbol, tf), DEBUG after. WARNING/ERROR paths untouched.
+- cab_super/cab_watcher.py: module-level basicConfig moved into
+  _configure_logging(), called from run_brain() only; retention 25Mx10 kept
+  in the moved block. Unified path unchanged (lazy import after setup_logging;
+  old basicConfig was a no-op there; T14 proves import adds no handler).
+- extract_bot_logs.py: LOGS_DIR + --logs-dir (default logs/) + LP() helper;
+  4 "logs/x" literals + 3 bare-name lookups routed through it (one lookup
+  now FINDS logs/unified_session_log.csv, which the old root-only lookup
+  missed after the Oct 10 cleanup move); source_span() helper; per-source
+  first/last/span table + STALE/INCOMPLETE WARNING block at TOP of summary.md
+  + resolved logs path in header. All existing outputs kept.
+- test_w12_changes.py (untracked): TestPreW13Logging (T13a/b/c).
+- test_cab_gateway_port.py: T14 import-pollution test; suite banner 13->14.
+- Standalone ghost_sniper.run_hunter() parity gap (NOT patched, per spec):
+  identical un-rate-limited GHOST_ARM_BLOCKED_* logs at lines ~1102/1120/1135.
+
+## 3. Test results (all must-pass, all pass)
+- test_cab_entry.py: 19/19.
+- test_cab_gateway_port.py: 14/14 (13 + new T14).
+- test_ghost_gateway_port.py: 23/23.
+- test_supertrend_gateway_port.py: 14/14.
+- test_w12_changes.py: 24/24 (21 + T13a/b/c).
+- Live pollution check: #888 lines in logs/cab_watcher.log still 9 (Oct 10
+  run); today's suites added zero.
+- py_compile clean on all touched files.
+
+## 4. Projected log volume and retention
+- Replay of retained 17 h (26.40 MB across 6 rotations): MPE-published 41.2%,
+  SYNC_NOTICE 18.0%, block-spam 7.3%, kept 33.5%.
+- After filters: ~8.87 MB per 17 h (33.6%) ≈ 0.52 MB/h. New block lines add
+  ~1 line/60 s per active gate (negligible); SWITCH lines are per-change;
+  FIRE_SUMMARY ~2 lines per gate evaluation (was 0; replaces nothing).
+- 275 MB family (25 MB x 11 files incl. rotations) retains ≈ 22 days at current
+  rate — target >= 7 days met with ~3x margin. (Sample is Oct 9-heavy with a
+  virtual-thesis NOTICE storm; normal weeks run leaner.)
+- Note (report-only, per spec): per-symbol supertrend_*.log handlers unchanged
+  and grow unbounded (~25-33 MB each, full history retained).
+
+## 5. Intentionally NOT patched
+- ST SELL-continuation dead branch (cur_trend == -1): V1 parity, enabling
+  fires new live SELLs — needs offline design, not a patch.
+- ST tolerance value (3): measurement question for W13, not a patch.
+- Standalone ghost_sniper parity (lines ~1102/1120/1135): listed above.
+- Per-symbol ST log growth: noted in §4, handlers untouched per spec.
+- cab_entry config-section question (D11): config.json has no cab_entry
+  section and no cab_atr_multiplier keys — open question, not patched.
+
+## 6. Restart required: YES
+- Config (201=false) is read per cycle BUT ghost threads cache switches per
+  cycle too — a restart is still required so BUILD_FINGERPRINT, retention
+  sizes, and handler changes take effect uniformly (handlers bind at startup).
+- Exact command: start_bot.bat (from the Super/ folder, same console the bot
+  normally runs in). No other step.
+- POST-RESTART CHECKLIST — actual outputs after the first 30 minutes:
+  (to be filled after restart; runner is NOT restarted by this task)
+  - BUILD_FINGERPRINT + first SWITCH_STATE lines present: _____
+  - "MarketPulseEngine published" INFO count == symbols x 2 timeframes, then 0: _____
+  - KR_SYNC_NOTICE count == 0: _____
+  - FIRE_201_VIRTUAL rows in session log == 0 after restart: _____
+  - GHOST_LIQ_GATE_PASS/BLOCK lines still appear, with GHOST_FIRE_SUMMARY: _____
+  - heartbeat shows 5 threads alive: _____
+  - oldest timestamp in unified_runner.log vs now: _____

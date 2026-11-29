@@ -1,0 +1,110 @@
+# MT5 terminal journal — terminal open/close/exit + disconnect events
+# Source: C:\Users\ABRAR\AppData\Roaming\MetaQuotes\Terminal\53785E099C927DB68A545C249CDBCE06\logs (UTF-16 journal logs, local time = UTC+3)
+# READ-ONLY extract
+
+2026-10-03 09:45:30 local | UTC 2026-10-03 06:45:30 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-03 09:45:32 local | UTC 2026-10-03 06:45:32 | Terminal | exit with code 0
+2026-10-03 09:45:32 local | UTC 2026-10-03 06:45:32 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-03 09:45:32 local | UTC 2026-10-03 06:45:32 | Terminal | stopped with 0
+2026-10-03 09:45:32 local | UTC 2026-10-03 06:45:32 | Terminal | shutdown with 0
+2026-10-03 10:03:04 local | UTC 2026-10-03 07:03:04 | Terminal | exit with code 0
+2026-10-03 10:03:04 local | UTC 2026-10-03 07:03:04 | Terminal | stopped with 0
+2026-10-03 10:03:04 local | UTC 2026-10-03 07:03:04 | Terminal | shutdown with 0
+2026-10-03 10:05:06 local | UTC 2026-10-03 07:05:06 | Terminal | exit with code 0
+2026-10-03 10:05:06 local | UTC 2026-10-03 07:05:06 | Terminal | stopped with 0
+2026-10-03 10:05:06 local | UTC 2026-10-03 07:05:06 | Terminal | shutdown with 0
+2026-10-03 10:05:10 local | UTC 2026-10-03 07:05:10 | Terminal | exit with code 0
+2026-10-03 10:05:10 local | UTC 2026-10-03 07:05:10 | Terminal | stopped with 0
+2026-10-03 10:05:10 local | UTC 2026-10-03 07:05:10 | Terminal | shutdown with 0
+2026-10-03 10:05:11 local | UTC 2026-10-03 07:05:11 | Terminal | exit with code 0
+2026-10-03 10:05:11 local | UTC 2026-10-03 07:05:11 | Terminal | stopped with 0
+2026-10-03 10:05:11 local | UTC 2026-10-03 07:05:11 | Terminal | shutdown with 0
+2026-10-03 10:07:02 local | UTC 2026-10-03 07:07:02 | Terminal | exit with code 0
+2026-10-03 10:07:02 local | UTC 2026-10-03 07:07:02 | Terminal | stopped with 0
+2026-10-03 10:07:02 local | UTC 2026-10-03 07:07:02 | Terminal | shutdown with 0
+2026-10-03 10:07:21 local | UTC 2026-10-03 07:07:21 | Terminal | MetaTrader 5 EXNESS x64 build 6182 started for Exness Technologies Ltd
+2026-10-03 10:07:23 local | UTC 2026-10-03 07:07:23 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-03 10:14:00 local | UTC 2026-10-03 07:14:00 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-03 10:14:01 local | UTC 2026-10-03 07:14:01 | Terminal | exit with code 0
+2026-10-03 10:14:01 local | UTC 2026-10-03 07:14:01 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-03 10:14:06 local | UTC 2026-10-03 07:14:06 | Terminal | stopped with 0
+2026-10-03 10:14:06 local | UTC 2026-10-03 07:14:06 | Terminal | shutdown with 0
+2026-10-03 10:15:21 local | UTC 2026-10-03 07:15:21 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-03 10:15:23 local | UTC 2026-10-03 07:15:23 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-03 10:15:32 local | UTC 2026-10-03 07:15:32 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-03 10:15:34 local | UTC 2026-10-03 07:15:34 | Terminal | exit with code 0
+2026-10-03 10:15:34 local | UTC 2026-10-03 07:15:34 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-03 10:15:34 local | UTC 2026-10-03 07:15:34 | Terminal | stopped with 0
+2026-10-03 10:15:34 local | UTC 2026-10-03 07:15:34 | Terminal | shutdown with 0
+2026-10-04 08:25:35 local | UTC 2026-10-04 05:25:35 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-04 08:25:38 local | UTC 2026-10-04 05:25:38 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-04 08:26:58 local | UTC 2026-10-04 05:26:58 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-04 08:26:59 local | UTC 2026-10-04 05:26:59 | Terminal | exit with code 0
+2026-10-04 08:27:00 local | UTC 2026-10-04 05:27:00 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-04 08:27:15 local | UTC 2026-10-04 05:27:15 | Terminal | stopped with 0
+2026-10-05 00:01:27 local | UTC 2026-10-04 21:01:27 | Terminal | exit with code 0
+2026-10-05 00:01:27 local | UTC 2026-10-04 21:01:27 | Terminal | stopped with 0
+2026-10-05 00:01:27 local | UTC 2026-10-04 21:01:27 | Terminal | shutdown with 0
+2026-10-05 00:05:20 local | UTC 2026-10-04 21:05:20 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-05 00:05:22 local | UTC 2026-10-04 21:05:22 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-05 00:06:05 local | UTC 2026-10-04 21:06:05 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-05 00:06:06 local | UTC 2026-10-04 21:06:06 | Terminal | exit with code 0
+2026-10-05 00:06:07 local | UTC 2026-10-04 21:06:07 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-05 00:06:07 local | UTC 2026-10-04 21:06:07 | Terminal | stopped with 0
+2026-10-05 00:06:07 local | UTC 2026-10-04 21:06:07 | Terminal | shutdown with 0
+2026-10-05 00:06:24 local | UTC 2026-10-04 21:06:24 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-05 00:06:25 local | UTC 2026-10-04 21:06:25 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-05 00:06:36 local | UTC 2026-10-04 21:06:36 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-05 00:06:38 local | UTC 2026-10-04 21:06:38 | Terminal | exit with code 0
+2026-10-05 00:06:38 local | UTC 2026-10-04 21:06:38 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-05 00:06:38 local | UTC 2026-10-04 21:06:38 | Terminal | stopped with 0
+2026-10-05 00:06:38 local | UTC 2026-10-04 21:06:38 | Terminal | shutdown with 0
+2026-10-05 00:06:43 local | UTC 2026-10-04 21:06:43 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-05 00:06:44 local | UTC 2026-10-04 21:06:44 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-10 00:11:49 local | UTC 2026-10-09 21:11:49 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-10 00:11:51 local | UTC 2026-10-09 21:11:51 | Terminal | exit with code 0
+2026-10-10 00:11:51 local | UTC 2026-10-09 21:11:51 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-10 00:11:51 local | UTC 2026-10-09 21:11:51 | Terminal | stopped with 0
+2026-10-10 00:11:51 local | UTC 2026-10-09 21:11:51 | Terminal | shutdown with 0
+2026-10-10 20:21:21 local | UTC 2026-10-10 17:21:21 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-10 20:21:24 local | UTC 2026-10-10 17:21:24 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-10 20:27:46 local | UTC 2026-10-10 17:27:46 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-10 20:27:48 local | UTC 2026-10-10 17:27:48 | Terminal | exit with code 0
+2026-10-10 20:27:48 local | UTC 2026-10-10 17:27:48 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-10 20:27:49 local | UTC 2026-10-10 17:27:49 | Terminal | stopped with 0
+2026-10-10 20:27:49 local | UTC 2026-10-10 17:27:49 | Terminal | shutdown with 0
+2026-10-11 09:59:14 local | UTC 2026-10-11 06:59:14 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-11 09:59:16 local | UTC 2026-10-11 06:59:16 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-11 10:09:13 local | UTC 2026-10-11 07:09:13 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-11 10:09:14 local | UTC 2026-10-11 07:09:14 | Terminal | exit with code 0
+2026-10-11 10:09:15 local | UTC 2026-10-11 07:09:15 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-11 10:09:15 local | UTC 2026-10-11 07:09:15 | Terminal | stopped with 0
+2026-10-11 10:09:15 local | UTC 2026-10-11 07:09:15 | Terminal | shutdown with 0
+2026-10-11 23:31:26 local | UTC 2026-10-11 20:31:26 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-11 23:31:27 local | UTC 2026-10-11 20:31:27 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-17 01:27:13 local | UTC 2026-10-16 22:27:13 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-17 01:27:15 local | UTC 2026-10-16 22:27:15 | Terminal | exit with code 0
+2026-10-17 01:27:15 local | UTC 2026-10-16 22:27:15 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-17 01:27:16 local | UTC 2026-10-16 22:27:16 | Terminal | stopped with 0
+2026-10-17 01:27:16 local | UTC 2026-10-16 22:27:16 | Terminal | shutdown with 0
+2026-10-17 12:10:09 local | UTC 2026-10-17 09:10:09 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-17 12:10:13 local | UTC 2026-10-17 09:10:13 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-17 13:11:41 local | UTC 2026-10-17 10:11:41 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-17 13:11:42 local | UTC 2026-10-17 10:11:42 | Terminal | exit with code 0
+2026-10-17 13:11:42 local | UTC 2026-10-17 10:11:42 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-17 13:11:43 local | UTC 2026-10-17 10:11:43 | Terminal | stopped with 0
+2026-10-17 13:11:43 local | UTC 2026-10-17 10:11:43 | Terminal | shutdown with 0
+2026-10-17 18:56:09 local | UTC 2026-10-17 15:56:09 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-17 18:56:10 local | UTC 2026-10-17 15:56:10 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-17 20:10:47 local | UTC 2026-10-17 17:10:47 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-17 20:10:48 local | UTC 2026-10-17 17:10:48 | Terminal | exit with code 0
+2026-10-17 20:10:48 local | UTC 2026-10-17 17:10:48 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-17 20:10:48 local | UTC 2026-10-17 17:10:48 | Terminal | stopped with 0
+2026-10-17 20:10:48 local | UTC 2026-10-17 17:10:48 | Terminal | shutdown with 0
+2026-10-17 20:49:42 local | UTC 2026-10-17 17:49:42 | Terminal | MetaTrader 5 EXNESS x64 build 6230 started for Exness Technologies Ltd
+2026-10-17 20:49:44 local | UTC 2026-10-17 17:49:44 | Experts  | expert UnifiedFailover (XAUUSDm,H1) loaded successfully
+2026-10-18 00:27:08 local | UTC 2026-10-17 21:27:08 | Experts  | expert UnifiedFailover (XAUUSDm,H1) removed
+2026-10-18 00:27:10 local | UTC 2026-10-17 21:27:10 | Terminal | exit with code 0
+2026-10-18 00:27:10 local | UTC 2026-10-17 21:27:10 | Network  | '474167713': disconnected from Exness-MT5Trial15
+2026-10-18 00:27:10 local | UTC 2026-10-17 21:27:10 | Terminal | stopped with 0
+2026-10-18 00:27:10 local | UTC 2026-10-17 21:27:10 | Terminal | shutdown with 0

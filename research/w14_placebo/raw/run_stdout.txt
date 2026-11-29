@@ -1,0 +1,93 @@
+================================================================================================
+STEP 0 - FIDELITY GATES (must pass before any variant runs)
+================================================================================================
+0a probe2 variant (c) reproduction : n=632  mean dR=-0.1015  unresolved=3  -> PASS
+0b probe3 variant-A fidelity        : 547/632 = 86.6%  -> PASS
+gates passed at 35.9 s
+
+================================================================================================
+A. REAL BUY entries through the uniform simulator (SL 2xATR(M15), TP 5xATR(M30))
+================================================================================================
+n=603 of 603 BUY  mean R=-0.1592  median -1.0000  WR=19.1%  sd 1.741  sum $@0.01lot -298.27
+outcomes: SL 487 | TP 114 | UNRES 2
+entry-price check: median |fill - M1 open| = 0.1229 R (A uses the fill; B/C use the open)
+
+building per-symbol replayed trend series (default K-means config) ...
+  done at 185.3 s
+
+================================================================================================
+B. PLACEBO-1 (random time, matched symbol + UTC hour, >30 min from any real ST entry)
+================================================================================================
+PLACEBO-1: 603 scored trades, 0 empty hour pools (dropped), sets=2000
+set means: mean +0.0279 sd 0.0779 min -0.2127 p5 -0.0981 p50 +0.0285 p95 +0.1558 max +0.2714
+REAL -0.1592 vs PLACEBO-1 p95 +0.1558 -> NOT above
+
+================================================================================================
+C. PLACEBO-2 (random time, trend-up only; real entry condition NOT required)
+================================================================================================
+PLACEBO-2: 603 scored trades, 1 empty hour pools (dropped), sets=2000
+set means: mean -0.0529 sd 0.0673 min -0.2616 p5 -0.1639 p50 -0.0508 p95 +0.0586 max +0.1510
+REAL -0.1592 vs PLACEBO-2 p95 +0.0586 -> NOT above
+
+================================================================================================
+E. BASELINE (fixed hold = real duration, no stops; per-symbol buy & hold)
+================================================================================================
+fixed hold (same duration): n=603 mean R=-0.0436 median -0.1605 WR=40.5% sum $@0.01lot +71.92
+
+per-symbol buy & hold (first -> last M1 close in the window):
+  symbol     n_tr     move%     $@0.01   R-equiv      medSL
+  AUDNZDm      82    +2.25%     +15.31    +30.29    0.00089
+  BTCUSDm      56   +29.44%    +184.88    +40.13  460.70689
+  ETHUSDm      85   +28.85%      +5.40    +31.63   17.08356
+  EURGBPm      64    -1.30%     -14.77    -32.03    0.00035
+  EURUSDm      36    -3.00%     -34.72    -35.16    0.00099
+  GBPUSDm      31    -1.72%     -23.37    -17.11    0.00137
+  USDJPYm      53    -0.68%      -6.85     -6.51    0.16610
+  USOILm       66   +21.74%    +176.72    +29.58    0.59751
+  USTECm       28    -2.94%      -8.87    -10.81   82.00374
+  XAGUSDm      52   -12.59%    -410.60    -20.87    0.39341
+  XAUUSDm      50    -5.19%    -227.51    -14.90   15.26759
+
+================================================================================================
+D. ABLATION (bar-level replay, entry at bar close, fixed multipliers vs K-means)
+================================================================================================
+  config          sig+1   sig-1   real-bar hit     meanR    n_R      WR
+  i_kmeans         2839     188        518/603   -0.0083   2839   22.3%
+  ii_fixed3.0      1006     202        422/603   -0.0097   1006   22.7%
+  iii_fixed2.0     1161     329        422/603   -0.0054   1161   22.8%
+  iv_fixed4.0       887     143        400/603   -0.0510    887   21.9%
+
+D decision: (i) -0.0083 vs best fixed iii_fixed2.0 -0.0054 -> diff -0.0029 ; CI half-width 0.0963 -> K-means does NOT add value
+
+================================================================================================
+REQUIRED SPLITS
+================================================================================================
+A weekly-block bootstrap: mean -0.1592 95% CI [-0.4913, +0.1594] weeks=9
+A - PLACEBO-1 ref +0.0279 = -0.1872   (CI on A shifted by the fixed placebo reference)
+A - PLACEBO-2 ref -0.0529 = -0.1063
+
+A restricted:
+  all              n=603 mean -0.1592 95% CI [-0.4841, +0.1480]
+  ex-XAUUSDm       n=553 mean -0.1961 95% CI [-0.4904, +0.0695]
+  ex-top-3         n=600 mean -0.1822 95% CI [-0.5069, +0.1300]
+A by era:
+  pre_Sep23        n=422 mean -0.0581 95% CI [-0.5288, +0.3212]
+  Sep23_Oct3       n= 80 mean -0.3068 95% CI [-0.4394, -0.1080]
+  Oct4plus         n=101 mean -0.4649 95% CI [-1.0000, -0.4076]
+
+per-symbol (n>=10, else flagged THIN):
+  symbol       n     meanR      WR      medR     plc-ref
+  AUDNZDm     82   -0.0290   22.0%   -1.0000     +0.2289
+  BTCUSDm     56   +0.3776   32.1%   -1.0000     +0.2440
+  ETHUSDm     85   -0.0816   21.2%   -1.0000     +0.3745
+  EURGBPm     64   -0.6240    9.4%   -1.0000     -0.3437
+  EURUSDm     36   -0.6614    8.3%   -1.0000     -0.3493
+  GBPUSDm     31   -0.7283    6.5%   -1.0000     -0.2989
+  USDJPYm     53   +0.1590   24.5%   -1.0000     +0.0865
+  USOILm      66   +0.0229   22.7%   -1.0000     +0.1354
+  USTECm      28   -0.6931    7.1%   -1.0000     -0.0228
+  XAGUSDm     52   -0.4708   11.5%   -1.0000     -0.1189
+  XAUUSDm     50   +0.2484   28.0%   -1.0000     -0.2060
+
+done at 275.9 s
+EXIT_CODE=0

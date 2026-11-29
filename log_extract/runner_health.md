@@ -1,5 +1,6 @@
 # Runner health
 
-- **HEARTBEAT_OK**: 1387
+- **HEARTBEAT_OK**: 8513
+- **THREAD_STARTED**: 5
 
-Heartbeat span: 2026-08-15 19:54:48.037000 → 2026-08-15 07:52:43.384000 (-12.0h, 1387 beats)
+Heartbeat span: 2026-10-31 04:39:26.048000 → 2026-10-28 11:11:56.042000 (-65.5h, 8513 beats)

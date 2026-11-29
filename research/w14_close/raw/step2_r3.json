@@ -1,0 +1,50 @@
+[
+ {
+  "bot": "CAB",
+  "label": "W14 incl",
+  "n": 221,
+  "mean": 0.0191,
+  "iid_lb": -1.055,
+  "wblock_lb": -1.2091,
+  "weeks": 3,
+  "verdict": "FAIL",
+  "nlb": -25.8,
+  "ngt0": 75
+ },
+ {
+  "bot": "ST",
+  "label": "W14 incl",
+  "n": 159,
+  "mean": -1.0215,
+  "iid_lb": -1.8303,
+  "wblock_lb": -1.4682,
+  "weeks": 3,
+  "verdict": "FAIL",
+  "nlb": -24.2,
+  "ngt0": 56
+ },
+ {
+  "bot": "CAB",
+  "label": "W12-W13 only",
+  "n": 144,
+  "mean": 1.1903,
+  "iid_lb": -0.3488,
+  "wblock_lb": 0.6431,
+  "weeks": 2,
+  "verdict": "FAIL",
+  "nlb": -25.8,
+  "ngt0": 61
+ },
+ {
+  "bot": "ST",
+  "label": "W12-W13 only",
+  "n": 105,
+  "mean": -1.275,
+  "iid_lb": -2.3441,
+  "wblock_lb": -1.8738,
+  "weeks": 2,
+  "verdict": "FAIL",
+  "nlb": -24.2,
+  "ngt0": 32
+ }
+]

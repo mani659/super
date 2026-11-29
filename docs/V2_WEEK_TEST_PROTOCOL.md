@@ -193,6 +193,16 @@ gate fails, because a failed gate means the thing being measured was not running
 * [ ] **Zero** rows with `decision = VETO` *(log mode must not block anything)*
 * Fail → the thresholds are miscounted, not the strategy. Recalibrate, restart clock.
 
+**C1 was reviewed on 2026-10-03 and deliberately NOT recalibrated.** It looks like
+a counting error (week-1 read ST 75% / CAB 24% against a ≤2% expectation). It is
+not: all 393 guard rows are `actionable=True` and every breach is a genuine
+`cost_of_stop` rule — zero `_minlot` rules ever fired, so there are no exempt rows
+to exclude. The breach is real (a 0.00018 spread over a 0.0005 stop is 36% of the
+stop). This *is* the §3c counter-evidence: at 2.5% the guard is not a Ghost-only
+filter, which is exactly why §6 says "if ST or CAB rows appear as `WOULD_VETO`,
+do not flip". Changing this gate would have hidden the finding the week was run
+to produce.
+
 ### C2 — shadow liveness (by +24h)
 * [ ] rows in `logs/v2_shadow_inverted_ghost.csv` == **2 ×** `INVERTED_SHADOW_SIGNAL`
       count *(one NATIVE + one WIDE per signal)*
@@ -228,16 +238,31 @@ already exist:
 * [ ] BTCUSDm / ETHUSDm stop distances unchanged vs the pre-change baseline
       *(confirms 2b did not leak in)*
 * Fail → the probe is on an unreached code path. That is a finding; fix it and the
-  week restarts.
-
-### C4 — no unintended vetoes (by day 3)
+  week restarts.### C4 — no unintended vetoes (by day 3)
 * [ ] ST and CAB continue to open positions at a rate within **±30%** of their
-      pre-change 7-day baseline (ST ≈ 31, CAB ≈ 120)
+      pre-change baseline **measured over the same-length window immediately
+      before T0**
 * [ ] rows with `actionable = False` are **counted and reported**, not treated as
       failures — they are the min-lot exemption working, and the operator needs the
       number
 * Fail → the guard is blocking capital it was not meant to touch. Return to `log`,
-  restart.
+      restart.
+
+**Amendment (2026-10-03).** The hard-coded `ST ≈ 31, CAB ≈ 120` per week above
+are an *estimate* of the pre-change baseline and are stale. Measured over the
+same-length pre-T0 window the real rates were **ST ≈ 44/week, CAB ≈ 62/week** —
++42% and −48% off the constants, i.e. already outside this gate's own ±30%
+tolerance before a single live position existed, so C4 could never pass as
+written. The criterion is the **measured** pre-window rate; the constants are
+retained below only so a reader can see how far apart they are.
+
+| system | protocol constant | measured pre-T0 | delta |
+|---|---|---|---|
+| ST | ≈31/wk | ≈44/wk | +42% |
+| CAB | ≈120/wk | ≈62/wk | −48% |
+
+Implemented in `v2_week_gates.c4_frequency()` (which also prints the stale
+constants in the detail string so the discrepancy is never invisible).
 
 ### C5 — clock integrity (continuous)
 * [ ] `CONFORMANCE_SNAPSHOT` at least every 5 minutes
@@ -307,3 +332,55 @@ week of data that could not answer the question it was run to answer. Profitabil
 needs ~14 days for the inversion and ~28 for the book. **This window buys
 observability now and edge later.** Decide at day 7 whether the machinery is honest;
 do not decide at day 7 whether you are rich.
+
+---
+
+## 8. Amendment (2026-10-03) — two defects found by week 1, fixed before T0′
+
+The first window did not count: every one of C1–C5 had at least one failing
+check. Two of those failures were **telemetry defects**, not strategy findings,
+and both are fixed so the next window is measurable.
+
+### D2 — the ST bot was logging nothing, so C3 was blind
+
+`v2_unified_runner.py` suppressed five "noisy" loggers with
+`getLogger(name).setLevel(logging.WARNING)`. Setting the level on the **logger**
+truncates records before they reach *any* handler, so it silenced the **file**
+as well — contradicting its own comment ("file still gets everything").
+`SuperTrendBotV2` therefore emitted no `CYCLE`, no `ENTRY` and no
+`ST_M1_TIMING_PROBE` after 2026-09-06, and C3's probe gate could never pass.
+This is pre-existing code (present in HEAD, not introduced by the change set).
+
+**Fix:** the suppression now lives on the console handler via
+`_ConsoleNoiseFilter`, which is what the comment always described. The file is
+complete, the console is quiet.
+
+### D1 — the shadow lost in-flight legs on restart, so C2 was unsatisfiable
+
+Open legs lived only in `self._open`. A restart re-initialised that list while
+the CSV stayed append-only, so any leg still open at the moment of a restart was
+never written. Week 1 lost **16 legs** that way (every one a NATIVE TP whose
+WIDE counterpart was still in flight), which is precisely why C2's
+`rows == 2 × signals` failed.
+
+**Fix:** open legs and the running counters are mirrored to a sidecar next to
+the CSV after every structural change, and reloaded on construction. Reloaded
+legs are tagged `meta.reloaded` so a leg that actually resolved just before a
+kill is visible as a reload. A corrupt sidecar degrades to "start empty" rather
+than raising. The sidecar path is **derived** from `SHADOW_CSV` rather than
+being a separate constant, so anything that redirects the CSV (both test
+harnesses do) automatically gets a matching sidecar.
+
+**Consequence for test harnesses:** a new shadow instance now inherits previous
+state by design. Single-instance harnesses must clear the sidecar to keep their
+original precondition — `verify_v2_changeset.py` does this via
+`_fresh_shadow()`, and cross-instance survival is covered by
+`test_week_gates.py::TestD1ShadowPersistence`.
+
+### What still fails, deliberately
+
+C1 still fails on the ST/CAB veto rates and on the 82.3% Ghost share, and C3
+still fails on this window's zero probe lines. Those are real: the first is the
+§3c counter-evidence, the second is the D2 measurement gap. **Do not read the
+amendments above as gates being loosened — C4's baseline was corrected; C1 was
+reviewed and deliberately left alone.**

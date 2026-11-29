@@ -268,7 +268,25 @@ with open(p_sh, "w", encoding="utf-8") as f:
                                    "min_stop_distance": 10.4,
                                    "max_hold_minutes": 240.0,
                                    "price_to_usd": 1.0}}, f)
-sh_t = ismod.InvertedGhostShadow(FakeGateway(), p_sh)
+def _fresh_shadow():
+    """Build a shadow that starts with empty counters and no open legs.
+
+    Each case in section 5 asserts on a *single* instance's behaviour, which
+    is what this script was written against. The D1 fix made open legs and
+    counters persist across instances — the intended production behaviour —
+    so without this reset an instance would inherit the previous case's state
+    and every count below would drift. Cross-instance survival is not lost as
+    coverage: test_week_gates.py::TestD1ShadowPersistence exercises it
+    explicitly, including legs resolving to two CSV rows after a restart.
+    """
+    try:
+        os.remove(ismod._sidecar_path())
+    except OSError:
+        pass
+    return ismod.InvertedGhostShadow(FakeGateway(), p_sh)
+
+
+sh_t = _fresh_shadow()
 sh_t.on_signal(real_side=-1, entry_price=4300.0, real_stop=4297.40, atr=7.4,
                conviction=52.0, ts=1_000_000.0)
 check("one signal -> two mirror legs (native + wide)",
@@ -308,7 +326,7 @@ check("implied_usd is gross and implied_usd_net subtracts the $0.26 spread",
       and abs(float(row1["implied_usd_net"]) - 2.34) < 1e-6,
       f"gross {row1['implied_usd']} net {row1['implied_usd_net']}")
 
-sh_t2 = ismod.InvertedGhostShadow(FakeGateway(), p_sh)
+sh_t2 = _fresh_shadow()
 sh_t2.on_signal(real_side=-1, entry_price=4300.0, real_stop=4297.40, ts=2_000_000.0)
 sh_t2.tick(4279.0, ts=2_000_060.0)      # blow through the native stop
 with open(ismod.SHADOW_CSV, encoding="utf-8") as f:
@@ -316,13 +334,13 @@ with open(ismod.SHADOW_CSV, encoding="utf-8") as f:
 check("adverse move beyond the stop books SL for both variants", len(rows) == 2,
       f"{len(rows)} SL rows")
 
-sh_t3 = ismod.InvertedGhostShadow(FakeGateway(), p_sh)
+sh_t3 = _fresh_shadow()
 sh_t3._cfg["enabled"] = False
 sh_t3.on_signal(real_side=-1, entry_price=4300.0, real_stop=4297.40)
 check("disabled shadow records nothing", sh_t3.stats["signals"] == 0)
 
 before = len(open(ismod.SHADOW_CSV, encoding="utf-8").read().splitlines())
-sh_t4 = ismod.InvertedGhostShadow(FakeGateway(), p_sh)
+sh_t4 = _fresh_shadow()
 sh_t4.on_signal(real_side=-1, entry_price=4300.0, real_stop=4297.40, ts=3_000_000.0)
 sh_t4.tick(4300.5, ts=3_000_000.0 + 241 * 60)
 after = open(ismod.SHADOW_CSV, encoding="utf-8").read().splitlines()
@@ -335,7 +353,7 @@ check("a signal that resolves nothing (price between the barriers) is not "
 
 # ── 5b. audit fixes (Sep 28): skipped accounting, orphan resolution ──
 print("\n5b. SHADOW SKIPPED/ORPHAN ACCOUNTING (audit fixes)")
-sh_s = ismod.InvertedGhostShadow(FakeGateway(), p_sh)
+sh_s = _fresh_shadow()
 sh_s.on_signal(real_side=-1, entry_price=0.0, real_stop=4297.40,
                ts=4_000_000.0)
 check("falsy entry degrades to skipped, not silent and not a leg",

@@ -296,7 +296,10 @@ class SuperTrendBot:
 
         # 2. Trend Continuation Signal (V1 parity — including V1's quirk that
         #    trend values are 0/1, so the SELL-continuation branch is dead in
-        #    V1 too. Kept identical so the shadow behaves exactly like V1.)
+        #    V1 too. Kept identical so the shadow behaves exactly like V1.
+        #    Owner decision Oct 2026: NOT enabled (would diverge the measured
+        #    strategy). Symmetry experiment (H-SYMM) requires offline design
+        #    first — enabling this branch fires new live SELLs.
         N = 3
         if len(df) > N + 1:
             last_close = float(df["close"].iloc[-1])
@@ -1034,6 +1037,8 @@ class SuperTrendBot:
             # risk-cost-guard: stop distance vs live spread, and proposed risk.
             price=float(ref_price),
             volume=float(volume),
+            # W12 conviction carrier (log-only): router confidence reads this.
+            conviction=float(conviction),
         )
         if not self.router.route_signal(ts, current_dd, max_dd):
             return False

@@ -1,0 +1,61 @@
+﻿# Chrome Remote Desktop (chromoting) sessions — provider 'chromoting'
+# local time = UTC+3
+
+2026-10-08 14:16:03 local | UTC 2026-10-08 11:16:03 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_47f210d4-b2ed-4bbf-9e22-b2f4e54588a5.
+2026-10-08 14:16:05 local | UTC 2026-10-08 11:16:05 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_47f210d4-b2ed-4bbf-9e22-b2f4e54588a5 ip='unknown' host_ip='10.2.64.86:27183' channel='' connection='relay'.
+2026-10-08 14:16:07 local | UTC 2026-10-08 11:16:07 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_47f210d4-b2ed-4bbf-9e22-b2f4e54588a5 ip='46.152.250.144:56519' host_ip='151.254.87.204:4778' channel='' connection='stun'.
+2026-10-08 14:32:35 local | UTC 2026-10-08 11:32:35 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_47f210d4-b2ed-4bbf-9e22-b2f4e54588a5.
+2026-10-10 09:55:08 local | UTC 2026-10-10 06:55:08 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_a2f0b45a-3348-44fe-87a8-8453a4ff0b55.
+2026-10-10 09:55:09 local | UTC 2026-10-10 06:55:09 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_a2f0b45a-3348-44fe-87a8-8453a4ff0b55 ip='unknown' host_ip='10.19.192.15:3107' channel='' connection='relay'.
+2026-10-10 11:07:09 local | UTC 2026-10-10 08:07:09 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_a2f0b45a-3348-44fe-87a8-8453a4ff0b55 ip='10.13.0.22:18080' host_ip='10.2.64.58:55382' channel='' connection='relay'.
+2026-10-10 11:07:11 local | UTC 2026-10-10 08:07:11 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_a2f0b45a-3348-44fe-87a8-8453a4ff0b55 ip='10.250.16.38:2508' host_ip='10.2.64.58:55382' channel='' connection='relay'.
+2026-10-10 11:07:11 local | UTC 2026-10-10 08:07:11 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_a2f0b45a-3348-44fe-87a8-8453a4ff0b55 ip='46.152.250.144:57573' host_ip='151.254.87.204:2093' channel='' connection='stun'.
+2026-10-10 12:01:24 local | UTC 2026-10-10 09:01:24 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_a2f0b45a-3348-44fe-87a8-8453a4ff0b55.
+2026-10-10 12:01:59 local | UTC 2026-10-10 09:01:59 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_da6854a1-b46a-40bb-bc8f-be28b2958428.
+2026-10-10 12:02:00 local | UTC 2026-10-10 09:02:00 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_da6854a1-b46a-40bb-bc8f-be28b2958428 ip='unknown' host_ip='10.19.192.7:61463' channel='' connection='relay'.
+2026-10-10 13:06:40 local | UTC 2026-10-10 10:06:40 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_da6854a1-b46a-40bb-bc8f-be28b2958428.
+2026-10-10 13:28:12 local | UTC 2026-10-10 10:28:12 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_b483f1a9-e2c1-4569-8bc6-290f9d139028.
+2026-10-10 13:28:14 local | UTC 2026-10-10 10:28:14 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_b483f1a9-e2c1-4569-8bc6-290f9d139028 ip='10.250.16.30:28311' host_ip='10.2.64.0:10153' channel='' connection='relay'.
+2026-10-10 13:28:14 local | UTC 2026-10-10 10:28:14 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_b483f1a9-e2c1-4569-8bc6-290f9d139028 ip='46.152.250.144:50221' host_ip='151.254.87.204:2653' channel='' connection='stun'.
+2026-10-10 13:53:18 local | UTC 2026-10-10 10:53:18 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_b483f1a9-e2c1-4569-8bc6-290f9d139028.
+2026-10-11 09:56:42 local | UTC 2026-10-11 06:56:42 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_fa08bd1b-d612-4a7b-828b-00cd93644821.
+2026-10-11 09:56:44 local | UTC 2026-10-11 06:56:44 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_fa08bd1b-d612-4a7b-828b-00cd93644821 ip='unknown' host_ip='10.2.64.95:64697' channel='' connection='relay'.
+2026-10-11 09:56:45 local | UTC 2026-10-11 06:56:45 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_fa08bd1b-d612-4a7b-828b-00cd93644821 ip='46.152.250.144:53542' host_ip='151.254.87.204:6572' channel='' connection='stun'.
+2026-10-11 10:09:19 local | UTC 2026-10-11 07:09:19 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_fa08bd1b-d612-4a7b-828b-00cd93644821.
+2026-10-11 13:02:48 local | UTC 2026-10-11 10:02:48 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_a0e4e0ca-c0d5-412d-9c0d-d85bec5adec4.
+2026-10-11 13:03:15 local | UTC 2026-10-11 10:03:15 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_a0e4e0ca-c0d5-412d-9c0d-d85bec5adec4.
+2026-10-11 13:03:23 local | UTC 2026-10-11 10:03:23 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_3b64fe5d-a3f9-4a17-8504-8bef77156cb0.
+2026-10-11 13:03:25 local | UTC 2026-10-11 10:03:25 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_3b64fe5d-a3f9-4a17-8504-8bef77156cb0 ip='unknown' host_ip='10.2.64.59:56337' channel='' connection='relay'.
+2026-10-11 13:03:25 local | UTC 2026-10-11 10:03:25 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_3b64fe5d-a3f9-4a17-8504-8bef77156cb0 ip='46.152.250.144:58324' host_ip='151.254.87.204:8127' channel='' connection='stun'.
+2026-10-11 13:24:53 local | UTC 2026-10-11 10:24:53 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_3b64fe5d-a3f9-4a17-8504-8bef77156cb0.
+2026-10-11 17:58:01 local | UTC 2026-10-11 14:58:01 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_8fefead0-fe91-426b-94b8-28a298995c74.
+2026-10-11 17:58:03 local | UTC 2026-10-11 14:58:03 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_8fefead0-fe91-426b-94b8-28a298995c74 ip='10.19.192.47:45227' host_ip='10.2.64.58:2172' channel='' connection='relay'.
+2026-10-11 18:00:19 local | UTC 2026-10-11 15:00:19 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_8fefead0-fe91-426b-94b8-28a298995c74.
+2026-10-12 15:05:17 local | UTC 2026-10-12 12:05:17 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_15dd339f-a45a-463f-81dd-e5a11392216c.
+2026-10-12 15:05:20 local | UTC 2026-10-12 12:05:20 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_15dd339f-a45a-463f-81dd-e5a11392216c ip='10.250.24.63:20808' host_ip='10.19.192.62:43780' channel='' connection='relay'.
+2026-10-12 15:05:21 local | UTC 2026-10-12 12:05:21 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_15dd339f-a45a-463f-81dd-e5a11392216c ip='46.152.250.144:59863' host_ip='151.254.87.204:7431' channel='' connection='stun'.
+2026-10-12 15:09:41 local | UTC 2026-10-12 12:09:41 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_15dd339f-a45a-463f-81dd-e5a11392216c.
+2026-10-12 17:10:17 local | UTC 2026-10-12 14:10:17 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_13ef16d7-ffd8-4577-8d17-cdeaf217555b.
+2026-10-12 17:10:19 local | UTC 2026-10-12 14:10:19 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_13ef16d7-ffd8-4577-8d17-cdeaf217555b ip='unknown' host_ip='10.2.64.92:63249' channel='' connection='relay'.
+2026-10-12 17:10:19 local | UTC 2026-10-12 14:10:19 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_13ef16d7-ffd8-4577-8d17-cdeaf217555b ip='46.152.250.144:60692' host_ip='151.254.87.204:8425' channel='' connection='stun'.
+2026-10-12 17:11:34 local | UTC 2026-10-12 14:11:34 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_13ef16d7-ffd8-4577-8d17-cdeaf217555b.
+2026-10-13 13:08:37 local | UTC 2026-10-13 10:08:37 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_cab6d838-692f-465d-8619-04a9aed9062b.
+2026-10-13 13:08:39 local | UTC 2026-10-13 10:08:39 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_cab6d838-692f-465d-8619-04a9aed9062b ip='unknown' host_ip='10.2.64.65:5914' channel='' connection='relay'.
+2026-10-13 13:08:41 local | UTC 2026-10-13 10:08:41 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_cab6d838-692f-465d-8619-04a9aed9062b ip='46.152.250.144:61752' host_ip='151.254.87.204:9148' channel='' connection='stun'.
+2026-10-13 13:09:38 local | UTC 2026-10-13 10:09:38 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_cab6d838-692f-465d-8619-04a9aed9062b.
+2026-10-14 14:05:58 local | UTC 2026-10-14 11:05:58 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_8d8bff3f-e24b-44a2-905c-6b0da08c7d3d.
+2026-10-14 14:05:59 local | UTC 2026-10-14 11:05:59 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_8d8bff3f-e24b-44a2-905c-6b0da08c7d3d ip='unknown' host_ip='10.2.64.7:63636' channel='' connection='relay'.
+2026-10-14 14:06:01 local | UTC 2026-10-14 11:06:01 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_8d8bff3f-e24b-44a2-905c-6b0da08c7d3d ip='46.152.250.144:59872' host_ip='151.254.87.204:4072' channel='' connection='stun'.
+2026-10-14 14:07:39 local | UTC 2026-10-14 11:07:39 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_8d8bff3f-e24b-44a2-905c-6b0da08c7d3d.
+2026-10-15 10:11:29 local | UTC 2026-10-15 07:11:29 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_eee6a6bb-2df2-4d79-943a-da94b2c22ff2.
+2026-10-15 10:11:30 local | UTC 2026-10-15 07:11:30 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_eee6a6bb-2df2-4d79-943a-da94b2c22ff2 ip='unknown' host_ip='10.19.192.26:7576' channel='' connection='relay'.
+2026-10-15 10:11:32 local | UTC 2026-10-15 07:11:32 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_eee6a6bb-2df2-4d79-943a-da94b2c22ff2 ip='46.152.250.144:50707' host_ip='151.254.87.204:9952' channel='' connection='stun'.
+2026-10-15 10:12:56 local | UTC 2026-10-15 07:12:56 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_eee6a6bb-2df2-4d79-943a-da94b2c22ff2.
+2026-10-15 14:34:30 local | UTC 2026-10-15 11:34:30 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_48b1268d-007d-4a2c-b193-5d52dc53840c.
+2026-10-15 14:34:32 local | UTC 2026-10-15 11:34:32 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_48b1268d-007d-4a2c-b193-5d52dc53840c ip='10.250.24.45:55747' host_ip='10.19.192.0:37024' channel='' connection='relay'.
+2026-10-15 14:34:32 local | UTC 2026-10-15 11:34:32 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_48b1268d-007d-4a2c-b193-5d52dc53840c ip='46.152.250.144:58057' host_ip='151.254.87.204:4265' channel='' connection='stun'.
+2026-10-15 14:36:27 local | UTC 2026-10-15 11:36:27 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_48b1268d-007d-4a2c-b193-5d52dc53840c.
+2026-10-17 10:25:06 local | UTC 2026-10-17 07:25:06 | Id=1 | Client connected: salmanismail659@gmail.com/chromoting_ftl_d24c73ce-fe4a-4c62-89f0-14f2e9bd181f.
+2026-10-17 10:25:08 local | UTC 2026-10-17 07:25:08 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_d24c73ce-fe4a-4c62-89f0-14f2e9bd181f ip='unknown' host_ip='10.2.64.39:38514' channel='' connection='relay'.
+2026-10-17 10:25:09 local | UTC 2026-10-17 07:25:09 | Id=4 | Channel IP for client: salmanismail659@gmail.com/chromoting_ftl_d24c73ce-fe4a-4c62-89f0-14f2e9bd181f ip='46.152.250.144:64771' host_ip='151.254.87.204:6144' channel='' connection='stun'.
+2026-10-17 13:12:35 local | UTC 2026-10-17 10:12:35 | Id=2 | Client disconnected: salmanismail659@gmail.com/chromoting_ftl_d24c73ce-fe4a-4c62-89f0-14f2e9bd181f.

@@ -1,0 +1,101 @@
+test_cab_would_veto_rate_fails (test_week_gates.TestC1Guard.test_cab_would_veto_rate_fails) ... ok
+test_gold_median_out_of_tolerance_fails (test_week_gates.TestC1Guard.test_gold_median_out_of_tolerance_fails) ... ok
+test_missing_gold_rows_reports_fail_not_pass (test_week_gates.TestC1Guard.test_missing_gold_rows_reports_fail_not_pass) ... ok
+test_no_would_veto_rows_fails_the_99pct_check (test_week_gates.TestC1Guard.test_no_would_veto_rows_fails_the_99pct_check) ... ok
+test_non_log_mode_fails (test_week_gates.TestC1Guard.test_non_log_mode_fails) ... ok
+test_passing_fixture_passes (test_week_gates.TestC1Guard.test_passing_fixture_passes) ... ok
+test_st_would_veto_fails_the_99pct_ghost_share (test_week_gates.TestC1Guard.test_st_would_veto_fails_the_99pct_ghost_share) ... ok
+test_too_few_rows_fails (test_week_gates.TestC1Guard.test_too_few_rows_fails) ... ok
+test_veto_in_log_mode_fails (test_week_gates.TestC1Guard.test_veto_in_log_mode_fails) ... ok
+test_broken_r_geometry_fails (test_week_gates.TestC2Shadow.test_broken_r_geometry_fails) ... ok
+test_dropped_leg_fails (test_week_gates.TestC2Shadow.test_dropped_leg_fails) ... ok
+test_duplicate_variant_row_fails (test_week_gates.TestC2Shadow.test_duplicate_variant_row_fails) ... ok
+test_half_resolved_signal_fails_pairing (test_week_gates.TestC2Shadow.test_half_resolved_signal_fails_pairing) ... ok
+test_passing_fixture_passes (test_week_gates.TestC2Shadow.test_passing_fixture_passes) ... ok
+test_spread_not_subtracted_fails (test_week_gates.TestC2Shadow.test_spread_not_subtracted_fails) ... ok
+test_time_exit_is_not_held_to_barrier_geometry (test_week_gates.TestC2Shadow.test_time_exit_is_not_held_to_barrier_geometry) ... ok
+test_too_few_rows_fails (test_week_gates.TestC2Shadow.test_too_few_rows_fails) ... ok
+test_no_gold_rows_fails_rather_than_passes (test_week_gates.TestC3StChange.test_no_gold_rows_fails_rather_than_passes) ... ok
+test_no_probe_lines_fails (test_week_gates.TestC3StChange.test_no_probe_lines_fails) ... ok
+test_passing_fixture_passes (test_week_gates.TestC3StChange.test_passing_fixture_passes) ... ok
+test_stop_still_at_2x_atr_fails (test_week_gates.TestC3StChange.test_stop_still_at_2x_atr_fails) ... ok
+test_two_probe_lines_is_not_enough (test_week_gates.TestC3StChange.test_two_probe_lines_is_not_enough) ... ok
+test_detail_reports_stale_protocol_constants (test_week_gates.TestC4Frequency.test_detail_reports_stale_protocol_constants) ... ok
+test_doubled_rate_fails (test_week_gates.TestC4Frequency.test_doubled_rate_fails) ... ok
+test_missing_baseline_fails_closed (test_week_gates.TestC4Frequency.test_missing_baseline_fails_closed) ... ok
+test_small_drift_within_tolerance_passes (test_week_gates.TestC4Frequency.test_small_drift_within_tolerance_passes) ... ok
+test_unchanged_rate_passes (test_week_gates.TestC4Frequency.test_unchanged_rate_passes) ... ok
+test_ipc_failure_fails (test_week_gates.TestC5Clock.test_ipc_failure_fails) ... ok
+test_large_gap_fails (test_week_gates.TestC5Clock.test_large_gap_fails) ... ok
+test_no_snapshots_fails (test_week_gates.TestC5Clock.test_no_snapshots_fails) ... ok
+test_passing_fixture_passes (test_week_gates.TestC5Clock.test_passing_fixture_passes) ... ok
+test_bad_leg_entry_in_sidecar_is_skipped (test_week_gates.TestD1ShadowPersistence.test_bad_leg_entry_in_sidecar_is_skipped) ... ok
+test_corrupt_sidecar_degrades_to_empty_not_crash (test_week_gates.TestD1ShadowPersistence.test_corrupt_sidecar_degrades_to_empty_not_crash) ... inverted shadow sidecar unreadable, starting empty: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+ok
+test_reloaded_legs_resolve_and_write_both_rows (test_week_gates.TestD1ShadowPersistence.test_reloaded_legs_resolve_and_write_both_rows)
+After a restart the sample must still end up 2 rows per signal. ... ok
+test_resolve_updates_sidecar (test_week_gates.TestD1ShadowPersistence.test_resolve_updates_sidecar) ... ok
+test_restart_reloads_open_legs (test_week_gates.TestD1ShadowPersistence.test_restart_reloads_open_legs)
+The D1 defect: this used to come back empty. ... ok
+test_signal_writes_sidecar_with_both_legs (test_week_gates.TestD1ShadowPersistence.test_signal_writes_sidecar_with_both_legs) ... ok
+test_console_handler_carries_the_noise_filter (test_week_gates.TestD2StLogging.test_console_handler_carries_the_noise_filter) ... ok
+test_filter_drops_noisy_names_and_keeps_everything_else (test_week_gates.TestD2StLogging.test_filter_drops_noisy_names_and_keeps_everything_else) ... ok
+test_noisy_loggers_are_not_silenced_at_the_logger_level (test_week_gates.TestD2StLogging.test_noisy_loggers_are_not_silenced_at_the_logger_level)
+The old code did setLevel(WARNING) here, which killed the file too. ... ok
+test_old_suppression_pattern_is_gone_from_executable_code (test_week_gates.TestD2StLogging.test_old_suppression_pattern_is_gone_from_executable_code)
+The old logger-level suppression must not survive in live code. ... ok
+test_probe_line_reaches_the_root_file_handler_by_propagation (test_week_gates.TestD2StLogging.test_probe_line_reaches_the_root_file_handler_by_propagation)
+The real production path: ST logger -> root -> file handler. ... ok
+test_st_info_reaches_file_but_not_console (test_week_gates.TestD2StLogging.test_st_info_reaches_file_but_not_console)
+End-to-end: emit through handlers built exactly like the runner's. ... ok
+test_super_trend_logger_is_wired_for_info (test_week_gates.TestD2StLogging.test_super_trend_logger_is_wired_for_info) ... ok
+test_readout_gate_names_match_module (test_week_gates.TestReadoutUsesGates.test_readout_gate_names_match_module)
+Every gate name rendered by the readout must come from v2_week_gates. ... ok
+test_readout_imports_the_gate_module (test_week_gates.TestReadoutUsesGates.test_readout_imports_the_gate_module) ... ok
+test_healthy_read_passes_through (test_w12_changes.TestKRReconcileCycle.test_healthy_read_passes_through) ... ok
+test_margin_with_empty_read_skips (test_w12_changes.TestKRReconcileCycle.test_margin_with_empty_read_skips) ... ok
+test_two_channel_predicate (test_w12_changes.TestKRReconcileCycle.test_two_channel_predicate) ... ok
+test_caller_tp_overwritten_by_2r (test_w12_changes.TestKnownIssueM15TPOverwritten.test_caller_tp_overwritten_by_2r) ... ok
+test_down_probe_finds_nearest_swing_high (test_w12_changes.TestM15LiquidityTarget.test_down_probe_finds_nearest_swing_high) ... ok
+test_empty_short_bad_input_returns_zero (test_w12_changes.TestM15LiquidityTarget.test_empty_short_bad_input_returns_zero) ... ok
+test_min_distance_guard_skips_too_close_pool (test_w12_changes.TestM15LiquidityTarget.test_min_distance_guard_skips_too_close_pool) ... ok
+test_up_probe_finds_nearest_swing_low (test_w12_changes.TestM15LiquidityTarget.test_up_probe_finds_nearest_swing_low) ... ok
+test_01_none_read_zero_removals (test_w12_changes.TestReconcile.test_01_none_read_zero_removals) ... ok
+test_02_empty_reads_need_five_confirmations (test_w12_changes.TestReconcile.test_02_empty_reads_need_five_confirmations) ... ok
+test_03_seen_live_resets_counter (test_w12_changes.TestReconcile.test_03_seen_live_resets_counter) ... ok
+test_04_virtual_never_removed (test_w12_changes.TestReconcile.test_04_virtual_never_removed) ... ok
+test_05_young_thesis_never_removed (test_w12_changes.TestReconcile.test_05_young_thesis_never_removed) ... ok
+test_06_mass_absence_aborts_with_critical (test_w12_changes.TestReconcile.test_06_mass_absence_aborts_with_critical) ... ok
+test_07_fresh_close_survives_first_absence (test_w12_changes.TestReconcile.test_07_fresh_close_survives_first_absence) ... ok
+test_08_concurrent_access_safe (test_w12_changes.TestReconcile.test_08_concurrent_access_safe) ... ok
+test_09_prunes_dead_absence_counters (test_w12_changes.TestReconcile.test_09_prunes_dead_absence_counters) ... ok
+test_10_magics_required (test_w12_changes.TestReconcile.test_10_magics_required) ... ok
+test_11a_stuck_st_thesis_removed_and_f6_clears (test_w12_changes.TestReconcile.test_11a_stuck_st_thesis_removed_and_f6_clears) ... ok
+test_11b_three_theses_empty_five_removes (test_w12_changes.TestReconcile.test_11b_three_theses_empty_five_removes) ... ok
+test_12_snapshot_records_absent_then_removed (test_w12_changes.TestReconcile.test_12_snapshot_records_absent_then_removed) ... ok
+
+----------------------------------------------------------------------
+Ran 67 tests in 2.227s
+
+OK
+T11c PASS  healthy read passes ticket set through
+T11c PASS  margin>0 with empty read skips reconcile
+T12b PASS  two-channel predicate: 2+fresh unregisters, else NOTICE
+T-TP PASS  caller tp=4300.0 overwritten by fill-2R (4366.0)
+T-M15b PASS  DOWN_PROBE returns nearest swing high above
+T-M15d PASS  empty/short/None/bad-direction -> 0.0
+T-M15c PASS  min-distance guard skips too-close pool
+T-M15a PASS  UP_PROBE returns nearest swing low below
+T01 PASS  None read removes nothing (one absence noted)
+T02 PASS  empty reads: four nothings, fifth removes
+T03 PASS  live sighting resets counter (both thresholds)
+T04 PASS  virtual thesis (ticket 1000200) never removed
+T05 PASS  thesis younger than grace never removed
+T06 PASS  6 would-be removals -> none removed, CRITICAL logged
+T07 PASS  present-then-absent-once survives
+T08 PASS  concurrent register + reconcile does not raise
+T09 PASS  absence keys for untracked tickets pruned
+T10 PASS  magics argument is required
+T11a PASS  stuck ST thesis removed, F6 predicate clears
+T11b PASS  empty x2 holds, x5 removes all three
+T12a PASS  snapshot records absent-count then removal

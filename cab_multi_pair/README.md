@@ -1,3 +1,3 @@
 # CAB Multi-Pair Bot
 
-LTF research logging ongoing (26 Sep). Post-gate net ≈ −$302. No live LTF filters. See docs/week_Sep20_26_summary.md
+**Current phase (10 Oct 2026):** Week ≈ +$0.44k; post-gate ≈ −$0.23k. LTF log-only. Status quo next week; graded decision A–D after close. See docs/week_Oct4_10_summary.md, docs/next_week_plan_multipair.md.

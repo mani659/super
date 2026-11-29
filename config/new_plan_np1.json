@@ -1,0 +1,93 @@
+{
+  "_comment": "NP-1 Phase 0 SHADOW config. STANDALONE. Placing no orders. Does NOT modify config/config.json, any running bot, switch, position or existing magic number. Disable by setting enabled_shadow=false (or deleting this file).",
+  "enabled_shadow": true,
+  "place_orders": false,
+  "horizon": "D1",
+  "mt5_path": "C:\\Program Files\\MetaTrader 5 EXNESS - Copy (3)\\terminal64.exe",
+  "universe": {
+    "XAUUSDm": {
+      "cluster": "metals",
+      "magic": 710001
+    },
+    "XAGUSDm": {
+      "cluster": "metals",
+      "magic": 710002
+    },
+    "USOILm": {
+      "cluster": "energy",
+      "magic": 710003
+    },
+    "BTCUSDm": {
+      "cluster": "crypto",
+      "magic": 710004
+    },
+    "ETHUSDm": {
+      "cluster": "crypto",
+      "magic": 710005
+    },
+    "EURUSDm": {
+      "cluster": "fx_major",
+      "magic": 710006
+    },
+    "GBPUSDm": {
+      "cluster": "fx_major",
+      "magic": 710007
+    },
+    "USDJPYm": {
+      "cluster": "fx_major",
+      "magic": 710008
+    },
+    "EURGBPm": {
+      "cluster": "fx_cross",
+      "magic": 710009
+    },
+    "AUDNZDm": {
+      "cluster": "fx_cross",
+      "magic": 710010
+    }
+  },
+  "signal": {
+    "lookbacks_bars": [
+      20,
+      60,
+      120
+    ],
+    "period": "D1"
+  },
+  "sizing": {
+    "portfolio_vol_target_annual": 0.1,
+    "vol_lookback_bars": 20,
+    "vol_floor_annual": 0.02,
+    "per_trade_risk_cap_pct": 0.005,
+    "per_symbol_risk_cap_pct": 0.01,
+    "portfolio_heat_cap_pct": 0.03,
+    "daily_risk_budget_pct": 0.005
+  },
+  "risk": {
+    "daily_loss_stop_pct": 0.03,
+    "weekly_kill_pct": 0.08,
+    "max_positions": 10,
+    "max_cluster_heat_pct": 0.4
+  },
+  "execution": {
+    "rebalance_weekday": 4,
+    "_rebalance_note": "4 = Friday (weekday(): Mon=0). Shadow only.",
+    "history_bars": 400
+  },
+  "outputs": {
+    "shadow_csv": "logs/np1_shadow.csv",
+    "target_csv": "logs/np1_target_latest.csv",
+    "feasibility_csv": "logs/np1_feasibility.csv",
+    "state_json": "logs/np1_state.json",
+    "legs_csv": "logs/np1_legs.csv"
+  },
+  "expected_login": 474228887,
+  "sizing_equity_usd": 3600.0,
+  "costs": {
+    "_note": "Charged to the shadow counterfactual. Broker is zero-commission on this demo; swap and spread are real and were previously ignored.",
+    "enabled": true
+  },
+  "_account_note": "sizing_equity_usd pins the book so the series is comparable across runs and accounts. The old version sized off whichever account the terminal was logged into (V1 $6.2k vs V2 $3.6k on the same signals).",
+  "expected_server": "Exness-MT5Trial15",
+  "_mt5_path_note": "V2's own terminal install (same as secrets.json accounts.v2_demo). The earlier value pointed at V1's terminal, which is why the shadow read V1's account."
+}

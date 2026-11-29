@@ -1,0 +1,11 @@
+﻿======================================================================
+H-ST-2 forward test -- all ST BUY opened on/after 2026-10-19 (UTC)
+======================================================================
+M30 alignment (offline): OK -- offline cache research\w13_st_probe2\raw.pkl | 3571 M30 bars | second-offsets mod 1800 = [0]
+ST BUY closed trades on/after cutoff: n=43
+  cell 0-5 : n=0    mean R +nan
+  cell 5-15: n=3    mean R -0.2244
+  cell 15-30: n=40   mean R -0.1557
+
+INSUFFICIENT SAMPLE: early n=3, weeks=1; no verdict
+(threshold: early n>=60 AND sample weeks>=6)

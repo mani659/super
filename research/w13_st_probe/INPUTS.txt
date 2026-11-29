@@ -1,0 +1,43 @@
+﻿INPUTS for w13_st_probe (READ-ONLY forensic ST analysis) - all times UTC
+Basis: MT5 HTML report = TRUE UTC; bot logs = UTC+3 (converted by -3h). ST = MT5 comment 'SuperTrend Bot v2.2'.
+Generated: 2026-10-17 11:59:06  (machine local time)
+
+sha256                                                    bytes           last_write path
+--------------------------------------------------------------------------------------------------------------------------------------------
+2382b3905c017bee647ed7dc6b802bf562472bc6f82dd85c9fd29bb31aea15ca       15570576  2026-10-17 01:26:56 ReportHistory-474167713.html
+000cebf53042231309912768d2da03db0ea44c6c2adeccf6a1c068a7207c0463        5506406  2026-10-17 01:26:55 logs\kpi_ledger.csv
+0fedd8c42d8c2718ccf00df56ddd58880d01e22d6ead0e23a06d140afb424ecc          94527  2026-10-16 23:04:44 logs\trade_excursions.csv
+98fc33df9be9d6716a49e0c0764c2c9aff3c2f3a8433de05c939da3b36cf8dbb      149490176  2026-10-10 00:11:52 logs\unified_session_log.csv
+a9084d655866be154a9829f7333f108f81cccb9d24f0112ba26d19e68a3d3dc3        1057175  2026-10-10 00:51:16 logs\sniper_brain.log
+6f4f5574d1b72cc4b74db9a6d617b95a0c650e5e46b23e2e257d729a22d0d526          10719  2026-10-09 23:55:59 logs\ghost_shadow_fills.csv
+0cf8854eb94e724533a3a3b81ae987693e062ae9c590063b4f0d3576963a6716          60572  2026-10-16 23:00:22 logs\cab_ob_shadow.log
+MISSING                                                       -                    - logs\cab_ob_shadow_results.txt
+MISSING                                                       -                    - logs\sniper_v51_live_audit.csv
+
+--- ST per-symbol logs + runner/cab rotations ---
+1f18d2fe8bd771ea6ccbe6bc41b619e63d08a138e15096ac03b5a9ea459c7275       20594719  2026-10-17 01:27:16 logs\cab_watcher.log
+9b3690ef393a53123d26e44e810bbd0dc26bc1f90999ee264a28f395cbf37810       26214348  2026-10-14 16:24:29 logs\cab_watcher.log.1
+c6651e42873ed7acc7ebc0e6fb1ae827e9f2ed048164e1216ebe102194b9bbeb        5242851  2026-10-09 22:28:59 logs\cab_watcher.log.2
+29fed32887f19d49400085f945b5a20341ab2dcb3520b9e0d21e85445cc1eabd        5242766  2026-10-09 18:40:30 logs\cab_watcher.log.3
+8ad12150610af400f2ced15d3ad1a775edf27fb6a4b78bdb34f686afcd0b1e85        5242878  2026-10-09 15:43:35 logs\cab_watcher.log.4
+088c484c21073584043812936f0906d809dc19754d6287f4ba2720b6ff452f0a        5242859  2026-10-09 11:48:01 logs\cab_watcher.log.5
+eeb5df96bccfeaa75cc7b9e39cac80e0622296da1069c8eeb9e2ffefbc37a860        5242861  2026-10-09 07:37:48 logs\cab_watcher.log.6
+cba7bfb73e119fd6e45d37dadcf0e403ecf41b927c9256ac3134dcc384b2e078       32769110  2026-10-17 01:27:01 logs\supertrend_AUDNZDm.log
+675db2ffd7eebed644c713e41b747ac1d541ccaa571572cf6d1ebbb98ae40b7d       38532455  2026-10-17 01:27:01 logs\supertrend_BTCUSDm.log
+d76815834e563f0c70dd18226078db60d5409e13fe92da5f2a6bb8054925d4f3       33767101  2026-10-17 01:27:01 logs\supertrend_ETHUSDm.log
+60cb54abcaaaf34527bfb88d59dedf64ab25f0cb628b262e57a89bc437e5009a       29736919  2026-10-17 01:27:01 logs\supertrend_EURGBPm.log
+1f4fa46e00e7fe34885a765f78f025751b19e2f5c562df0b1288a7b0c927a19a       30027614  2026-10-17 01:27:01 logs\supertrend_EURUSDm.log
+1f5af7cbd800ec231591747d761362cf89df4bb9383767cf43ad7e4caf226d53       29288189  2026-10-17 01:27:01 logs\supertrend_GBPUSDm.log
+75ff8866c83d4f7957cf7e926e52aa5b2a2023873b047dd0ff3a4aea4e5b3557       13734474  2026-10-17 01:27:01 logs\supertrend_runner.log
+a7db16897bba6126d0b39a7e513b19cd0b0ec5d5652233fe22e63e88ab90d4a7       31026129  2026-10-17 01:27:01 logs\supertrend_USDJPYm.log
+9617e4983921600579eb49606f661791a471b2fe2d310fe83f09ace2ab4ff66a       32344133  2026-10-17 01:27:01 logs\supertrend_USOILm.log
+8a3e3b0696c7513e4b930e8e809ead49920685088ae0001d072a75f270c5613d       17977931  2026-09-19 11:51:47 logs\supertrend_USTECm.log
+46fdd57bb32474024d2f5a21ff21775fc0053a0d02a1d41285b60b88b52b57f1       30920204  2026-10-17 01:27:01 logs\supertrend_XAGUSDm.log
+3918275065cd746a010002175911041c2b95022a55994af56a5419800ec716b5       32516248  2026-10-17 01:27:01 logs\supertrend_XAUUSDm.log
+2195c2462ad1263b96e71a876a683a038038c668a00127da6578072b5b71ca82       25106418  2026-10-17 01:27:16 logs\unified_runner.log
+57e2237d0b8f9ee8e48632c055315a42b87e4271e44b24f3ac7c48b932c9f32f       26214373  2026-10-14 09:36:35 logs\unified_runner.log.1
+6d9fe8831aec8944e8c83b08b374412f42af0ac1eaa0a348510a8d60f4161bac        5242817  2026-10-09 23:08:17 logs\unified_runner.log.2
+113f1a0e00a936841ca9315d028246e6c984aa76af143414c995341107665785        5242862  2026-10-09 19:47:10 logs\unified_runner.log.3
+d5028d13a4586a13a71697597fc84cf11f29c12594bd26509503a7d500e25aaf        5242830  2026-10-09 17:06:04 logs\unified_runner.log.4
+a3476eda8622bc6b573ea40f95521c9d1d822ac56df2486b0a282cb9242bbee0        5242798  2026-10-09 14:27:19 logs\unified_runner.log.5
+6214868c4c1824682b2462cd1010ed6f6dc109dfe4a6b2ed1d0e6eed6a0e9575        5242813  2026-10-09 10:50:25 logs\unified_runner.log.6

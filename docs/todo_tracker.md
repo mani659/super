@@ -2,9 +2,9 @@
 
 # Algo Trading — Development Tracker
 
-**Status:** Phase 2 Demo Testing — Week 11 (First verified measurement week)
-**Version:** v23
-**Last Updated:** Sep 28 2026
+**Status:** Phase 2 Demo Testing — Week 14 (R3 verdict window; measure only)
+**Version:** v27
+**Last Updated:** Oct 17 2026
 
 ## Completed Tasks
 
@@ -610,3 +610,209 @@
 - [x] Research session document created:
       docs/RESEARCH_SESSION_SEP22_2026.md
 - [x] W11 trading plan created: docs/WEEK11_TRADING_PLAN.md
+
+
+---
+
+## Week 11 Close-Out (Oct 4 2026)
+
+
+W11 tasks above are closed with outcomes (measurement ran Sep 28 – Oct 2,
+analysis Oct 3–4):
+
+- [x] GHOST_LIQ_GATE_PASS/BLOCK counts — OUTCOME: pass rate est. 7–13%
+      (E4 [DISPUTED] basis); "working" trigger NOT met. Measured.
+- [x] M15_TP_TARGET using=M15_POOL decisions — OUTCOME: NOT MEASURABLE as a
+      behaviour change (D3: 20/20 fills at 2.00R; decision logged then
+      discarded). Decision lines exist; routing never applied.
+- [x] CAB_OB_VIRTUAL_FILL count — OUTCOME: measured (75 raw / 57 unique;
+      window 38 raw / 36 unique; 17 decided).
+- [x] pct_over_2h proxy — OUTCOME: NOT MEASURABLE for the exit-duration
+      question (D1: counter ran per-cycle; 9.8% figure is VOID).
+- [x] IMMEDIATE_EXIT sl_dist_pts — OUTCOME: measured (field live; XAU point
+      $0.001 ⇒ ~103,000 points at 3.5x, not ~420 — E2 planning error).
+- [x] st_weekly_symbol_monitor.py Friday run — OUTCOME: script hardcodes
+      Sep 22–26 and lives at repo root, so its stdout is W10 data (E5).
+- [x] cab_ob_shadow_analysis.py Friday run — OUTCOME: measured (simulator
+      17 decided, 41.2% WR, avg_R +0.011; BUY 0/10, SELL 7/7).
+- [x] MT5 HTML export + upload — OUTCOME: done (ReportHistory-474167713.html;
+      both bases in docs/WEEK12_TRADING_PLAN.md §8).
+
+W11 verdict: "measurement week" did not measure what it was meant to —
+D1, D2, D3 left three of five W10 changes inert. Stated plainly in
+docs/WEEK12_TRADING_PLAN.md §1.
+
+
+---
+
+## Week 12 Active Tasks (Oct 5–9 2026)
+
+
+- [ ] One restart before the Sunday Oct 4 open (record RESTART_TIME in plan)
+- [ ] Restart verification per W12 plan §5 checklist (threads, DECAYING n/3
+      per bar, F6 ticket= lines, KR_* counts, shadow CSV rows, zero 202
+      fills, 204 fires, IE count + sl_dist_pts, equity vs $6,000)
+- [ ] K1 daily: run research/w12_kill_check.py, record output
+- [ ] Phase 4: IMMEDIATE_EXIT replay → R2 verdict THE SAME DAY
+- [ ] Shadow logging check: ghost_shadow_fills.csv rows/day + PASS split
+- [ ] Phase 3 A–E: restart buffer report, Track B fidelity, gate-pass
+      counting, M15 TP two-point scope, H4/M15 ATR audit
+- [ ] Ghost 202 shadow R1 tracking (>=50 resolved gate_202-true fills,
+      >=2 weeks, bootstrap lower bound > 0)
+- [ ] End-of-week: R1–R4 statuses, ST hold-time distribution + net $/trade
+      with CI, EURGBPm n>=5 check, Track B counts
+
+
+---
+
+## Week 12 Close-Out (Oct 11 2026)
+
+
+- [x] Restart + verification — OUTCOME: restarted Oct 5 00:06 UTC (fail+retry
+      19 s apart); new-code lines present in all retained rotations.
+- [x] DECAYING /3 + F6 ticket= + KR_* + shadow CSV + zero 202 fills + 204
+      fires (1, +$1.60 Oct 8) — OUTCOME: all confirmed where logs survive.
+- [x] IE count + sl_dist_pts — OUTCOME: measured (Track A 3.5x live, W12-F6).
+- [x] Equity vs $6,000 — OUTCOME: held ($6,326.92 close, low $6,199.55 Oct 8).
+- [x] K1 / Phase 4 R2 / Phase 3 A–E / 202-shadow R1 — OUTCOME: mixed/pending
+      (see W13 tasks; Track B hypothetical P&L PENDING).
+- [x] Gate PASS/BLOCK counts — OUTCOME: Oct 9 only (11/53); Oct 5–8 lost to
+      rotation (W12-F4). Retention fixed Oct 11 (pre-W13 patch).
+
+## Switch flips log (new process rule: every flip logged same day)
+- Oct 3 2026: switches.ghost_grid."202" true→false (shadow-only; D1).
+- Oct 11 2026: switches.ghost_grid."201" true→false (D2; pre-W13 patch Step 1,
+  config backed up). 204 unchanged true.
+- Oct 12–16 2026 (W13): no switch/config flips (measure-only week; SWITCH_STATE
+  verified present at boot; 201=false 202=false 204=true).
+
+
+---
+
+## Week 13 Active Tasks (Oct 12–16 2026)
+
+
+- [ ] Restart via start_bot.bat (pre-W13 patch needs it); record RESTART_TIME
+      and fill the 30-minute checklist in research/pre_w13_patch_report.txt §6
+- [ ] Daily: heartbeat 5 threads; BUILD_FINGERPRINT + SWITCH_STATE present;
+      log span per file (alert if < 24 h at day 2); MPE publish INFO count;
+      KR_SYNC_NOTICE == 0; FIRE_201_VIRTUAL == 0; 204 fires; circuit breaker;
+      FILL_NO_SL
+- [ ] End-of-week export: ALL rotations, MT5 report, audit CSV, kpi_ledger,
+      ST logs, cab_ob_shadow log, session log, extract_bot_logs.py run (check
+      the STALE/INCOMPLETE block first) + cab_ob_shadow_analysis.py
+- [ ] Decisions: Track B n>=30 + positive hypothetical avg → shadow continues
+      (no live before W15); ST symbol disables need n>=5 + documented decision
+      (EURGBPm excluded per D3); Gate 5 lock review BTCUSDm/XAUUSDm; ST
+      dead-branch decision end of W13; 202/201 re-enable only by explicit
+      documented decision
+- [ ] Commit test_w12_changes.py (untracked) and the pre-W13 patch set, so the
+      deployed tree and the repo agree before W13 measurement starts
+
+
+---
+
+## Week 13 Close-Out (Oct 17 2026)
+
+
+- [x] Restart + 30-min checklist — OUTCOME: restart Oct 11 10:00:38 UTC (pre-W13
+      patch). NOTE: 3 RUNNER_START events since Oct 11 (10:00:38, 10:04:02,
+      23:31:21); only the first is the documented patch restart (open_items_W13 §B).
+- [x] Daily heartbeat / fingerprint / retention span — OUTCOME: all log families
+      ≥ 24 h by Oct 17; retention fix effective (P1).
+- [x] End-of-week export + extract + cab_ob_shadow_analysis.py — OUTCOME: partial;
+      ST probe set + close-out exports produced; Track B hypothetical P&L PENDING.
+- [x] Decisions — OUTCOME: no gate changes (measure-only D6); EURGBPm first
+      positive week (n=3 +$1.98) — D3 flag reviewed, stays enabled; Gate 5 lock
+      ON HOLD (BTCUSDm 5th negative week, XAUUSDm negative W11–W13).
+- [x] Commit pre-W13 patch set — OUTCOME: NOT done in the doc-only close-out;
+      drift check shows only extract_bot_logs.py differs from the Oct 11 snapshot
+      (W13-F7). Carry to W14.
+- [x] W13 verification (A1–A3) + pre-registration (C1–C2) — OUTCOME: done
+      (research/w13_close/partA_checks.txt; research/prereg/PREREG_H-ST-2.md).
+- [ ] ST pct_over_2h extraction (W13-F5) — carry to W14.
+- [x] 202 shadow-writer silence investigation (W13-F3) — OUTCOME: **CLOSED as by
+      design** (AMENDMENT A2; the writer is reachable only when switch
+      `ghost_grid.201` is on, and 201 stays FALSE — code task, not a defect;
+      research/w14_prep/fix4_shadow_writer_rootcause.md). R1 CLOSED as unreachable.
+- [ ] R2 IMMEDIATE_EXIT replay — still NOT run (open_items_W13 §D).
+
+
+---
+
+## Week 14 Active Tasks (Oct 19–23 2026)
+
+
+- [ ] No code changes (measure only) — one variable at a time.
+- [ ] Daily: heartbeat 5 threads; BUILD_FINGERPRINT + SWITCH_STATE; log span;
+      MPE publish count; KR_SYNC_NOTICE == 0; FIRE_201_VIRTUAL == 0; 204 fires;
+      circuit breaker; FILL_NO_SL; kill-check uses MINIMUM equity since last check.
+- [ ] R3 formal verdict at end of W14 (window W12–W14, Oct 5–23; **AMENDMENT A1**):
+      report per-trade mean net $/trade + 95% lower bound for CAB and ST using the
+      **i.i.d. bootstrap (10,000 resamples, seed 20261023)**; weekly-block is
+      sensitivity only. Window = all trades CLOSED 2026-10-05 00:00–2026-10-23
+      23:59:59 UTC, weekends included.
+- [ ] H-ST-2 forward test: `python research/prereg/st_minute_in_bar_v2.py
+      --cutoff 2026-10-19` (sha256 093658fc…; verify hash unchanged first). v1 hash
+      771709de… SUPERSEDED (PREREG AMENDMENT 1). Verdict only when the sample
+      threshold is met (early n≥60 AND ≥6 ISO weeks) — end of W14 → INSUFFICIENT SAMPLE.
+- [ ] R3 fallback (AMENDMENT A1): if no bot passes, **no symbol cut / no switch-off**;
+      record FAILED/PASSED per bot only. (Supersedes the earlier "cut per W12 §4 /
+      W12_CUT_RUNBOOK" item.)
+- [ ] R4 watch: equity < $6,000 at any time before end of W14 = immediate cut (unchanged).
+- [ ] H-ST-3 (partial-bar volume gate) registered 2026-10-17 — exploratory, offline;
+      do not run yet.
+
+**AMENDMENT A1 (owner, 2026-10-17, before the W14 window opens)** — see W12 plan §4:
+ i.i.d. bootstrap seed 20261023 (verdict); window CLOSED 2026-10-05 00:00–2026-10-23
+ 23:59:59 UTC weekends included; R3 fallback replaced (no cut / no switch-off); R4
+ unchanged; no other rule changed. Amended R3 through the latest close
+ (2026-10-16 20:04:44 UTC, weekends included): CAB n=140 mean +$1.2724 (i.i.d. LB
+ −0.3184; weekly-block +0.6431) FAIL; ST n=105 mean −$1.2750 (i.i.d. LB −2.3441)
+ FAIL — research/w14_prep/r3_amended_status.md.
+
+**AMENDMENT A2 (owner, 2026-10-17)** — see W12 plan §4:
+ (a) Ghost 201 stays **FALSE**; **R1 CLOSED as unreachable** (shadow collection
+ discontinued); 202 and 201 off; 204 on; **W13-F3 closed as by design** (the shadow
+ writer is reachable only when switch `ghost_grid.201` is on). (b) AMENDMENT A1(d)
+ resolved: the R4 cut procedure in docs/W12_CUT_RUNBOOK.md is **KEPT unchanged**
+ (capital-preservation cut); the open owner question is closed. (c) Verified
+ (read-only; config mtime 2026-10-10 21:57:45 UTC): `st_symbol_allowlist = null`
+ (dormant), **USTECm disabled**, switches **unchanged** (st=true, cab=true,
+ 201=false, 202=false, 204=true). (d) No other pre-committed rule changed.
+- [ ] Outage / restart discipline (W13-F8): daily-verify terminal64 visible +
+      logged in to 474167713, runner heartbeat age < 5 min, start_bot.bat console
+      open; before each Sunday open run the WEEK14 §4b checklist. **Operating rule:**
+      closing the terminal window stops the bot (IPC loss); the runner needs an
+      explicit relaunch after every terminal start; disconnect remote desktop — do
+      not close the terminal or console. Record `RESTART_TIME` (UTC) in the WEEK14
+      plan when the runner is next relaunched. Source: research/w14_prep/
+      host_evidence.md, outage_exposure.md.
+- [ ] Close carried items: ST pct_over_2h (W13-F5); 202 shadow writer (W13-F3 — now
+      closed by design per A2); R2 IE replay; Track B hypothetical P&L; cab_entry
+      config-section question (probe D11 UNRESOLVED).
+- [ ] Weekly handoff: refresh project copies from the deployed tree (W12-F5 rule);
+      write W14 close-out + create WEEK15 plan.
+
+
+---
+
+## Deferred / Parked Items (added Oct 4 2026)
+
+
+- [ ] **External heartbeat watcher (W13-F8 follow-up)** — an out-of-process
+      watchdog that alerts/alerts-restarts when the runner heartbeat is stale or the
+      terminal is gone. **PARKED — W15 owner decision** (no code change; do not build
+      in W14). Related: the runner has no supervisor today, so a terminal close is not
+      auto-recovered (see W13-F8).
+- [ ] M15 TP two-point fix (send_order Phase 2 AND _set_leg_tp must respect
+      a caller TP) — deliberate deferral, one-variable rule (D3)
+- [ ] trade_excursions.csv for broker-closed trades (runners missing;
+      MAE/MFE losers-only) (D4)
+- [ ] Persist Track B zone keys (in-memory dedupe re-logs on restart) (D5)
+- [ ] S6 daily baseline reset (daily_drawdown_pct reads process-start
+      equity; KPI evidence: +1.92% at W11 end)
+- [ ] CAB correlation-bucket exposure (Layer 3) design (RAW_LOGGING_MODE
+      bypassed buckets on the Oct 2 12:00 UTC cohort)
+- [ ] Gate-pass counting needs a persistent per-evaluation log (BLOCK
+      counts unrecoverable after roll — E4)

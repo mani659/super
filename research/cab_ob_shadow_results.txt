@@ -1,10 +1,33 @@
 ==============================================================================
 CAB TRACK B SHADOW OUTCOME ANALYSIS
-Generated: 2026-09-24 20:54:39
+Generated: 2026-10-24 22:07:44
 ==============================================================================
 
-STEP 1 -- VIRTUAL FILLS PARSED: 0
-  No CAB_OB_VIRTUAL_FILL lines in C:\Users\ABRAR\Desktop\MT5Bot\Super\logs\cab_ob_shadow.log
-  Shadow runner has not logged fills yet — re-run after
-  2 weeks of shadow data accumulates (30+ fills).
+STEP 1 -- VIRTUAL FILLS PARSED: 244
+
+STEP 2 -- SIMULATION COMPLETE
+  Fills: 244 | decided: 195 | expired: 26 | pending: 23 | no_data: 0
+
+STEP 3 -- OVERALL
+  ALL          n=195 WR= 29.7% avg_R= -0.268 avg_USD@0.01lot=$2.28
+
+STEP 4 -- PER-SYMBOL BREAKDOWN
+  AUDNZDm      n=12  WR=  8.3% avg_R= -0.796 avg_USD@0.01lot=$-3.29
+  BTCUSDm      n=19  WR= 31.6% avg_R= -0.219 avg_USD@0.01lot=$-7.17
+  ETHUSDm      n=22  WR= 40.9% avg_R= +0.013 avg_USD@0.01lot=$-0.07
+  EURGBPm      n=19  WR= 36.8% avg_R= -0.074 avg_USD@0.01lot=$-0.46
+  EURUSDm      n=14  WR= 14.3% avg_R= -0.616 avg_USD@0.01lot=$-5.38
+  GBPUSDm      n=23  WR= 17.4% avg_R= -0.606 avg_USD@0.01lot=$-4.31
+  USDJPYm      n=19  WR= 10.5% avg_R= -0.720 avg_USD@0.01lot=$-6.40
+  USOILm       n=27  WR= 18.5% avg_R= -0.553 avg_USD@0.01lot=$-26.71
+  XAGUSDm      n=16  WR= 62.5% avg_R= +0.545 avg_USD@0.01lot=$67.25
+  XAUUSDm      n=24  WR= 50.0% avg_R= +0.210 avg_USD@0.01lot=$23.82
+
+STEP 5 -- PER-DIRECTION BREAKDOWN
+  BUY          n=109 WR= 10.1% avg_R= -0.758 avg_USD@0.01lot=$-19.28
+  SELL         n=86  WR= 54.7% avg_R= +0.353 avg_USD@0.01lot=$29.61
+
+ACTIVATION READOUT (magic 999666 stays shadow until ALL hold):
+  fills>=30: True (244)
+  avg_R>0: False (-0.268 over 195 decided)
 ==============================================================================

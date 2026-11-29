@@ -9,6 +9,15 @@ call venv\Scripts\activate
 set PYTHONIOENCODING=utf-8
 
 :: ==============================================================================
+:: NP-1 PHASE 0 SHADOW  (read-only, places NO orders)
+:: Launched detached/non-blocking so it cannot hold up the bot.
+:: Logs one snapshot per UTC day to logs\np1_shadow.csv (+ np1_daemon.log).
+:: Disable by setting enabled_shadow=false in config\new_plan_np1.json
+:: ==============================================================================
+echo [System] Starting NP-1 Phase 0 shadow logger (background)...
+start "NP-1 Shadow" /B "venv\Scripts\pythonw.exe" np1\np1_daily.py
+
+:: ==============================================================================
 :: BOT EXECUTION ? Unified Ecosystem
 :: ==============================================================================
 echo [System] Starting Unified Runner...

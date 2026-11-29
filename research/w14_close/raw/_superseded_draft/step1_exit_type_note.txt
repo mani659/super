@@ -1,0 +1,6 @@
+W14 trade ledger parsed from ReportHistory-474167713.html into step1_deals_parsed.csv.
+W14 closed_time cohort: CAB n=77, ST n=54. Weekend Oct17-18: CAB n=4.
+THIS EXPORT DOES NOT INCLUDE exit_type / exit_reason columns.
+To report CAB by exit type (IMMEDIATE_EXIT/OSI/REAPER/HARVESTER/broker SL-TP runner)
+and ST by exit reason/symbol, parse cab_watcher.log (+ v2_exit_ledger.csv if v2 active)
+and the per-symbol supertrend runner logs for the Oct19-23 window.

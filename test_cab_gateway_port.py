@@ -168,6 +168,162 @@ class TestCABGatewayPort(unittest.TestCase):
         self.assertEqual(result["m5_bars_in_direction"], 0)
         print("T11 PASS  _get_m5_context returns safe defaults on MT5 data failure")
 
+    # ── T12: IMMEDIATE_EXIT hot flag (W12-T4) ────────────────────────────────
+    def test_12_immediate_exit_hot_flag(self):
+        """
+        W12-T4: global_settings.cab_immediate_exit_enabled gates the
+        IMMEDIATE_EXIT block. False skips it (no close attempted);
+        True / missing key / unreadable file keep current behaviour
+        (fail-open to default). Synthetic position, no MT5.
+        """
+        import time as _time_mod
+        import unittest.mock as mock
+        mod = self.cab
+
+        def _run(flag_value):
+            gw = MagicMock()
+            pos = MagicMock()
+            pos.ticket = 888001
+            pos.magic = 999555
+            pos.symbol = "XAUUSDm"
+            pos.type = 1                            # SELL
+            pos.price_open = 2000.0
+            pos.price_current = 2003.0              # -3 adverse
+            pos.sl = 2010.0                         # risk_dist = 10
+            pos.tp = 0.0                            # R = -0.30
+            pos.time = _time_mod.time() - 1800      # held 30 min
+            pos.profit = -3.0
+            pos.volume = 0.01
+            gw.positions_get.return_value = [pos]
+            gw.copy_rates_from_pos.return_value = None
+            gw.symbol_info.return_value = None
+            gw.symbol_info_tick.return_value = None
+            mod.set_gateway(gw)
+            mod.processed_actions = {}
+            mod.get_market_regime = MagicMock(return_value={
+                "regime": "RANGING", "reason": "test",
+                "scores": {"adx_rank": 50, "atr_rank": 50}})
+            kr = MagicMock()
+            kr.get_entry_snapshot.return_value = None
+            mod.KnowledgeRegister = MagicMock(return_value=kr)
+            mod._close_position = MagicMock(return_value=True)
+            mod._detect_opposite_signal = MagicMock(return_value=False)
+            with mock.patch.object(mod, "_get_global_flag",
+                                   return_value=flag_value):
+                with mock.patch("builtins.open", mock.mock_open()):
+                    mod.manage_fluid_logic()
+            return mod._close_position
+
+        closer = _run(False)
+        imm_calls = [c for c in closer.call_args_list
+                     if "IMMEDIATE_EXIT" in str(c)]
+        self.assertEqual(imm_calls, [],
+                         "flag False must skip the IMMEDIATE_EXIT block")
+
+        closer = _run(True)
+        imm_calls = [c for c in closer.call_args_list
+                     if "IMMEDIATE_EXIT" in str(c)]
+        self.assertEqual(len(imm_calls), 1,
+                         "flag True must fire IMMEDIATE_EXIT once")
+
+        # missing key / unreadable file fail open to the passed default
+        self.assertTrue(mod._get_global_flag("no_such_key_xyz", True))
+        self.assertFalse(mod._get_global_flag("no_such_key_xyz", False))
+        with mock.patch("builtins.open", side_effect=OSError("disk gone")):
+            self.assertTrue(
+                mod._get_global_flag("cab_immediate_exit_enabled", True))
+        print("T12 PASS  IMMEDIATE_EXIT hot flag gates the block, fail-open")
+
+    # ── T13: PROTECTOR tighten-only (W12-T6) ─────────────────────────────────
+    def test_13_protector_tighten_only(self):
+        """
+        Restart-like state (done empty, R >= protector_r, broker SL already
+        beyond BE) must NOT call _modify_sl for PROTECTOR: mark done + log
+        PROTECTOR_SKIPPED_ALREADY_TIGHTER. Control: a looser SL fires once.
+        """
+        import time as _time_mod
+        import unittest.mock as mock
+        mod = self.cab
+
+        def _run(sl):
+            gw = MagicMock()
+            pos = MagicMock()
+            pos.ticket = 888013
+            pos.magic = 999555
+            pos.symbol = "XAUUSDm"
+            pos.type = 0                            # BUY
+            pos.price_open = 2000.0
+            pos.sl = sl
+            pos.price_current = 2002.4              # R=+2.40 (risk_dist=1.0)
+            pos.tp = 0.0
+            pos.time = _time_mod.time() - 1800
+            pos.profit = 2.4
+            pos.volume = 0.01
+            gw.positions_get.return_value = [pos]
+            gw.copy_rates_from_pos.return_value = None
+            gw.symbol_info.return_value = None
+            gw.symbol_info_tick.return_value = None  # no live tick: HARVESTER/CONT idle
+            mod.set_gateway(gw)
+            mod.processed_actions = {}
+            mod.get_market_regime = MagicMock(return_value={
+                "regime": "RANGING", "reason": "test",
+                "scores": {"adx_rank": 50, "atr_rank": 50}})
+            mod._get_m15_atr = MagicMock(return_value=1.0)  # buffer=0.15
+            kr = MagicMock()
+            kr.get_entry_snapshot.return_value = None
+            mod.KnowledgeRegister = MagicMock(return_value=kr)
+            mod._close_position = MagicMock(return_value=True)
+            mod._modify_sl = MagicMock(return_value=True)
+            with mock.patch("builtins.open", mock.mock_open()):
+                mod.manage_fluid_logic()
+            return mod._modify_sl
+
+        # restart-like: new_sl=2000.15 < broker SL=2001.0 -> no modify call
+        with self.assertLogs(level="INFO") as cm:
+            modder = _run(2001.0)
+        prot_calls = [c for c in modder.call_args_list
+                      if c.kwargs.get("label") == "PROTECTOR"]
+        self.assertEqual(prot_calls, [],
+                         "tight SL must not call _modify_sl for PROTECTOR")
+        self.assertIn("PROTECTOR", mod.processed_actions[888013])
+        self.assertTrue(any("PROTECTOR_SKIPPED_ALREADY_TIGHTER" in m
+                            for m in cm.output))
+        mod._close_position.assert_not_called()
+
+        # control: loose SL=1999.0 < new_sl=2000.15 -> fires exactly once
+        modder = _run(1999.0)
+        prot_calls = [c for c in modder.call_args_list
+                      if c.kwargs.get("label") == "PROTECTOR"]
+        self.assertEqual(len(prot_calls), 1,
+                         "loose SL must fire PROTECTOR exactly once")
+        print("T13 PASS  PROTECTOR tighten-only: skip marks done, fire path intact")
+
+    # ── T14: import adds no production file logging (Pre-W13 P5) ────────────
+    def test_14_import_adds_no_file_handler(self):
+        import importlib.util
+        import logging
+        from pathlib import Path
+        root = logging.getLogger()
+
+        def _file_handlers():
+            return [h for h in root.handlers
+                    if isinstance(h, logging.FileHandler)]
+
+        before = set(map(id, _file_handlers()))
+        cab_path = Path(__file__).parent / "cab_super" / "cab_watcher.py"
+        spec = importlib.util.spec_from_file_location(
+            "cab_watcher_no_log_probe", cab_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        new_handlers = [h for h in _file_handlers()
+                        if id(h) not in before]
+        self.assertEqual(new_handlers, [],
+                         "importing cab_watcher must not attach file handlers")
+        self.assertTrue(hasattr(mod, "_configure_logging"))
+        # _configure_logging itself is standalone-only; just prove it exists
+        # and is NOT called at import (no handler added above suffices).
+        print("T14 PASS  import adds no FileHandler (no test pollution)")
+
 
 if __name__ == "__main__":
     print("=" * 55)
@@ -179,7 +335,7 @@ if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=0).run(suite)
     print("=" * 55)
     if result.wasSuccessful():
-        print(f"ALL {result.testsRun}/11 PASS — pu-cab-port complete")
+        print(f"ALL {result.testsRun}/14 PASS — pu-cab-port + W12-T4/T6 + Pre-W13 P5 complete")
     else:
         n = len(result.failures) + len(result.errors)
         print(f"{n} FAILURE(S) — check output above")

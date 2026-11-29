@@ -1,0 +1,97 @@
+====================================================================================================
+STEP 1 - W14 TRADE LEDGER (closed positions, MT5 report, true UTC)
+Source: ReportHistory-474167713.html (uploaded copy, not re-pulled - terminal was up
+        but the existing export is already dated 2026-10-24 10:14, i.e. after the W14
+        close; no MT5 import was made, per the task's no-MT5 preference).
+Timezone basis: report timestamps ARE true UTC. No +/-3h conversion applied here.
+====================================================================================================
+
+report closed positions parsed: 4373 (first 2026-07-31 00:00:04, last 2026-10-23 20:57:53 UTC)
+Lifetime bot mix (whole report): {'CAB': 1223, 'Ghost': 2261, 'ST': 881, 'Ghost204': 8}
+
+1.1  W14 (closed 2026-10-19 00:00:00 .. 2026-10-23 23:59:59 UTC)
+bot        n     WR%      net $      avg $/tr   ex-top-3 $  BUY n/net          SELL n/net
+CAB        77    18.2     -167.19    -2.17      -201.77     44 / -118.39       33 / -48.80
+ST         54    44.4     -28.54     -0.53      -66.95      43 / -49.74        11 / +21.20
+ALL        131   29.0     -195.73    -1.49      -243.49     87 / -168.13       44 / -27.60
+
+1.2  Weekend closes (2026-10-17 00:00:00 .. 2026-10-18 23:59:59 UTC)
+bot        n     WR%      net $      avg $/tr   ex-top-3 $  BUY n/net          SELL n/net
+CAB        4     25.0     -6.72      -1.68      -7.39       3 / -13.63         1 / +6.91
+ALL        4     25.0     -6.72      -1.68      -7.39       3 / -13.63         1 / +6.91
+
+1.3  OTHER rows in W14 (comment -> n)
+     none
+     (W14 has no OTHER rows: every close in the window is ST or CAB.)
+
+1.4  CAB by exit type (W14)
+exit type                n     WR%      net $       avg $/tr 
+OSI                      44    22.7     -112.94     -2.57    
+IMMEDIATE_EXIT           23    0.0      -60.73      -2.64    
+REVERSAL                 8     25.0     -8.43       -1.05    
+broker_SL                2     100.0    14.91       7.46     
+TOTAL CAB                77    18.2     -167.19     -2.17    
+  REAPER fired in W14: 0 ; HARVESTER in W14: 0
+
+1.5  ST by exit reason (W14) - reason read from the MT5 out-deal comment
+exit reason          n     WR%      net $       avg $/tr  raw deal comment sample
+broker_SL            33    33.3     -50.37      -1.53     '[sl 57.52100]'
+DEAD                 21    61.9     21.83       1.04      'STv2|DEAD|ER_CHURN_0.09'
+TOTAL ST             54    44.4     -28.54      -0.53    
+
+       DEAD subtypes (raw STv2 comment suffix):
+         ST_LINE_FLIPP            3
+         ER_CHURN_0.01            3
+         ER_CHURN_0.17            3
+         ER_CHURN_0.18            3
+         ER_CHURN_0.09            2
+         ER_CHURN_0.16            2
+         ER_CHURN_0.10            1
+         ER_CHURN_0.07            1
+         ER_CHURN_0.06            1
+         ER_CHURN_0.15            1
+         SI_0.396_ER_0            1
+
+1.6  ST by symbol (W14)
+symbol     n     WR%      net $       avg $/tr  exit mix
+AUDNZDm    5     40.0     -1.14       -0.23     {'broker_SL': 3, 'DEAD': 2}
+BTCUSDm    5     40.0     -3.60       -0.72     {'broker_SL': 3, 'DEAD': 2}
+ETHUSDm    13    53.8     1.27        0.10      {'broker_SL': 11, 'DEAD': 2}
+EURGBPm    2     0.0      -0.75       -0.38     {'broker_SL': 1, 'DEAD': 1}
+EURUSDm    2     0.0      -0.50       -0.25     {'broker_SL': 1, 'DEAD': 1}
+GBPUSDm    3     66.7     1.06        0.35      {'broker_SL': 2, 'DEAD': 1}
+USDJPYm    2     50.0     -0.39       -0.19     {'broker_SL': 1, 'DEAD': 1}
+USOILm     13    53.8     -2.42       -0.19     {'broker_SL': 5, 'DEAD': 8}
+XAGUSDm    6     50.0     18.65       3.11      {'broker_SL': 3, 'DEAD': 3}
+XAUUSDm    3     0.0      -40.72      -13.57    {'broker_SL': 3}
+
+1.7  Closes executed while the runner was NOT alive (broker-side / unmanaged)
+     Runner alive intervals (UTC, from log continuity): 2026-10-09 04:19:39..2026-10-09 21:11:52, 2026-10-11 07:00:38..2026-10-11 07:09:05, 2026-10-11 20:31:21..2026-10-16 22:27:16, 2026-10-17 09:10:02..2026-10-17 10:11:43, 2026-10-18 21:22:26..2026-10-24 07:14:30
+     window scanned: 2026-10-09 00:00 -> 2026-10-24 23:59:59 UTC (log retention starts 2026-10-09 04:19:39 UTC)
+     n = 9
+close (UTC)          bot       ticket         sym    net $     mechanism  deal comment
+2026-10-09 00:00:16  CAB       2533901742     EURUSDm 2.05      before_log_retention ''
+2026-10-09 00:00:16  CAB       2533901749     GBPUSDm 1.79      before_log_retention ''
+2026-10-09 00:00:18  CAB       2535701631     USDJPYm -1.30     before_log_retention ''
+2026-10-09 03:01:27  ST        2536662498     XAUUSDm 16.48     before_log_retention 'STv2|DEAD|ER_CHURN_0.19'
+2026-10-09 03:03:27  ST        2536616851     XAGUSDm 7.25      before_log_retention 'STv2|DEAD|ER_CHURN_0.19'
+2026-10-11 15:40:29  CAB       2542347842     ETHUSDm -4.74     broker_SL  '[sl 2532.73000]'
+2026-10-11 15:56:56  CAB       2542347443     BTCUSDm -9.08     broker_SL  '[sl 83655.55000]'
+2026-10-17 21:38:58  CAB       2586092731     BTCUSDm -7.39     broker_SL  '[sl 80771.70000]'
+2026-10-18 21:05:53  CAB       2586092752     EURGBPm -3.68     broker_SL  '[sl 0.84049]'
+     of these: inside W14 = 0 ; inside the Oct 17-18 weekend = 2
+
+[wrote] C:\Users\ABRAR\Desktop\MT5Bot\Super\research\w14_close\raw\w14_trades.csv (135 rows)
+
+1.8  Reconciliation of closed P&L to the equity change
+  ledger start row   2026-10-18 23:59:16  equity= 6364.28 balance= 6367.05 open_pnl=  -2.77
+  ledger end row     2026-10-23 23:59:03  equity= 6183.97 balance= 6171.32 open_pnl= +12.65
+  equity change   =  -180.31
+  balance change  =  -195.73
+  closed P&L (all bots, report) =  -195.73  (n=131)
+  open-P&L change =   +15.42   (end +12.65 - start -2.77)
+  check: closed P&L + open-P&L change =  -180.31  vs equity change  -180.31  (residual +0.00)
+  balance change - closed P&L residual = -0.00 (should be ~0; demo commission/swap = 0,
+   so any gap is deposit/withdrawal or a close that is not in the report window)
+
+  EQUITY CLOSE Friday 2026-10-23 = 6183.97  (balance 6171.32, open P&L +12.65) at ledger row 2026-10-23 23:59:03

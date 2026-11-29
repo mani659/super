@@ -1,0 +1,59 @@
+test_cab_would_veto_rate_fails (__main__.TestC1Guard.test_cab_would_veto_rate_fails) ... ok
+test_gold_median_out_of_tolerance_fails (__main__.TestC1Guard.test_gold_median_out_of_tolerance_fails) ... ok
+test_missing_gold_rows_reports_fail_not_pass (__main__.TestC1Guard.test_missing_gold_rows_reports_fail_not_pass) ... ok
+test_no_would_veto_rows_fails_the_99pct_check (__main__.TestC1Guard.test_no_would_veto_rows_fails_the_99pct_check) ... ok
+test_non_log_mode_fails (__main__.TestC1Guard.test_non_log_mode_fails) ... ok
+test_passing_fixture_passes (__main__.TestC1Guard.test_passing_fixture_passes) ... ok
+test_st_would_veto_fails_the_99pct_ghost_share (__main__.TestC1Guard.test_st_would_veto_fails_the_99pct_ghost_share) ... ok
+test_too_few_rows_fails (__main__.TestC1Guard.test_too_few_rows_fails) ... ok
+test_veto_in_log_mode_fails (__main__.TestC1Guard.test_veto_in_log_mode_fails) ... ok
+test_broken_r_geometry_fails (__main__.TestC2Shadow.test_broken_r_geometry_fails) ... ok
+test_dropped_leg_fails (__main__.TestC2Shadow.test_dropped_leg_fails) ... ok
+test_duplicate_variant_row_fails (__main__.TestC2Shadow.test_duplicate_variant_row_fails) ... ok
+test_half_resolved_signal_fails_pairing (__main__.TestC2Shadow.test_half_resolved_signal_fails_pairing) ... ok
+test_passing_fixture_passes (__main__.TestC2Shadow.test_passing_fixture_passes) ... ok
+test_spread_not_subtracted_fails (__main__.TestC2Shadow.test_spread_not_subtracted_fails) ... ok
+test_time_exit_is_not_held_to_barrier_geometry (__main__.TestC2Shadow.test_time_exit_is_not_held_to_barrier_geometry) ... ok
+test_too_few_rows_fails (__main__.TestC2Shadow.test_too_few_rows_fails) ... ok
+test_no_gold_rows_fails_rather_than_passes (__main__.TestC3StChange.test_no_gold_rows_fails_rather_than_passes) ... ok
+test_no_probe_lines_fails (__main__.TestC3StChange.test_no_probe_lines_fails) ... ok
+test_passing_fixture_passes (__main__.TestC3StChange.test_passing_fixture_passes) ... ok
+test_stop_still_at_2x_atr_fails (__main__.TestC3StChange.test_stop_still_at_2x_atr_fails) ... ok
+test_two_probe_lines_is_not_enough (__main__.TestC3StChange.test_two_probe_lines_is_not_enough) ... ok
+test_detail_reports_stale_protocol_constants (__main__.TestC4Frequency.test_detail_reports_stale_protocol_constants) ... ok
+test_doubled_rate_fails (__main__.TestC4Frequency.test_doubled_rate_fails) ... ok
+test_missing_baseline_fails_closed (__main__.TestC4Frequency.test_missing_baseline_fails_closed) ... ok
+test_small_drift_within_tolerance_passes (__main__.TestC4Frequency.test_small_drift_within_tolerance_passes) ... ok
+test_unchanged_rate_passes (__main__.TestC4Frequency.test_unchanged_rate_passes) ... ok
+test_ipc_failure_fails (__main__.TestC5Clock.test_ipc_failure_fails) ... ok
+test_large_gap_fails (__main__.TestC5Clock.test_large_gap_fails) ... ok
+test_no_snapshots_fails (__main__.TestC5Clock.test_no_snapshots_fails) ... ok
+test_passing_fixture_passes (__main__.TestC5Clock.test_passing_fixture_passes) ... ok
+test_bad_leg_entry_in_sidecar_is_skipped (__main__.TestD1ShadowPersistence.test_bad_leg_entry_in_sidecar_is_skipped) ... ok
+test_corrupt_sidecar_degrades_to_empty_not_crash (__main__.TestD1ShadowPersistence.test_corrupt_sidecar_degrades_to_empty_not_crash) ... inverted shadow sidecar unreadable, starting empty: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+ok
+test_reloaded_legs_resolve_and_write_both_rows (__main__.TestD1ShadowPersistence.test_reloaded_legs_resolve_and_write_both_rows)
+After a restart the sample must still end up 2 rows per signal. ... ok
+test_resolve_updates_sidecar (__main__.TestD1ShadowPersistence.test_resolve_updates_sidecar) ... ok
+test_restart_reloads_open_legs (__main__.TestD1ShadowPersistence.test_restart_reloads_open_legs)
+The D1 defect: this used to come back empty. ... ok
+test_signal_writes_sidecar_with_both_legs (__main__.TestD1ShadowPersistence.test_signal_writes_sidecar_with_both_legs) ... ok
+test_console_handler_carries_the_noise_filter (__main__.TestD2StLogging.test_console_handler_carries_the_noise_filter) ... ok
+test_filter_drops_noisy_names_and_keeps_everything_else (__main__.TestD2StLogging.test_filter_drops_noisy_names_and_keeps_everything_else) ... ok
+test_noisy_loggers_are_not_silenced_at_the_logger_level (__main__.TestD2StLogging.test_noisy_loggers_are_not_silenced_at_the_logger_level)
+The old code did setLevel(WARNING) here, which killed the file too. ... ok
+test_old_suppression_pattern_is_gone_from_executable_code (__main__.TestD2StLogging.test_old_suppression_pattern_is_gone_from_executable_code)
+The old logger-level suppression must not survive in live code. ... ok
+test_probe_line_reaches_the_root_file_handler_by_propagation (__main__.TestD2StLogging.test_probe_line_reaches_the_root_file_handler_by_propagation)
+The real production path: ST logger -> root -> file handler. ... ok
+test_st_info_reaches_file_but_not_console (__main__.TestD2StLogging.test_st_info_reaches_file_but_not_console)
+End-to-end: emit through handlers built exactly like the runner's. ... ok
+test_super_trend_logger_is_wired_for_info (__main__.TestD2StLogging.test_super_trend_logger_is_wired_for_info) ... ok
+test_readout_gate_names_match_module (__main__.TestReadoutUsesGates.test_readout_gate_names_match_module)
+Every gate name rendered by the readout must come from v2_week_gates. ... ok
+test_readout_imports_the_gate_module (__main__.TestReadoutUsesGates.test_readout_imports_the_gate_module) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 2.778s
+
+OK

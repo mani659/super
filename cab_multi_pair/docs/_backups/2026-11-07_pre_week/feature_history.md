@@ -1,0 +1,280 @@
+# CAB MASTER: Feature History & Decision Ledger
+
+> **Purpose:** This file acts as the official institutional memory for the CAB Master trading system. It logs every active mechanism, every failed/scrapped experiment (and why it failed), and key architectural decisions to prevent repeating past mistakes.
+
+---
+
+## 🟢 1. Active & Proven Mechanisms (What We Keep & Why)
+
+### 1. Data-Informed Regime Filters & Time-Gated Structural Breaches (`COMPRESSION_LOW` Optimizations)
+* **Mechanism:** Enforcing a 6-hour age filter on `H1_STRUCT_BREACH` exits to prevent whipsaw chop kills, and integrating an intelligencia check to drop entries when `Macro_Risk_Sentiment == "RISK_OFF"` and `H1_ATR_State == "COMPRESSION_LOW"`.
+* **Why It Works:** Empirical post-analysis of 257 ledger trades revealed that 79.7% of low-compression losses stemmed from premature structural exits under 6 hours, and hostile `RISK_OFF` low-volatility entries drained -14.62 R. Aligning code with these findings replaces rigid incubation restrictions with data-backed survival rules.
+
+### 2. Completed Candle Sampling
+* **Mechanism:** Entry signals in `signals.py` query strictly completed H4/H1 bars (`index 1` and `index 2`).
+* **Why It Works:** Completely eliminates indicator repainting and mid-bar signal shifting. 
+
+### 3. Multi-Module Decoupled Architecture
+* **Mechanism:** Split monolithic execution into 9 core modules (`main`, `config`, `connection`, `utils`, `signals`, `execution`, `trade_manager`, `ledger`, and `analytics/intelligencia`).
+* **Why It Works:** Eliminates circular dependency risks, allows isolated module debugging, and enables smooth feature additions without breaking order execution.
+
+### 4. Immortal Python Watchdog Loop (`run.bat`)
+* **Mechanism:** An external batch script runs `main.py` inside an infinite loop that auto-restarts the script instantly if an unhandled crash or network drop occurs.
+* **Why It Works:** Guarantees 24/5 uptime without risking execution race conditions between Python and MetaTrader.
+
+### 5. Market Intelligencia Logging (Enhanced – 30 Aug 2026)
+* **Mechanism:** Captures ADX trend strength, H1 ATR volatility states (absolute + % of price), active session tags, Macro DXY/Risk proxies, **EntrySpreadPoints**, **EntryATR**, **EntryATR_Pct**, **ActiveSameDirection**, **ActiveCorrelated**, **TimeToMFE_Hours**, **TimeToMAE_Hours**, **BE_Hit**, and **Lock_Hit** flags at the exact second a trade is initiated / managed.
+* **Why It Works:** Builds a rich dataset to replace speculative guesswork with data-driven optimization in Phase 2. The new fields specifically enable R-velocity analysis, true cost-of-spread measurement, trailing-gate effectiveness studies, and cluster-risk evaluation.
+
+### 6. Pure Visual Dashboard Sentinel (`CAB_Engine_Dashboard.mq5`)
+* **Mechanism:** MQL5 script attached to a single chart that strictly reads `cab_heartbeat.txt` and displays a clean GUI (`✅ ONLINE` / `❌ OFFLINE`).
+* **Why It Works:** Gives instant visual confirmation of Python's health without risking order modification conflicts.
+
+### 7. Config-Tethered Execution & Management
+* **Mechanism:** Integration of a hard `MAX_SPREAD` liquidity filter in `execution.py` and dynamic, pair-specific `BE_GATE_R` and `LOCK_GATE_R` management targets in `trade_manager.py`.
+* **Why It Works:** Prevents massive negative slippage by outright rejecting entries during toxic liquidity events (rollover, news). Additionally, rather than a static 1.0R trail for every asset, the engine dynamically secures break-even earlier on high-volatility pairs (like Gold/Crypto), preventing unnecessary full `-1.0 R` drawdowns on fast-moving assets.
+
+---
+
+## 🔴 2. Scrapped Experiments & Lessons Learned (What We Discarded & Why)
+
+### ❌ Experiment 1: MQL5 Active Failover Trailing (`CAB_Global_Sentinel.mq5`)
+* **Concept:** MQL5 would automatically take over trailing stops if Python missed a heartbeat for 60 seconds.
+* **Result:** **Scrapped.** Failed miserably in live trading.
+* **Why It Failed:** Caused severe race conditions and double-modification errors with the broker. When Python rebooted via `run.bat` while MQL5 was actively modifying stops, both engines fought over the same position ticket.
+* **Rule Moving Forward:** MQL5 must **NEVER** handle order execution or stop modifications while Python is active. Python handles 100% of the trading lifecycle, while `run.bat` handles crash recovery.
+
+### ❌ Experiment 2: Monolithic Script Architecture (`cab_master.py`)
+* **Concept:** Running connection, execution, state memory, and logging inside a single 1000+ line Python file.
+* **Result:** **Scrapped.**
+* **Why It Failed:** Highly fragile. Modifying a single utility function carried a high risk of breaking position modification or trade closing logic.
+
+### ❌ Experiment 3: Fixed-Pips / Rigid Profit Targets
+* **Concept:** Setting hard stop-loss and take-profit values in fixed pips across all pairs.
+* **Result:** **Scrapped.**
+* **Why It Failed:** Ignored pair-specific volatility (e.g., Gold vs. EURUSD) and market regime shifts. Replaced with ATR-normalized risk distances and dynamic MFE/MAE trailing stops.
+
+---
+
+## 🏛️ 3. Architectural Decision Records (ADRs)
+
+* **ADR-001 (Zero-Division Shields):** Every math utility (`calculate_lot`, `realized_r`) must feature hardcoded fallbacks to prevent runtime `ZeroDivisionError` crashes during illiquid market gaps.
+* **ADR-002 (Offline Health Diagnostics):** Any structural or analytics code change must pass `python test_health.py` with zero errors before being deployed to a live environment.
+* **ADR-003 (The Incubation Mandate):** Code logic must remain locked during incubation phases (50–100 trades). Strategy tweaks based on short-term winning/losing streaks are strictly prohibited until statistically validated via `ledger.csv`.
+* **ADR-004 (Enhanced Logging – 30 Aug 2026):** Logging enhancements that do not alter trading decisions are permitted even during incubation, because richer data accelerates Phase 2 discovery without introducing look-ahead or curve-fitting risk.
+
+---
+
+## 🔧 Planned / Future Mechanisms
+
+### 1. Partial-Close at R-Target (`PARTIAL_R`)
+* **Status:** Config defined, not yet implemented.
+* **Mechanism:** `PARTIAL_R` is defined per pair in `config.py` (e.g., 1.5 R for forex, 2.0 R for crypto). When implemented, the trade manager will close a configurable percentage of the position once the running R-multiple reaches this threshold, securing partial profit while leaving the remainder to run.
+* **Why It's Deferred:** Requires a statistically validated R-threshold determined from MFE/MAE data collected during Week 4 enhanced logging. Premature implementation risks locking in sub-optimal partial-close levels. The `PARTIAL_R` values in `config.py` are placeholders pending that analysis.
+* **Dependency:** Week 4 `TimeToMFE_Hours` data will reveal the optimal R-level at which partial closes add the most value across pair types.
+
+---
+
+## 🔬 Week 2 / Week 3 Empirical Observations (Locked)
+
+**Status:** Observed in live forward-testing. Code remains locked pending further data accumulation with the new logging fields.
+
+**1. The Directional Disparity:**
+* Long positions demonstrated a heavy statistical edge (64.5% win rate in strong week), while Short positions dragged system performance (33.3% win rate overall).
+* Hypothesis: The macro environment may be heavily skewed, or the `H4_MACRO_SELL` inversion logic requires a stricter structural confirmation than the buy side.
+
+**2. Asset Friction on GBP Pairs:**
+* High-volatility pairs (BTCUSDm, XAUUSDm, USTECm) thrived under the dynamic trailing lock. Traditional GBP pairs (GBPUSDm, EURGBPm) accounted for the heaviest systemic bleed.
+* Hypothesis: Current `BE_GATE_R` or H4 entry parameters may be incompatible with the intraday chop characteristics of the British Pound in the current regime.
+
+**3. The ADX Momentum Bands:**
+* ADX < 20 remains a consistent trap.
+* ADX 30–50 carried most of the positive expectancy in the strong week.
+* ADX > 50 was less reliable than previously believed once outliers were examined.
+
+**4. Week-over-Week Variance (Critical):**
+* W33 (17–21 Aug): 61.5% WR, +35.8 R (heavily outlier-driven by one USTECm +17.2 R and one BTC +10.8 R).
+* W34 (25–28 Aug): 38.1% WR, –2.5 R.
+* Conclusion: The 55–61% “breakthrough” was not a new baseline; the system reverts toward mid-30s / low-40s win rate when large outliers are absent.
+
+---
+
+## v18.7 — Vol-Group Management + Path Logging (5 Sep 2026)
+
+**Classification:** Demo experiment — management threshold split + observation-layer path clocks.
+
+**What changed:**
+
+Management thresholds (BE_GATE_R, LOCK_GATE_R, H1_MIN_HOURS) are
+now split by volatility group. Entry logic, signals, pair list, risk %,
+and trailing formula are unchanged.
+
+| Pair | VolGroup | BE_GATE_R | LOCK_GATE_R | H1_MIN_HOURS |
+|------|----------|-----------|-------------|--------------|
+| XAUUSDm | HIGH | 0.5 | 1.0 | 6.0 |
+| BTCUSDm | HIGH | 0.5 | 1.5 | 6.0 |
+| ETHUSDm | HIGH | 0.5 | 1.5 | 6.0 |
+| USTECm | HIGH | 0.5 | 1.0 | 6.0 |
+| USOILm | HIGH | 0.5 | 1.0 | 6.0 |
+| XAGUSDm | HIGH | 0.5 | 1.2 | 6.0 |
+| EURUSDm | LOW | 0.5 | 0.8 | 12.0 |
+| GBPUSDm | LOW | 0.5 | 0.8 | 12.0 |
+| USDJPYm | LOW | 0.5 | 0.8 | 12.0 |
+| EURGBPm | LOW | 0.5 | 0.8 | 12.0 |
+| AUDNZDm | LOW | 0.5 | 0.8 | 12.0 |
+
+**Path clock columns added to ledger CSV:**
+
+- TimeTo0_3R_Hours — hours from open when peak_r first reached 0.3
+- TimeTo0_5R_Hours — hours from open when peak_r first reached 0.5
+- TimeToMAE_0_5_Hours — hours from open when MAE first hit –0.5R
+- VolGroup — HIGH or LOW
+- H1_MinHours_Config — pair\'s H1_MIN_HOURS value
+
+Path clocks are pure observation. They do not trigger any trade action.
+The objective is to measure winner vs loser path characteristics after
+entry and identify early-differentiation signals.
+
+**Rationale:** See decision_log_2026-09-05.md. LOW-vol pairs rarely
+reached the old 1.0R lock gate. Lowering BE to 0.5R and lock to 0.8R
+for LOW-vol gives them a faster path to break-even and trailing. HIGH-vol
+lock values are unchanged; only BE is lowered to 0.5R.
+
+**Files touched:** config.py (VOL_GROUPS dict, get_vol_group helper,
+per-pair H1_MIN_HOURS, updated BE/LOCK values), 	rade_manager.py
+(path clock logic, H1_MIN_HOURS read), ledger.py (3 state dicts, 5
+CSV columns, cleanup). Zero entry logic changes.
+
+## [observation] - 2026-09-19 (LTF Research Logging Segment 1: Sep 13–19)
+
+### Runtime Behaviour — No Code Changes
+- LTF structure research logging active since ~13 Sep 2026 (Phase 1–2).
+- Three M15 flags (liq_swept_prior, fvg_with_signal, dist_next_pool_atr) wired into ledger.py and intelligencia.py.
+- All 11 pairs active. No entry logic changes.
+
+### Segment 1 Results (MT5 account 260714012, magic 999555)
+- 45 closed trades, net ≈ –$324 (20W/25L). Improved from –$929 prior week.
+- BROKER_SL cohort: n=12, –$584, avgR –0.75R. BE never armed on these trades.
+- BE_Hit=True trades: net +$504. BE_Hit=False trades: net –$791. Management split dominates.
+- Exit mix: H1_STRUCT_BREACH 13, BROKER_TP 12, BROKER_SL 12, OPP_H4_SIGNAL 6, STAGNATION_DECAY 2.
+
+### LTF Flag Outcomes
+- **LiqSweptPrior:** All-zero on every row. No information. Telemetry issue — diagnose before using.
+- **FvgWithSignal:** Fvg=1 worse in $ than Fvg=0 on this sample. No live filter justified.
+- **DistNextPoolAtr:** <0.1 ATR bucket least bad / slightly green; farther buckets weaker. Hint only — n too small for statistical significance.
+- **Phase 3 threshold NOT met** (need ≥80 closes with valid LTF fields or 4 weeks from 13 Sep).
+
+### Key Observation
+Logging pipeline works — all three LTF columns populate on new entries. No proof for promoting any flag to a live gate. LiqSweptPrior all-zero is a telemetry issue, not a trading signal.
+
+## [observation] - 2026-09-26 (Post-gate Segment 2: Sep 20–25)
+
+### Runtime Behaviour — No Code Changes
+- Segment 2: 51 positions closed in window, net ≈ +$22 (Seg 2 stopped
+  the bleeding; ~flat). Count basis: 50 opened in window + 1 EURGBPm
+  carry-over opened pre-window (+$33.25, closed Sep 21).
+- No entry-logic changes. No live filters from LTF flags. No ZR,
+  no flip, no ATR-breakout live, no standalone Grid copy.
+
+### LTF Flag Outcomes (descriptive only)
+- LiqSweptPrior still all-zero → treat as broken telemetry.
+- FVG/Dist: no bin shows a promotable edge → nothing promoted.
+
+### Key Observation
+[observation] 2026-09-26 — Post-gate multi_pair n=96, net ≈ −$302
+(Seg2 ≈ +$22). BROKER_SL primary drag. LTF flags: Liq still 0;
+FVG=1 not better; no live filters.
+
+## [observation] - 2026-10-03 (Week 27 Sep–3 Oct)
+
+### Runtime Behaviour — No Code Changes
+- This week: n=57 closes, net ≈ −$371 (29W/28L approx, WR ≈ 53%).
+  Full post-gate: n≈153, net ≈ −$0.67k.
+- BROKER_SL primary drag (n=16, ≈ −$845). BE_Hit split persists
+  (True +$650 vs False −$1,022).
+- No entry-logic changes. No live LTF filters. No ZR, no flip,
+  no ATR-breakout live, no standalone Grid copy.
+
+### Key Observation
+[observation] 2026-10-03 — Week 27 Sep–3 Oct: n=57, net ≈ −$371.
+BROKER_SL primary drag; BE_Hit split persists. Full post-gate
+≈ −$0.67k. LTF: Liq still 0; no live filters. Next week status quo.
+
+### Key Observation
+[observation] 2026-10-10 — Week 4–9 Oct: n=42, net ≈ +$444. Post-gate ≈ −$0.23k. BE_Hit split persists. Pair drag: GBP/EURGBP/USOIL; carry: BTC/USTEC. Weekday: Thu best / Fri worst on sample — not a live filter. LTF: Liq still 0. Next week status quo; after week graded options A–D (no automatic full retire).
+
+## v18.8 — Competition Week 1: Pair Pause + Half-Risk (17 Oct 2026)
+
+**Classification:** Universe + risk policy change. **Zero entry-signal change.**
+
+**What changed**
+
+| Item | Action |
+|------|--------|
+| GBPUSDm (post-gate ≈ −$239) | `PAUSED_SYMBOLS` — no new entries, open tickets still managed |
+| XAUUSDm (post-gate ≈ −$223) | `PAUSED_SYMBOLS` — no new entries, open tickets still managed |
+| USOILm (post-gate ≈ −$149) | `RISK_MULTIPLIER = 0.5` — half risk, rules otherwise identical |
+| EURUSDm, BTCUSDm, ETHUSDm, USTECm, XAGUSDm, AUDNZDm, USDJPYm, EURGBPm | Unchanged, full current rules |
+
+**Rationale:** post-gate is only ≈ +$295 after two green weeks and the process is
+still BE_Hit-driven (BE_Hit True pays, BE_Hit False / BROKER_SL bleeds). The first
+competition move is to remove the tax (worst pairs) and shrink the third-worst
+instead of rewriting the signal. Same class of decision as the standalone bot's
+pair retirement: universe policy, not curve-fit entry math. Full brief in
+`docs/competition_week1_multipair.md`.
+
+**Unchanged:** entry signal (`check_h4_inversion`), BE_GATE_R / LOCK_GATE_R /
+H1_MIN_HOURS vol-group split, HALF_RISK_AFTER_HOURS, SYMBOL/PORTFOLIO loss caps,
+MAGIC_NUMBER 999555, LTF log-only flags, single-leg inversion (no CAB grid copy).
+
+**Files touched:** `config.py` (PAUSED_SYMBOLS, RISK_MULTIPLIER, `is_paused()`,
+`get_risk_percent()`), `execution.py` (`[PAUSE]` gate after the signal check;
+`[HALF_RISK]` sizing), `main.py` (`[POLICY]` startup line). `trade_manager.py`,
+`ledger.py`, `signals.py` untouched.
+
+**Frozen** for the trading week after deploy — no mid-week second change.
+
+## v18.9 — Competition Week 2: frozen Week 1 policy (24 Oct 2026)
+
+**Classification:** Documentation / observation update. **No code or policy change.**
+
+**Week 1 result (17–23 Oct):** 36 closes, ≈ −$358, 18W/18L. BE_Hit was 16 True / 20
+False. Exit mix: H1_STRUCT_BREACH 11, BROKER_TP 10, BROKER_SL 8, OPP_H4_SIGNAL 7.
+GBPUSDm and XAUUSDm remained paused with no closes. USOILm half-risk produced six
+closes at ≈ −$72. EURGBPm ≈ −$240 and EURUSDm ≈ −$173; other active symbols were an
+approximate +$127 residual in aggregate.
+
+**Decision:** retain the Week 1 policy for Competition Week 2: GBPUSDm/XAUUSDm remain
+paused, USOILm remains ×0.5 risk, and all other rules remain unchanged. The policy
+contained the targeted universe and oil exposure; overall edge remains weak. No
+mid-week code changes, no LTF live gates, and no CAB Smart Recovery copy.
+
+**References:** `docs/week_Oct17_23_summary.md`, `docs/next_week_plan_multipair.md`,
+and `docs/session_handoff.md`.
+
+## v18.10 — Competition Week 2 result + Week 3 freeze (1 Nov 2026)
+
+**Classification:** Documentation / observation update. **No code or policy change.**
+
+**Week 2 result (25 Oct – 1 Nov):** 29 closes, ≈ +$435 (ledger: +$434.95), 18W/11L.
+BE_Hit split persists: 15 True / +$708 vs 14 False / −$273. Exit mix: BROKER_TP 11
+(≈ +$601), H1_STRUCT_BREACH 8 (≈ +$6), BROKER_SL 5 (≈ −$179), STAGNATION_DECAY 3,
+OPP_H4_SIGNAL 2. GBPUSDm and XAUUSDm had zero closes — pause held two weeks running.
+USOILm half-risk produced 3 small closes (vols 0.02–0.03) at ≈ −$32: the ×0.5
+multiplier contained the drag. By-symbol: AUDNZDm ≈ +$521, EURUSDm ≈ +$54; mild drags
+BTCUSDm ≈ −$73, ETHUSDm ≈ −$37, USOILm ≈ −$32, EURGBPm ≈ −$15.
+
+**Outlier caveat:** the green week was driven in large part by one AUDNZDm BROKER_TP
+of ≈ +$559 on 28 Oct. Same frozen policy as Week 1 (≈ −$358 / 36 closes) produced the
+opposite sign — a single large outlier is not a new edge baseline, consistent with the
+W33/W34 reversion lesson above. Post-gate running net since 13 Sep: ≈ +$372 (n=302).
+
+**Decision:** retain the identical policy for Competition Week 3 — GBPUSDm/XAUUSDm
+remain paused, USOILm remains ×0.5 risk, all other rules unchanged. No code changes,
+no LTF live gates, and no CAB Smart Recovery copy (CAB is a separate book; it moves to
+Smart Recovery v1.1 on its own tracker). End-of-week-only Week-4 candidate: if red and
+BROKER_SL + H1_STRUCT_BREACH dominate, paper a manage-side path cut (earlier flatten
+at MAE ≤ −0.5R with BE not armed within H1_MIN); no automatic implementation.
+
+**References:** `docs/week_Oct25_Nov1_summary.md`, `docs/next_week_plan_multipair.md`,
+and `docs/session_handoff.md`.

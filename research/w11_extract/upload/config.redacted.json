@@ -1,0 +1,288 @@
+{
+  "accounts": {
+    "demo": {
+      "mt5_path": "C:\\Program Files\\MetaTrader 5 EXNESS\\terminal64.exe",
+      "login": "***REDACTED***",
+      "password": "***REDACTED***",
+      "server": "Exness-MT5Trial15"
+    }
+  },
+  "symbols": {
+    "XAUUSDm": {
+      "magic_number": 301890,
+      "timeframe": "M30",
+      "min_factor": 1.5,
+      "max_factor": 3.5,
+      "risk_percent": 1.0,
+      "sl_multiplier": 2.5,
+      "tp_multiplier": 5.0,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.2,
+      "decaying_tolerance_bars": 3,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 3.5,
+        "_cab_atr_multiplier_note": "Raised 2.5->3.5 Sep 23 2026. Evidence: cab_sweep_results.txt Step 3 SL_HIT cohort WR 90.7% vs MANAGED_WATCHER WR 24.9%. Wider SL gives trades room to reach PROTECTOR at R>=1.2 before adverse close. XAUUSDm only \u2014 measure one week before other symbols.",
+        "cab_max_spread": 500,
+        "cab_be_gate_r": 0.8,
+        "cab_lock_gate_r": 1.0,
+        "cab_partial_r": 1.5
+      },
+      "st_sl_multiplier": 2.5,
+      "_st_sl_multiplier_note": "Sep 27 2026 (V2 change R2). Gold ST stop = 2.5 x ATR(M15) instead of the 2.0xATR(M15) dataclass default. The ATR is M15, not M30 - the ENTRY log line tags the stop `SL_ATR=M15`. In dollars that is ~$17 instead of the ~$13.69 the book had been running (V1 ST gold log median $17.20 -> $21.50), so the stop is ~25% wider at equal ATR and the $0.26 spread falls from 1.51-1.90% of risk to 1.21-1.52%. Gold-scoped deliberately: on the same instrument and window the M1 signal (Ghost magic 202) netted -$819.89 over 2034 trades at a 10.00% spread-of-stop cost ratio, while the ST and CAB legs netted +$135.73 over 89 trades at 1.90% / 0.33%.",
+      "time_stop_hours": 0.0,
+      "_time_stop_note": "0.0 = OFF, and OFF is the intended setting. The 2-6h bleed that motivated a time stop is a CAB-book result (392 of 907 CAB trades, 10.5% hit rate). On ST's own book the 2-6h bucket is its BEST (n=31, +$5.02/trade) and the 0-2h bucket is the weak one (-$0.41/trade, n=327). A time stop here would cut the profitable cohort.",
+      "m1_timing_probe": true,
+      "_m1_timing_probe_note": "MEASURE-ONLY. Logs ST_M1_TIMING_PROBE on every gold entry: what an M1 pullback entry would have saved or cost versus the immediate market fill. Changes no execution. Week 1 measures the offset; week 2 decides whether an entry-delay state machine is worth building."
+    },
+    "BTCUSDm": {
+      "magic_number": 402213,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.0,
+      "risk_percent": 0.5,
+      "sl_multiplier": 3.0,
+      "tp_multiplier": 6.0,
+      "decaying_tolerance_bars": 3,
+      "cab_entry": {
+        "cab_risk_percent": 0.5,
+        "cab_atr_multiplier": 3.0,
+        "cab_max_spread": 2000,
+        "cab_be_gate_r": 1.0,
+        "cab_lock_gate_r": 1.5,
+        "cab_partial_r": 2.0
+      }
+    },
+    "ETHUSDm": {
+      "magic_number": 403213,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.0,
+      "risk_percent": 0.5,
+      "sl_multiplier": 3.0,
+      "tp_multiplier": 6.0,
+      "cab_entry": {
+        "cab_risk_percent": 0.5,
+        "cab_atr_multiplier": 3.0,
+        "cab_max_spread": 1500,
+        "cab_be_gate_r": 1.0,
+        "cab_lock_gate_r": 1.5,
+        "cab_partial_r": 2.0
+      }
+    },
+    "USOILm": {
+      "magic_number": 405213,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.0,
+      "risk_percent": 1.0,
+      "sl_multiplier": 2.5,
+      "tp_multiplier": 5.0,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 2.5,
+        "cab_max_spread": 100,
+        "cab_be_gate_r": 0.8,
+        "cab_lock_gate_r": 1.0,
+        "cab_partial_r": 1.5
+      }
+    },
+    "EURUSDm": {
+      "magic_number": 101234,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "risk_percent": 1.0,
+      "sl_multiplier": 2.5,
+      "tp_multiplier": 5.0,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.05,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 2.5,
+        "cab_max_spread": 50,
+        "cab_be_gate_r": 0.8,
+        "cab_lock_gate_r": 1.0,
+        "cab_partial_r": 1.5
+      }
+    },
+    "GBPUSDm": {
+      "magic_number": 201567,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "risk_percent": 1.0,
+      "sl_multiplier": 2.5,
+      "tp_multiplier": 5.0,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.1,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 2.5,
+        "cab_max_spread": 80,
+        "cab_be_gate_r": 0.8,
+        "cab_lock_gate_r": 1.0,
+        "cab_partial_r": 1.5
+      }
+    },
+    "USDJPYm": {
+      "magic_number": 406213,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.0,
+      "risk_percent": 1.0,
+      "sl_multiplier": 2.5,
+      "tp_multiplier": 5.0,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 2.5,
+        "cab_max_spread": 80,
+        "cab_be_gate_r": 0.8,
+        "cab_lock_gate_r": 1.0,
+        "cab_partial_r": 1.5
+      }
+    },
+    "EURGBPm": {
+      "magic_number": 407213,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.0,
+      "risk_percent": 1.0,
+      "sl_multiplier": 2.5,
+      "tp_multiplier": 5.0,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 2.5,
+        "cab_max_spread": 80,
+        "cab_be_gate_r": 0.8,
+        "cab_lock_gate_r": 1.0,
+        "cab_partial_r": 1.5
+      }
+    },
+    "AUDNZDm": {
+      "magic_number": 408213,
+      "timeframe": "M30",
+      "min_factor": 1.0,
+      "max_factor": 3.5,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.0,
+      "risk_percent": 1.0,
+      "sl_multiplier": 2.5,
+      "tp_multiplier": 5.0,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 2.5,
+        "cab_max_spread": 100,
+        "cab_be_gate_r": 0.8,
+        "cab_lock_gate_r": 1.0,
+        "cab_partial_r": 1.5
+      }
+    },
+    "XAGUSDm": {
+      "magic_number": 401213,
+      "timeframe": "M30",
+      "min_factor": 1.5,
+      "max_factor": 4.0,
+      "risk_percent": 1.0,
+      "sl_multiplier": 3.0,
+      "tp_multiplier": 6.0,
+      "factor_step": 0.1,
+      "cluster_choice": "Average",
+      "volume_multiplier": 1.2,
+      "cab_entry": {
+        "cab_risk_percent": 1.0,
+        "cab_atr_multiplier": 3.0,
+        "cab_max_spread": 200,
+        "cab_be_gate_r": 1.0,
+        "cab_lock_gate_r": 1.2,
+        "cab_partial_r": 2.0
+      }
+    }
+  },
+  "heartbeat": {
+    "path": "C:\\Users\\ABRAR\\AppData\\Roaming\\MetaQuotes\\Terminal\\Common\\Files\\cab_heartbeat.txt"
+  },
+  "global_settings": {
+    "max_daily_loss_percent": 10.0,
+    "max_positions_per_symbol": 1,
+    "cab_max_positions": 1,
+    "cab_max_lot_demo_cap": 0.01,
+    "atr_period": 10,
+    "performance_alpha": 10.0,
+    "volume_ma_period": 20,
+    "use_trailing_stop": true,
+    "trail_activation_atr": 1.5,
+    "incubation_bars_trending": 2,
+    "incubation_bars_stable": 2,
+    "incubation_bars_exhaustion": 3,
+    "_cab_track_b_magic": 999666,
+    "_cab_track_b_note": "Reserved for SMC order block entry strategy. Shadow mode only until 30+ virtual fills confirm positive avg P&L. Do not activate until Track A exit fix is measured for minimum 2 weeks."
+  },
+  "switches": {
+    "_comment": "Global per-bot / per-leg enable-disable. Re-read from disk every cycle by each thread \u00e2\u20ac\u201d edit and save this file, no redeploy or restart needed. A switch set to false blocks NEW entries only; open positions from that bot/leg are always still actively managed regardless of this setting (turning off management while positions are open is exactly the class of bug fixed this session).",
+    "supertrend_enabled": true,
+    "cab_enabled": true,
+    "ghost_grid": {
+      "201": true,
+      "202": true,
+      "204": true
+    }
+  },
+  "risk_guard": {
+    "_comment": "Sep 27 2026 (V2 change R3). Passive entry veto: refuses NEW entries whose stop is too small relative to the live spread, or whose risk breaches the per-trade / per-symbol caps. It NEVER modifies order math. Modes: off = no-op; log = measure every verdict, veto nothing; enforce = veto. Every verdict is appended to logs/v2_risk_guard.csv.",
+    "mode": "log",
+    "_mode_note": "log = measure-only. Flip to 'enforce' to act on it; the guard re-reads config.json on every signal, so the change lands with no redeploy.",
+    "max_cost_fraction": 0.025,
+    "_max_cost_fraction_note": "Exness gold spread measured a $0.26 median (n=1598 ENTRY rows of data/trade_ledger.csv). At this limit the minimum workable stop is $0.26/0.025 = $10.40. Ghost's M1 stop is $2.60 = 10.0% of risk, which is why 67% of its realised loss is spread. Ghost is the only bot that breaches this; ST gold (1.9%) and CAB gold (0.33%) pass comfortably.",
+    "min_stop_distance": 0.0,
+    "min_stop_atr_mult": 0.0,
+    "_unused_rules_note": "min_stop_distance and min_stop_atr_mult are 0.0 = OFF on purpose. Only the cost rule and the two risk caps are allowed to fire, so the guard's blast radius is known before it is switched to enforce.",
+    "max_risk_per_trade_pct": 1.0,
+    "max_symbol_risk_pct": 1.5,
+    "_max_symbol_risk_note": "One XAGUSDm position in v2_exit_ledger.csv carried $106.45 of risk on a ~$4,018 account = 2.6% of equity in a single trade.",
+    "apply_to": [
+      "*"
+    ],
+    "_min_lot_exemption_note": "At the symbol's minimum lot the volume cannot be reduced, so a per-trade or per-symbol risk breach there is UNACTIONABLE: vetoing would silently disable the symbol rather than correct anything. Those breaches are recorded with the *_minlot rule name (and at_min_lot/actionable columns) but never block. This matters on a ~$4k account: XAG at 0.01 lots with a $1.00 stop is already 1.24% of equity, so without the exemption the guard would have switched XAG off on day one and the week would have measured the guard instead of the strategy."
+  },
+  "inverted_shadow": {
+    "_comment": "Sep 27 2026 (V2 change R1). Mirrors every Ghost magic-202 fire signal and tracks the OPPOSITE trade to resolution. Places no orders and touches no position. Writes logs/v2_shadow_inverted_ghost.csv.",
+    "enabled": true,
+    "_enabled_note": "Hooked at the SIGNAL point, before the router's vetoes and before the Ghost leg/spread gates, so the shadow sample is not filtered by the risk_guard mode or the switches block.",
+    "wide_mult": 4.0,
+    "_wide_mult_note": "MIRROR_WIDE scales both barriers by this. The mirror's gross edge scales with barrier size while the spread does not, so a wider bracket is the only place the edge could become material - but only if the bias is scale-invariant, which is the open question. MIRROR_NATIVE (mult 1.0) is recorded alongside it for free.",
+    "min_stop_distance": 10.4,
+    "_min_stop_distance_note": "Stop floor on the WIDE variant only = the $0.26 spread / 2.5% cost budget, i.e. the same minimum workable stop the risk_guard enforces. MIRROR_NATIVE is deliberately NOT floored, so it stays an exact mirror and measures the sign of the bias and nothing else. The floor raises the shared barrier unit and both barriers derive from it, so risk:reward stays exactly 1.5:1.0.",
+    "max_hold_minutes": 240.0,
+    "price_to_usd": 1.0,
+    "_price_to_usd_note": "Gold at 0.01 lots = 1 oz, so $1 of price = $1 of P&L.",
+    "spread_cost": 0.26,
+    "_spread_cost_note": "The shadow places no order and so pays no spread. implied_usd is a GROSS number; implied_usd_net subtracts this. Read the net column, or subtract $0.26 per trade yourself - otherwise the inversion's value is overstated."
+  },
+  "week_test": {
+    "_comment": "Sep 27 2026. Read-only metadata for the pre-registered week-1 conformance test. Consulted by no trading logic; it exists so the acceptance window and thresholds are recorded next to the config they apply to.",
+    "window_start_utc": "2026-09-27T21:24:03Z",
+    "window_days": 7,
+    "protocol_doc": "docs/V2_WEEK_TEST_PROTOCOL.md",
+    "_authorized_by": "user, Sep 27 2026: apply the V2 change set and run one week"
+  }
+}

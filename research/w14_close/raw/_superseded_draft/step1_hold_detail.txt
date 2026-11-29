@@ -1,0 +1,9 @@
+STEP 1 W14 hold detail per bot (close cohort Oct19-23)
+============================================================
+
+CAB W14 n=77 close_cohort:
+  no open/close timestamp pairs
+
+ST W14 n=54 close_cohort:
+  no open/close timestamp pairs
+============================================================

@@ -1,0 +1,1 @@
+# GHOST_CACHE_FIRE / FIRE_SUMMARY(gate=FIRE) lines in W14-adjacent week (UTC-bucketed days 10-17..10-23)

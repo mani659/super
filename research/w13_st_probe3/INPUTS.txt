@@ -1,0 +1,54 @@
+w13-st-probe-3 — INPUTS / PROVENANCE
+=====================================
+Scope: READ-ONLY forensic replay of SuperTrend (ST, comment "SuperTrend Bot v2.2") entries.
+No bot/config/process change, no restart, no order_send, no parameter/gate proposal.
+All times UTC (terminal/report basis). Window: 2026-08-17 .. 2026-10-16.
+
+ENVIRONMENT
+-----------
+- Platform: win32, MT5 terminal V1 (account 474167713, server Exness-MT5Trial15) running during capture.
+- M30 history + synthetic forming bar from M1 pulled in task 2 -> research/w13_st_probe2/raw.pkl.
+- K-Means seeded random_state=42, n_init=10 (deterministic).
+
+INPUT FILES (sha256)
+--------------------
+6ff051ddfe6b833cac609c5ce63b372f9cf9acc08923d315487814fa49cc50ad  research/w13_st_probe/st_trades.csv        (632 ST trades)
+9f47693bf33c6b3130c39049a3f99740911f6065eba5f171236b825da9db3023  research/w13_st_probe2/raw.pkl             (M1/M15/M30/H1 cache)
+b0519e1d21f18498631aa9d2dc08a757e0487f5e5a678cefa1238b5229226b0d  core/supertrend_bot.py                     (signal source of truth == 2026-10-11 deployed snapshot)
+067d5ed67b31b80b43cb785705f0f71f350ea7b61f1346ef0e8a2a96df75f59a  unified_runner.py                          (STConfig builder, SUPERTREND_INTERVAL=30)
+
+EFFECTIVE STCONFIG (INFERRED from unified_runner; all symbols)
+--------------------------------------------------------------
+atr_period=10, min_factor=1.0, max_factor=5.0, factor_step=0.5, perf_alpha=10.0,
+cluster_choice="Best", volume_ma_period=20, volume_multiplier=1.2.
+Per-symbol overrides only: magic_number, risk_percent, max_positions=1 (gs.max_positions_per_symbol),
+session_gate_enabled=True, conviction_gate_enabled=False, use_m15_atr_for_sl_buffer=True,
+si weights defaults 0.40/0.25/0.20/0.15, decaying_tolerance_bars=3, max_lot_demo_cap=0.01.
+NOTE: config/config.json per-symbol ST factors (min_factor/max_factor/factor_step/cluster_choice/
+volume_multiplier) are NOT wired into STConfig -> dead config. Empirically confirmed: replaying with those
+values reproduced 73.3% vs 86.6% with the defaults (cfgtest.py).
+
+OUTPUT FILES (sha256)
+---------------------
+60e97ae4594873c568ca3cb4fdaaa727fc94afdc0b57dcfd753dbacd7c36ec88  st_engine.py
+276e626a081089a6512dd0ab833e76b00cfb907e061b4c2e9a0f851e7816b5f4  replay.py
+37e538b5387c8ae6126b4f745ec76bcf877099e99cec45e1a60ed074daf1cda2  cfgtest.py
+db5df16f56caced710483af91df8677e99cda33a9a3015d21a6a376af753d897  tables.py
+4816cdd71821155fa307619a97128ded964c705bd4330a2df704b680dd517b42  timing_ext.py
+39fcaa041c82ebb99b61f763ad3bf9cdfa817412994492e140c04e86b2c7c3c9  freq.py
+15140f07ae53b7b0eb02a45c06f1653bf07f559e37b6574a553599fa53b6d6d5  st_replay_raw.csv          (per-variant replay rows)
+7f06a0a05fd47ed3e392b96afdaa0ffb0621949145004dfc1b20588c9aee184c  st_entry_types.csv         (632 rows)
+0cb15df69ec631dae6edc7e479dc0e139160b696b46066af4ba515da38912070  st_replay_fidelity.md
+6cafa3af463a8307ba69fada5fd3e5db236443f558321e76d676f2d5a0fc8efe  st_flip_vs_continuation.md
+6f8051f08f03cae5ccc67af35946bff13ec06997e053d9d7e09996c80cb59c21  st_entry_timing_extension.md
+436ba5d1009933da54172067b7245c80f83ee71be7f6971e3dbca76ee0033952  st_signal_frequency.md
+9afbe284e6715565c538c9497a001ec8d14ab275abceb9113cebe99e8f9de9b8  SUMMARY.md
+
+REPRODUCTION
+------------
+python replay.py        # equivalence check + per-trade replay -> st_replay_raw.csv
+python cfgtest.py       # defaults vs config.json factors (side-check)
+python tables.py        # st_replay_fidelity.md, st_entry_types.csv, st_flip_vs_continuation.md
+python timing_ext.py    # st_entry_timing_extension.md
+python freq.py          # st_signal_frequency.md
+(Requires: numpy, pandas, talib, scikit-learn; raw.pkl from research/w13_st_probe2/)

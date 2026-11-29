@@ -1,0 +1,61 @@
+MT5 API unavailable (MT5 initialize failed) — trying HTML fallback
+Week positions loaded via HTML export (fallback): 39 closed
+==============================================================================
+SUPERTREND WEEKLY SYMBOL MONITOR — Gate 5 evaluation
+Week: 2026-09-22 to 2026-09-26 (source: HTML export (fallback))
+Generated: 2026-10-03 10:04:46
+Exit fix (decaying_tolerance 1->3) live since 2026-09-23
+NOTE: transition week — fix activated mid-week; pre/post attribution mixed
+Account equity at week close: n/a
+==============================================================================
+
+STEP 2 -- PER-SYMBOL TABLE (sorted by total_pnl desc)
+  symbol        n    WR%  avg_pnl  total_pnl  avg_hold   und_2h   ovr_2h   pct>2h
+  ------------------------------------------------------------------------------
+  XAGUSDm       2 100.0%   18.925      37.85     91.2m        2        0     0.0%
+  USDJPYm       6  83.3%    0.300       1.80     96.5m        5        1    16.7%
+  AUDNZDm       4  50.0%   -0.030      -0.12     45.9m        4        0     0.0%
+  EURUSDm       3  33.3%   -0.507      -1.52     64.5m        3        0     0.0%
+  GBPUSDm       2   0.0%   -1.015      -2.03     71.3m        2        0     0.0%
+  EURGBPm      11  18.2%   -0.311      -3.42     40.0m       11        0     0.0%
+  ETHUSDm       3  33.3%   -1.260      -3.78     94.7m        2        1    33.3%
+  USOILm        6  50.0%   -1.110      -6.66     77.2m        5        1    16.7%
+  BTCUSDm       2   0.0%   -5.235     -10.47     63.4m        2        0     0.0%
+  ------------------------------------------------------------------------------
+  GLOBAL: n=39 WR=41.0% avg=$0.299 total=$11.65 pct_over_2h=7.7%
+  vs prior week pct_over_2h: 12.0% -> 7.7% (-4.3pp)
+
+STEP 3 -- EXIT REASON BREAKDOWN (top 2 per symbol, this week)
+  ETHUSDm    DECAYING_TIMEOUT=1
+  EURGBPm    DECAYING_TIMEOUT=3, DEAD=1
+  EURUSDm    DECAYING_TIMEOUT=2
+  GBPUSDm    DECAYING_TIMEOUT=2
+  USDJPYm    DECAYING_TIMEOUT=5
+  USOILm     DECAYING_TIMEOUT=4
+  XAGUSDm    DECAYING_TIMEOUT=2
+  DECAYING_TIMEOUT closes this week: 19 (watch trend vs pre-fix)
+
+STEP 4 -- GATE 5 RUNNING SCORECARD (all weeks since 2026-08-17)
+  symbol      pos  neg pfix    all_avg verdict      
+  ----------------------------------------------------
+  AUDNZDm       3    3    0     0.0018 WATCH        
+  BTCUSDm       4    2    0     1.0727 LOCK         
+  ETHUSDm       2    4    0    -0.1431 WATCH        
+  EURGBPm       1    5    0    -0.2024 WATCH        
+  EURUSDm       1    5    0    -0.3350 WATCH        
+  GBPUSDm       1    4    0    -0.4543 WATCH        
+  USDJPYm       3    3    0     0.0134 WATCH        
+  USOILm        2    4    0    -0.7211 WATCH        
+  USTECm        2    2    0    -0.4914 WATCH        
+  XAGUSDm       3    3    0    -0.9472 WATCH        
+  XAUUSDm       3    2    0     3.1752 LEAN_POSITIVE
+
+  Symbols newly meeting DISABLE criteria: NONE
+  Symbols newly meeting LOCK criteria: NONE
+
+STEP 5 -- GLOBAL METRICS
+  Total ST trades this week: 39
+  Overall WR%: 41.0%
+  Overall avg_pnl: $0.299
+  pct_over_2h: 7.7% (key exit-fix metric; pre-fix baseline 8.7%)
+==============================================================================

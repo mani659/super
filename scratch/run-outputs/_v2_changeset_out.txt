@@ -1,0 +1,83 @@
+RiskGuard.evaluate failed for XAUUSDm: synthetic gateway failure
+Traceback (most recent call last):
+  File "C:\Users\ABRAR\Desktop\MT5Bot\Super\v2\execution\risk_guard.py", line 190, in evaluate
+    si = self.gateway.symbol_info(symbol)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ABRAR\Desktop\MT5Bot\Super\verify_v2_changeset.py", line 73, in symbol_info
+    raise RuntimeError("synthetic gateway failure")
+RuntimeError: synthetic gateway failure
+[ROUTER VETO] XAUUSDm | RISK_GUARD | spread 0.2600 is 10.00% of a 2.6000 stop (max 2.50%)
+
+1. IMPORT / COMPILE
+  [PASS] risk_guard / inverted_shadow / order_router import
+  [PASS] TradeSignal carries price/volume fields
+
+2. APPLIED config/config.json AS THE GUARD READS IT
+  [PASS] risk_guard block present in config
+  [PASS] guard mode is 'log' (measure-only, vetoes nothing)  -> mode=log
+  [PASS] cost budget 2.5% -> min workable gold stop $10.40  -> $10.40
+  [PASS] opt-in ATR/abs stop floors stay OFF
+  [PASS] inverted shadow enabled
+  [PASS] shadow wide_mult=4.0 and stop floor $10.40
+  [PASS] XAUUSDm st_sl_multiplier = 2.5 (gold-scoped ST change)
+  [PASS] XAUUSDm time_stop_hours = 0.0 (intentionally OFF)
+  [PASS] XAUUSDm m1_timing_probe = True (measure-only)
+  [PASS] BTCUSDm/ETHUSDm NOT stop-widened (st_sl_multiplier absent)
+
+3. RISK GUARD DECISIONS (synthetic)
+  [PASS] mode off -> allow  -> guard_off
+  [PASS] mode log + Ghost 10.0%-cost stop -> ALLOW (no veto) but flagged  -> spread 0.2600 is 10.00% of a 2.6000 stop (max 2.50%)
+  [PASS] mode enforce + Ghost 10.0%-cost stop -> VETO  -> spread 0.2600 is 10.00% of a 2.6000 stop (max 2.50%)
+  [PASS] mode enforce + ST gold 1.90%-cost stop -> ALLOW  -> ok
+  [PASS] mode enforce + XAG 1.3% risk AT MIN LOT -> ALLOW (min-lot exemption; rounding, not sizing)  -> proposed risk 1.319% of equity > 1.00% at min lot 0.01 (cannot size down)
+  [PASS] mode enforce + the real $106.45 single-trade risk (2.65%) -> recorded but NOT blocked, because 0.01 is already the minimum lot  -> proposed risk 2.649% of equity > 1.00% at min lot 0.01 (cannot size down)
+  [PASS] mode enforce + same 1.3% risk at 0.05 lots (above min) -> VETO, because sizing IS controllable there  -> spread 0.2600 is 13.00% of a 2.0000 stop (max 2.50%)
+  [PASS] money_per_price_unit matches the router's canonical derivation  -> $100 per price unit per lot for gold
+  [PASS] stop unset -> ALLOW and logged as unmeasured (Ghost attaches SL post-fill)  -> stop_unset
+  [PASS] gateway exception -> FAILS OPEN  -> guard_error
+  [PASS] guard CSV written: header + one row per evaluated signal (off mode and fail-open write nothing)  -> 8 lines
+  [PASS] CSV records WOULD_VETO separately from VETO
+  [PASS] CSV flags min-lot rows as non-actionable
+
+4. ROUTER INTEGRATION
+  [PASS] log mode -> route_signal APPROVES the Ghost signal
+  [PASS] enforce mode -> route_signal VETOES the Ghost signal
+  [PASS] enforce mode -> ST gold signal still APPROVED
+  [PASS] router still constructible with no guard attached
+
+5. INVERTED-GHOST SHADOW (no orders)
+  [PASS] one signal -> two mirror legs (native + wide)  -> {'signals': 1, 'resolved': 0, 'dropped': 0, 'skipped': 0, 'open_legs': 2}
+  [PASS] mirror takes the OPPOSITE side of the real trade (real SELL -> mirror BUY)
+  [PASS] NATIVE mirror is an EXACT mirror: favourable barrier 1.0R away (where the real stop is), adverse barrier 1.5R away  -> target 4302.60 stop 4296.10
+  [PASS] WIDE mirror scales the barrier unit x4 (target 4x1.0R, stop 4x1.5R)  -> target 4310.40 stop 4284.40
+  [PASS] floor preserves risk:reward exactly (1.5 : 1.0) in both variants
+  [PASS] tick to +1R resolves NATIVE only, leaving WIDE open  -> 2 lines, open=1
+  [PASS] native win books +0.667R in the MIRROR's own risk unit (favourable 1.0R_REAL over adverse 1.5R_REAL)  -> 0.66667
+  [PASS] implied_usd is gross and implied_usd_net subtracts the $0.26 spread  -> gross 2.6 net 2.34
+  [PASS] adverse move beyond the stop books SL for both variants  -> 2 SL rows
+  [PASS] disabled shadow records nothing
+  [PASS] time stop resolves BOTH legs at max_hold_minutes  -> 2 new rows
+  [PASS] a signal that resolves nothing (price between the barriers) is not dropped — it stays open until time stop
+
+5b. SHADOW SKIPPED/ORPHAN ACCOUNTING (audit fixes)
+  [PASS] falsy entry degrades to skipped, not silent and not a leg  -> {'signals': 0, 'resolved': 0, 'dropped': 0, 'skipped': 1, 'open_legs': 0}
+  [PASS] zero-width stop degrades to skipped  -> {'signals': 0, 'resolved': 0, 'dropped': 0, 'skipped': 2, 'open_legs': 0}
+  [PASS] None atr/conviction (KR-outage shape) still records the signal  -> {'signals': 1, 'resolved': 0, 'dropped': 0, 'skipped': 2, 'open_legs': 2}
+  [PASS] open legs resolve via tick() even while disabled (no orphan stall)  -> {'signals': 1, 'resolved': 2, 'dropped': 0, 'skipped': 2, 'open_legs': 0}
+  [PASS] new signals while disabled land in skipped  -> {'signals': 1, 'resolved': 2, 'dropped': 0, 'skipped': 3, 'open_legs': 0}
+
+5c. ATOMIC CONFIG WRITE
+  [PASS] atomic write round-trips exact content  -> {'a': 1, 'b': [1, 2, 3]}
+  [PASS] no temp files leaked beside target  -> clean
+
+6. RUNNER ST CONFIG (replicated from v2_unified_runner.py)
+  [PASS] gold ST stop = 2.5 x ATR(M15)
+  [PASS] gold ST time stop remains OFF
+  [PASS] gold ST M1 timing probe ON
+  [PASS] BTC/ETH de-risked to configured 0.5% (V1 parity)
+  [PASS] every other symbol unchanged at default 2.0xATR
+  [PASS] default time stop is OFF for every symbol
+
+==================================================================
+PASSED 54   FAILED 0
+==================================================================

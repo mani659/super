@@ -186,6 +186,11 @@ class TradeContext:
 
     state:             str = "INCUBATING"
     bars_in_decaying:  int = 0
+    # W12-T1 (Oct 3 2026): last M30 bar time at which the DECAYING counter
+    # was incremented. manage_open_positions runs every ~30s cycle, so an
+    # ungated counter turns any tolerance into minutes. None = never counted
+    # (fresh context, recovery path, or post-CONFIRMED reset).
+    last_decay_bar_time: Optional[datetime] = None
 
 
 # ==============================================================================
@@ -273,9 +278,9 @@ class Config:
     #   partial_close_profit_atr_mult: 3.0 ??? 1.5  (???22pts on Gold, reachable)
     # tp_safety_multiplier: 10.0 ??? 5.0  (halved ??? ??10 ATR was never hit on M30;
     #   ??5 is still a safety ceiling but acts as a real outer bound at ~75pts)
-    # decaying_tolerance_bars: 1 → 3 (Sep 23 2026: was kept at 1 but that
-    #   cut winners before the 2-6h window; exit now fires after 4 full
-    #   bars of DECAYING — see dataclass comment above)
+    # decaying_tolerance_bars: 1 → 3 (Sep 23 2026; Oct 3 2026 W12-T1:
+    #   the counter is now gated on distinct M30 bars, so 3 really means
+    #   ~3 bars and the timeout fires on the 4th decaying bar)
     enable_partial_close:           bool  = True
     si_partial_close_min:           float = 0.55   # BUG FIX: was 0.85 (never fires)
     partial_close_profit_atr_mult:  float = 1.5    # BUG FIX: was 3.0 (rarely reached)
@@ -1423,6 +1428,7 @@ class SuperTrendBot:
 
             elif state == "CONFIRMED":
                 ctx.bars_in_decaying = 0
+                ctx.last_decay_bar_time = None
 
                 # Partial close ??? one-time, when signal is sufficiently strong
                 self._try_partial_close(pos, si=si, current_atr=current_atr)
@@ -1440,7 +1446,15 @@ class SuperTrendBot:
                 elif not is_buy and st_trend_now == 0:
                     self._modify_sl(pos, st_line_now, label="DECAYING|TIGHTEN")
 
-                ctx.bars_in_decaying += 1
+                # W12-T1 (Oct 3 2026): bar-gated counter. This function runs
+                # every ~30s cycle, so increment only on a NEW M30 bar
+                # (df.index[-1] is the current bar time). Timeout now fires
+                # on the 4th distinct decaying bar with tolerance=3.
+                _bar_now = df.index[-1]
+                if (ctx.last_decay_bar_time is None
+                        or _bar_now != ctx.last_decay_bar_time):
+                    ctx.bars_in_decaying += 1
+                    ctx.last_decay_bar_time = _bar_now
                 self.logger.info(
                     f"  #{pos.ticket} DECAYING "
                     f"{ctx.bars_in_decaying}/{self.config.decaying_tolerance_bars} | "
@@ -1538,6 +1552,11 @@ class SuperTrendBot:
 
         Returns: number of NEW positions opened this cycle (0 or 1).
         """
+        # W12-T5 (Oct 3 2026): dormant per-symbol entry allowlist for the
+        # capital-breaker cut. Set per cycle by unified_runner from
+        # switches.st_symbol_allowlist; None/absent (default) = allowed.
+        # Management always continues — only NEW entries are gated.
+        allow_new_entry = allow_new_entry and getattr(self, "_entry_allowed", True)
         if not self.is_connected:
             self.logger.error("Not connected to MT5")
             return 0

@@ -1,0 +1,12 @@
+﻿INPUTS for w13_st_probe2 (READ-ONLY bar-level ST follow-up)
+MT5 terminal: 474167713 (Exness-MT5Trial15) - already up; data pulled read-only, no orders, no restart.
+Times UTC. Basis: MT5 report = TRUE UTC; bot logs = UTC+3. Point/tick sizes from symbol_info.
+Generated: 2026-10-17 12:19:13 (machine local = UTC+3)
+M1 history available from ~2026-08-16 22:01 UTC; H1 from 2026-05-01 (warmup).
+
+sha256                                                                  bytes           last_write
+----------------------------------------------------------------------------------------------------
+6ff051ddfe6b833cac609c5ce63b372f9cf9acc08923d315487814fa49cc50ad       182782  2026-10-17 11:54:26  research\w13_st_probe\st_trades.csv
+9f47693bf33c6b3130c39049a3f99740911f6065eba5f171236b825da9db3023     56732430  2026-10-17 12:14:31  research\w13_st_probe2\raw.pkl
+2382b3905c017bee647ed7dc6b802bf562472bc6f82dd85c9fd29bb31aea15ca     15570576  2026-10-17 01:26:56  ReportHistory-474167713.html
+e5e7288ba7c63806ab0ef0b51e31486a4f5893189cce6cb763d2f0b9da61418d      5507037  2026-10-17 12:18:18  logs\kpi_ledger.csv

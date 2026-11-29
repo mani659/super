@@ -1,0 +1,51 @@
+====================================================================================================
+STEP 2 - R3 VERDICT (AMENDMENT A1, method fixed)
+Source: ReportHistory-474167713.html (true UTC). Bots by position comment.
+Window: trades CLOSED 2026-10-05 00:00:00 .. 2026-10-23 23:59:59 UTC, weekends included.
+Method: i.i.d. trade-level bootstrap, 10,000 resamples, seed 20261023,
+        one-sided 95%% lower bound of mean net $/trade.
+Pass rule: n >= 100 AND LB > 0.  Weekly-block = SENSITIVITY ONLY (cannot change verdict).
+A1(c): on FAIL there is NO symbol cut and NO automatic switch-off - record only.
+Ghost 202 (SNIPER_GC) is closed by rule and is NOT part of this verdict.
+====================================================================================================
+
+window closed positions parsed: 383  (first 2026-10-05 02:09:05, last 2026-10-23 20:57:53 UTC)
+bot mix in window: CAB=221 ST=159 Ghost204=3
+
+2.1  FULL R3 WINDOW (W12+W13+W14: 2026-10-05 .. 2026-10-23)
+bot    n     weeks   mean $/tr    i.i.d. 95% LB weekly-block LB (sens.)  n>=100 & LB>0          VERDICT
+CAB    221   3       0.0191       -1.0550       -1.2091                  yes & no               FAIL
+ST     159   3       -1.0215      -1.8303       -1.4682                  yes & no               FAIL
+
+2.2  W14 EXCLUDED (W12+W13 only: 2026-10-05 .. 2026-10-18 23:59:59) - marginal effect of W14
+bot    n     weeks   mean $/tr    i.i.d. 95% LB weekly-block LB (sens.)  VERDICT
+CAB    144   2       1.1903       -0.3488       0.6431                   FAIL
+ST     105   2       -1.2750      -2.3441       -1.8738                  FAIL
+
+  W14-only contribution (full window minus W12-W13):
+bot    n_W14  mean_W14     net_W14      effect on mean
+CAB    77     -2.1713      -167.19      -1.1713
+ST     54     -0.5285      -28.54       +0.2535
+
+2.3  DIFF vs research/w14_prep/r3_amended_status.md (standing A1 record)
+  standing file window: 2026-10-05 00:00:00 .. 2026-10-23 20:57:53 UTC
+  bot    metric                 status file              this run                
+  CAB    n                      221                      221                       delta=+0.0000
+  CAB    mean net $/trade       +0.0191                  +0.0191                   delta=-0.0000
+  CAB    i.i.d. one-sided 95% LB (10,000, seed 20261023) -1.0550                  -1.0550                   delta=+0.0000
+  CAB    weekly-block LB (sensitivity) -1.2091                  -1.2091                   delta=-0.0000
+  ST     n                      159                      159                       delta=+0.0000
+  ST     mean net $/trade       -1.0215                  -1.0215                   delta=-0.0000
+  ST     i.i.d. one-sided 95% LB (10,000, seed 20261023) -1.8303                  -1.8303                   delta=+0.0000
+  ST     weekly-block LB (sensitivity) -1.4682                  -1.4682                   delta=+0.0000
+
+  Reading of the diff: n, mean and both LB columns reproduce the standing A1 record
+  exactly (delta 0.0000 on every metric), so these numbers are the same code path.
+  NOTE: a second implementation written earlier in this folder (drawn by column)
+  gave CAB LB -1.0635 / ST LB -1.8386 - a ~0.008 RNG-order difference, same verdicts.
+  This run uses the standing r3_amended.py functions, not that one.
+
+2.4  RECORD (A1(c)) - nothing else follows from this
+  CAB: FAILED   (n=221 >= 100, LB=-1.0550 <= 0)
+  ST: FAILED   (n=159 >= 100, LB=-1.8303 <= 0)
+  No symbol cut, no switch-off, no parameter change is implied or applied.

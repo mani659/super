@@ -1,0 +1,69 @@
+# Pre-W13 inventory — 2026-10-11 (read-only)
+
+## 0a. File fingerprints (size | mtime | sha1-16 | diff-vs-HEAD)
+- unified_runner.py | 81403 | 2026-10-04 08:25:10 | 76e76cae0e12393d | +253/-10
+- ghost_super/ghost_sniper.py | 70002 | 2026-10-04 08:25:10 | dd4518fafc59ba07 | +152/-7
+- ghost_super/sniper_watcher.py | 57114 | 2026-09-11 11:06:19 | 963ab989c6621d75 | none
+- ghost_super/ghost_cache.py | 20616 | 2026-08-31 00:25:01 | 16d2bc54bcbcc4ee | none
+- core/supertrend_bot.py | 98688 | 2026-10-03 22:17:00 | 7974f44e7f8cf380 | +23/-4
+- core/knowledge_register.py | 21244 | 2026-10-04 07:44:54 | 44644ef90d3d73b1 | +141 (new method)
+- core/shared_intelligence.py | 7617 | 2026-09-20 16:53:37 | 3ef7166078ae11b1 | none
+- cab_super/cab_entry.py | 40348 | 2026-09-20 16:50:24 | c76204dfc9b04c33 | none
+- cab_super/cab_watcher.py | 48262 | 2026-10-04 08:04:19 | 7243bc1c52f3588e | +41/-5
+- cab_super/cab_ob_shadow.py | 13573 | 2026-09-24 20:53:53 | 0e5af5d28e181f9b | none
+- mt5_gateway.py | 10687 | 2026-05-13 14:22:41 | 58ed0021e6e0b54e | none
+- extract_bot_logs.py | 32035 | 2026-08-16 01:28:49 | ff8b93b1e5a38329 | none
+(HEAD = 88752e7 Sep 28; worktree diff == since-Sep-28.)
+
+## 0b. Changes since 88752e7 — behaviour vs logging-only
+- unified_runner.py: BEHAVIOUR — T2 reconcile call-site + guards (documented
+  W12 plan §3); T6a watcher two-channel rule (documented); _managed_magics set
+  (supports T2). LOGGING — F6 ticket/age log, T3 shadow-CSV writer, F6 list()
+  race fix. DORMANT — T5 allowlist switches + application. No gate/order/
+  threshold/signal change: all added `return False` lines sit inside the new
+  _kr_sync_should_unregister predicate (fail-closed helper, documented).
+- ghost_sniper.py: LOGGING/SHADOW-ONLY — _shadow_geometry (shadow math, never
+  on the order path), T3 shadow-outcome row, F6 log enrichment + list() fix.
+  No fire-decision (gates[/send_order-condition) line touched.
+- core/supertrend_bot.py: BEHAVIOUR — T1 bar-gated DECAYING counter + timeout
+  on 4th bar (INTENDED + documented W12 plan §3/R3 note). DORMANT — T5
+  _entry_allowed hook. No other logic.
+- core/knowledge_register.py: BEHAVIOUR — reconcile() is new (thesis removal
+  after 2 misses / 5 if empty, mass-abort >5; INTENDED + documented T2) plus
+  T6 reconciled snapshot. Viktig: magics is required (no default).
+- cab_super/cab_watcher.py: BEHAVIOUR — T6b PROTECTOR tighten-only skip
+  (INTENDED + documented; never widens SL) + T13 test. T4 IE flag (default
+  true = no change, documented). No threshold/signal change.
+- Others (sniper_watcher, ghost_cache, shared_intelligence, cab_entry,
+  cab_ob_shadow, mt5_gateway, extract_bot_logs): NO diff — untouched.
+VERDICT: every behaviour change is documented in WEEK12_TRADING_PLAN §3 /
+MDP v2.0 / roadmap D-register. NO undocumented trading-logic change found.
+Proceeding to patches.
+
+## 0c. Oct 10 relocations (old -> new, nothing renamed/deleted)
+- week6_log_extract.zip, week7_log_extract.zip, w10_extract.zip,
+  log_extract_full.zip -> research/extracts/
+- log_extract_full/, w10_extract/, w9_extract/ -> research/extracts/
+- log_extract.zip, log_extract/, ReportHistory-474167713.html/.png
+  -> research/w12/ (this week's upload set)
+- unified_session_log.csv (149 MB), sniper_brain.log -> logs/
+- _*.txt (12 test-run outputs) -> scratch/run-outputs/
+- 6 analysis .md (BOT_ARCHITECTURE, cross_cab, DEEP_REGIME, PLAN_OF_ACTION,
+  V2_VS_V1, architecture_performance) -> research/analysis/
+- v2_exit_ledger.csv, v2_parsed_trades.csv, v2_session_log.csv,
+  v2_trade_ledger.jsonl, v2_knowledge_state.json -> v2/
+- Deliberately NOT moved: all .py (Path(__file__).parent + sys.path coupling),
+  sniper_v51_live_audit.csv (live writer target, fresh Oct 9 23:55).
+- Import smoke (MT5/talib mocked, sklearn real): unified_runner,
+  ghost_sniper, sniper_watcher, supertrend_bot, knowledge_register,
+  shared_intelligence, cab_entry, cab_watcher, cab_ob_shadow, mt5_gateway —
+  ALL resolve. (Note: importing cab_watcher runs module-level basicConfig —
+  the P5 pollution source.)
+
+## 0d. Snapshot
+research/deployed_snapshot_2026-10-11.zip: the 12 files above + config
+switches/symbol-magic keys, accounts REMOVED (temp file deleted).
+REGENERATED post-patch (137,007 bytes, sha1-16 ac7a167498cc99e8): now carries
+the patched unified_runner.py, shared_intelligence.py, cab_watcher.py,
+extract_bot_logs.py and the 201=false config. The Step-0 copy (133,585 bytes)
+was pre-patch and is superseded. No test files included (kept small).

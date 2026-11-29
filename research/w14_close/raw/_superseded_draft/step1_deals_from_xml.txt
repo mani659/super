@@ -1,0 +1,71 @@
+Parsed 34 rows from MT5 XML
+============================================================
+Trade   1 | Date | Time | Deal | Ticket | Type | Symbol | Volume | Price | SL | TP
+Trade   2 | 08.10.2026 | 22:01 | Buy Limit | 133011645 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | 1.07411 | 1.08411
+Trade   3 | 09.10.2026 | 10:57 | Buy Limit | 133023126 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade   4 | 09.10.2026 | 17:58 | Buy Limit | 133027104 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade   5 | 11.10.2026 | 00:39 | Buy Limit | 133049189 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade   6 | 11.10.2026 | 10:04 | Buy Limit | 133052932 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade   7 | 11.10.2026 | 16:12 | Buy Limit | 133056549 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade   8 | 12.10.2026 | 00:17 | Buy Limit | 133061496 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade   9 | 12.10.2026 | 01:58 | Buy Limit | 133062450 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  10 | 12.10.2026 | 00:32 | Buy Limit | 133061674 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade  11 | 12.10.2026 | 01:58 | Buy Limit | 133062450 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  12 | 12.10.2026 | 06:11 | Buy Limit | 133064611 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade  13 | 13.10.2026 | 03:00 | Buy Limit | 133082415 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade  14 | 13.10.2026 | 05:55 | Buy Limit | 133085194 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  15 | 13.10.2026 | 06:19 | Buy Limit | 133085665 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  16 | 13.10.2026 | 06:20 | Buy Limit | 133085689 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+DELETE: 13.10.2026 | 09:36 | Pending orders deleted
+DELETE: 13.10.2026 | Pending orders deleted
+DELETE: 13.10.2026 | Pending orders deleted
+Trade  17 | 13.10.2026 | 03:03 | Buy Limit | 133083280 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+Trade  18 | 13.10.2026 | 05:57 | Buy Limit | 133085218 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  19 | 13.10.2026 | 06:21 | Buy Limit | 133085712 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  20 | 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  21 | 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  22 | 13.10.2026 | 09:35 | Buy Limit | 133085766 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | 1.07411 | 1.08411
+Trade  23 | 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  24 | 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  25 | 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+Trade  26 | 13.10.2026 | 06:22 | Buy Limit | 133085766 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | 1.07411 | 1.08411
+DELETE: 13.10.2026 | 09:35 | Buy Limit | 133085766 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | Pending orders deleted
+DELETE: 13.10.2026 | 09:37 | Pending orders deleted
+DELETE: 13.10.2026 | 12:28 | Buy Limit | 133089259 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | Pending orders deleted
+============================================================
+Total trades: 26
+
+Full dump of all row texts:
+  ROW: MT5 Report History - Binary Expert
+  ROW: Date | Time | Deal | Ticket | Type | Symbol | Volume | Price | SL | TP
+  ROW: 08.10.2026 | 22:01 | Buy Limit | 133011645 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | 1.07411 | 1.08411
+  ROW: 09.10.2026 | 10:57 | Buy Limit | 133023126 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 09.10.2026 | 17:58 | Buy Limit | 133027104 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 11.10.2026 | 00:39 | Buy Limit | 133049189 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 11.10.2026 | 10:04 | Buy Limit | 133052932 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 11.10.2026 | 16:12 | Buy Limit | 133056549 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 12.10.2026 | 00:17 | Buy Limit | 133061496 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 12.10.2026 | 01:58 | Buy Limit | 133062450 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 12.10.2026 | 00:32 | Buy Limit | 133061674 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 12.10.2026 | 01:58 | Buy Limit | 133062450 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 12.10.2026 | 06:11 | Buy Limit | 133064611 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 13.10.2026 | 03:00 | Buy Limit | 133082415 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 13.10.2026 | 05:55 | Buy Limit | 133085194 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:19 | Buy Limit | 133085665 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:20 | Buy Limit | 133085689 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 09:36 | Pending orders deleted
+  ROW: 13.10.2026 | Pending orders deleted
+  ROW: 13.10.2026 | Pending orders deleted
+  ROW: 13.10.2026 | 03:03 | Buy Limit | 133083280 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413 | 1.08413
+  ROW: 13.10.2026 | 05:57 | Buy Limit | 133085218 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:21 | Buy Limit | 133085712 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 09:35 | Buy Limit | 133085766 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | 1.07411 | 1.08411
+  ROW: 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:22 | Buy Limit | 133085736 | Buy Limit | AUDNZDm | 0.03 | 1.07913 | 1.07413
+  ROW: 13.10.2026 | 06:22 | Buy Limit | 133085766 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | 1.07411 | 1.08411
+  ROW: 13.10.2026 | 09:35 | Buy Limit | 133085766 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | Pending orders deleted
+  ROW: 13.10.2026 | 09:37 | Pending orders deleted
+  ROW: 13.10.2026 | 12:28 | Buy Limit | 133089259 | Buy Limit | AUDNZDm | 0.03 | 1.07911 | Pending orders deleted

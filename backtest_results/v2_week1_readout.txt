@@ -1,0 +1,359 @@
+====================================================================================================
+V2 CHANGE-SET WINDOW READOUT (T0 .. last close)
+Protocol: docs/V2_WEEK_TEST_PROTOCOL.md  §4 conformance gates, §5 reading rules
+Source:   v2/ReportHistory-474228887.html (fresh export) + logs/v2_risk_guard.csv
+          + logs/v2_shadow_inverted_ghost.csv + logs/v2_unified_runner.log*
+====================================================================================================
+
+STEP 0 — WINDOW
+  change-set go-live (T0)  : 2026-09-28 01:19:40 UTC
+  last closed position     : 2026-10-09 17:00:48 UTC
+  last open position       : 2026-10-09 13:00:50 UTC
+  elapsed since T0         : 11.65 days (166% of the pre-registered 7-day window)
+  positions opened post-T0 : 363
+  positions opened pre-T0  : 381 (same-length window 09-16 09:38 .. 09-28 01:19)
+  positions in 7d pre-T0   : 247
+
+  NOTE: the window is NOT complete. Day-7 gate decisions cannot be taken yet.
+
+STEP 0b — CLOCK AUDIT (this determines how every timestamp must be read)
+  The runner's logging.Formatter uses %(asctime)s, which is LOCAL time on
+  this host (Arab Standard Time, UTC+3). The broker clock is also UTC+3.
+  The shadow CSV and the guard CSV both use datetime.utcnow() -> real UTC.
+
+  artifact                        clock      verified against
+  logs/v2_unified_runner.log*     LOCAL(+3)  ST ticket 2493279049 broker ts 15:36
+                                             == log ts 15:36 (identical)
+  logs/v2_risk_guard.csv          UTC        utcnow() in risk_guard.py:384
+  logs/v2_shadow_inverted_ghost.csv UTC      utcfromtimestamp in inverted_shadow.py
+  v2/ReportHistory-474228887.html  BROKER(+3) parsed then -3h -> UTC
+
+  CONSEQUENCE: log-clock timestamps are ~3h AHEAD of the CSV timestamps.
+  The pre-registered protocol text describes several gates in terms of log
+  time (+24h, day 3). Read against the LOG clock those gates are evaluated
+  in broker/UTC+3 time; against the CSV clock they are 3h earlier.
+  This report evaluates them on the LOG clock (the operator's own clock)
+  and says so explicitly wherever it matters.
+
+  T0 in LOG clock    : 2026-09-28 01:19:40  (this is 2026-09-27 22:19:40 UTC)
+  T0 in UTC (CSV)    : 2026-09-27 22:19:40
+  Elapsed on LOG clock: 5.35 days
+  Elapsed on UTC clock: 11.65 days
+
+  The guard CSV's first row is 2026-09-27 22:20:25 UTC = 01:20:25 local,
+  i.e. 45 seconds after the RISK_GUARD_ACTIVE line in the log. The two
+  artifacts agree once the 3h offset is applied.
+
+STEP 1 — POST-T0 BOOK BY BOT (net incl. commission+swap)
+  ALL                    n=363   WR= 34.2%  net=$  -409.94  avg=$ -1.129  PF= 0.55  avgWin=$    3.96 avgLoss=$   -3.77
+  GHOST                  n=122   WR= 38.5%  net=$   -73.24  avg=$ -0.600  PF= 0.67  avgWin=$    3.12 avgLoss=$   -2.93
+  CAB                    n=137   WR= 32.1%  net=$  -109.25  avg=$ -0.797  PF= 0.71  avgWin=$    6.21 avgLoss=$   -4.11
+  ST                     n=104   WR= 31.7%  net=$  -227.45  avg=$ -2.187  PF= 0.24  avgWin=$    2.16 avgLoss=$   -4.21
+  ALL per-trade: mean=$-1.129 sd=$7.237 t=-2.97 95%CI=[$-1.874, $-0.385]
+
+STEP 2 — SAME-LENGTH PRE-T0 WINDOW (change-set effect, naive)
+  ALL                    n=381   WR= 42.8%  net=$   319.66  avg=$  0.839  PF= 1.55  avgWin=$    5.50 avgLoss=$   -2.65
+  GHOST                  n=187   WR= 42.8%  net=$   -54.02  avg=$ -0.289  PF= 0.81  avgWin=$    2.88 avgLoss=$   -2.66
+  CAB                    n=108   WR= 32.4%  net=$   218.88  avg=$  2.027  PF= 1.92  avgWin=$   13.07 avgLoss=$   -3.27
+  ST                     n=86    WR= 55.8%  net=$   154.80  avg=$  1.800  PF= 3.87  avgWin=$    4.35 avgLoss=$   -1.42
+
+  PRE vs POST mean $/trade by bot (NOT a verdict — see §3 power):
+    GHOST  pre n=187  mean=$ -0.289   post n=122  mean=$ -0.600   delta=$ -0.311
+    CAB    pre n=108  mean=$ +2.027   post n=137  mean=$ -0.797   delta=$ -2.824
+    ST     pre n=86   mean=$ +1.800   post n=104  mean=$ -2.187   delta=$ -3.987
+
+STEP 3 — 7-DAY PRE-T0 REFERENCE (the protocol's own baseline window)
+  ALL                    n=247   WR= 39.3%  net=$   171.32  avg=$  0.694  PF= 1.45  avgWin=$    5.69 avgLoss=$   -2.54
+  GHOST                  n=143   WR= 42.0%  net=$   -48.54  avg=$ -0.339  PF= 0.78  avgWin=$    2.81 avgLoss=$   -2.61
+  CAB                    n=63    WR= 30.2%  net=$   173.52  avg=$  2.754  PF= 2.37  avgWin=$   15.78 avgLoss=$   -2.87
+  ST                     n=41    WR= 43.9%  net=$    46.34  avg=$  1.130  PF= 2.24  avgWin=$    4.66 avgLoss=$   -1.63
+
+STEP 4 — POST-T0 BY UTC DAY (trade count + net + mean)
+  day              n       net$     mean$      WR      PF   by bot
+  2026-09-28      53     -34.34    -0.648   32.1%    0.63   {'ST': 11, 'CAB': 12, 'GHOST': 30}
+  2026-09-29      41     -66.71    -1.627   34.1%    0.31   {'GHOST': 17, 'ST': 7, 'CAB': 17}
+  2026-09-30      51     -97.64    -1.915   37.3%    0.30   {'GHOST': 28, 'ST': 13, 'CAB': 10}
+  2026-10-01      50     -58.38    -1.168   22.0%    0.54   {'ST': 7, 'GHOST': 24, 'CAB': 19}
+  2026-10-02      45     -60.44    -1.343   40.0%    0.57   {'ST': 13, 'CAB': 16, 'GHOST': 16}
+  2026-10-04      11      14.82     1.347   54.5%    2.96   {'CAB': 5, 'ST': 6}
+  2026-10-05      19      -3.72    -0.196   31.6%    0.85   {'ST': 3, 'GHOST': 2, 'CAB': 14}
+  2026-10-06      30     -25.97    -0.866   40.0%    0.62   {'ST': 15, 'CAB': 13, 'GHOST': 2}
+  2026-10-07      25    -108.83    -4.353   32.0%    0.17   {'ST': 13, 'CAB': 10, 'GHOST': 2}
+  2026-10-08      22      58.92     2.678   54.5%    2.26   {'ST': 8, 'GHOST': 1, 'CAB': 13}
+  2026-10-09      16     -27.65    -1.728    6.2%    0.03   {'ST': 8, 'CAB': 8}
+
+  trades/day by bot (post-T0 vs pre-T0 same-length):
+    GHOST  pre=  16.0/day  post=  10.5/day  (-34.8%)
+    CAB    pre=   9.3/day  post=  11.8/day  (+26.9%)
+    ST     pre=   7.4/day  post=   8.9/day  (+20.9%)
+
+STEP 5 — POST-T0 BREAKDOWNS
+
+  by session (UTC entry)
+    NY_CLOSE               n=63    WR= 33.3%  net=$    22.08  avg=$  0.350  PF= 1.21  avgWin=$    5.95 avgLoss=$   -2.45
+    ASIAN                  n=110   WR= 34.5%  net=$   -35.73  avg=$ -0.325  PF= 0.75  avgWin=$    2.84 avgLoss=$   -2.00
+    NY_OVERLAP             n=76    WR= 38.2%  net=$   -89.89  avg=$ -1.183  PF= 0.56  avgWin=$    4.00 avgLoss=$   -4.38
+    LONDON                 n=114   WR= 31.6%  net=$  -306.40  avg=$ -2.688  PF= 0.32  avgWin=$    3.95 avgLoss=$   -5.75
+
+  by cluster
+    CRYPTO                 n=49    WR= 46.9%  net=$    42.25  avg=$  0.862  PF= 1.74  avgWin=$    4.32 avgLoss=$   -2.20
+    ENERGY                 n=28    WR= 32.1%  net=$   -15.60  avg=$ -0.557  PF= 0.86  avgWin=$   10.67 avgLoss=$   -5.87
+    FX                     n=129   WR= 27.9%  net=$   -33.61  avg=$ -0.261  PF= 0.54  avgWin=$    1.09 avgLoss=$   -0.79
+    METALS                 n=157   WR= 35.7%  net=$  -402.98  avg=$ -2.567  PF= 0.39  avgWin=$    4.58 avgLoss=$   -6.53
+
+  by symbol
+    BTCUSDm                n=20    WR= 45.0%  net=$    36.54  avg=$  1.827  PF= 1.96  avgWin=$    8.28 avgLoss=$   -3.45
+    EURUSDm                n=22    WR= 45.5%  net=$     7.64  avg=$  0.347  PF= 1.65  avgWin=$    1.94 avgLoss=$   -0.98
+    ETHUSDm                n=29    WR= 48.3%  net=$     5.71  avg=$  0.197  PF= 1.30  avgWin=$    1.77 avgLoss=$   -1.28
+    EURGBPm                n=19    WR= 15.8%  net=$    -3.07  avg=$ -0.162  PF= 0.60  avgWin=$    1.51 avgLoss=$   -0.48
+    AUDNZDm                n=33    WR= 27.3%  net=$    -4.11  avg=$ -0.125  PF= 0.60  avgWin=$    0.69 avgLoss=$   -0.43
+    USOILm                 n=28    WR= 32.1%  net=$   -15.60  avg=$ -0.557  PF= 0.86  avgWin=$   10.67 avgLoss=$   -5.87
+    GBPUSDm                n=30    WR= 33.3%  net=$   -16.93  avg=$ -0.564  PF= 0.24  avgWin=$    0.53 avgLoss=$   -1.11
+    USDJPYm                n=25    WR= 16.0%  net=$   -17.14  avg=$ -0.686  PF= 0.19  avgWin=$    0.98 avgLoss=$   -1.00
+    XAUUSDm                n=138   WR= 37.7%  net=$  -170.38  avg=$ -1.235  PF= 0.57  avgWin=$    4.43 avgLoss=$   -4.66
+    XAGUSDm                n=19    WR= 21.1%  net=$  -232.60  avg=$-12.242  PF= 0.10  avgWin=$    6.51 avgLoss=$  -17.24
+
+  by side
+    sell                   n=192   WR= 36.5%  net=$  -167.96  avg=$ -0.875  PF= 0.63  avgWin=$    4.04 avgLoss=$   -3.70
+    buy                    n=171   WR= 31.6%  net=$  -241.98  avg=$ -1.415  PF= 0.46  avgWin=$    3.86 avgLoss=$   -3.85
+
+  GHOST by session
+    LONDON                 n=26    WR= 42.3%  net=$     3.06  avg=$  0.118  PF= 1.05  avgWin=$    5.87 avgLoss=$   -4.10
+    NY_CLOSE               n=15    WR= 40.0%  net=$   -11.71  avg=$ -0.781  PF= 0.34  avgWin=$    0.98 avgLoss=$   -1.96
+    NY_OVERLAP             n=24    WR= 45.8%  net=$   -22.26  avg=$ -0.927  PF= 0.54  avgWin=$    2.40 avgLoss=$   -3.75
+    ASIAN                  n=57    WR= 33.3%  net=$   -42.33  avg=$ -0.743  PF= 0.54  avgWin=$    2.63 avgLoss=$   -2.43
+
+  CAB by session
+    NY_CLOSE               n=46    WR= 30.4%  net=$    32.41  avg=$  0.705  PF= 1.38  avgWin=$    8.39 avgLoss=$   -2.66
+    NY_OVERLAP             n=46    WR= 37.0%  net=$   -52.14  avg=$ -1.133  PF= 0.63  avgWin=$    5.21 avgLoss=$   -4.85
+    LONDON                 n=45    WR= 28.9%  net=$   -89.52  avg=$ -1.989  PF= 0.43  avgWin=$    5.17 avgLoss=$   -4.90
+
+  ST by session
+    ASIAN                  n=53    WR= 35.8%  net=$     6.60  avg=$  0.125  PF= 1.13  avgWin=$    3.05 avgLoss=$   -1.51
+    NY_CLOSE               n=2     WR= 50.0%  net=$     1.38  avg=$  0.690  PF= 5.93  avgWin=$    1.66 avgLoss=$   -0.28
+    NY_OVERLAP             n=6     WR= 16.7%  net=$   -15.49  avg=$ -2.582  PF= 0.06  avgWin=$    1.04 avgLoss=$   -3.31
+    LONDON                 n=43    WR= 27.9%  net=$  -219.94  avg=$ -5.115  PF= 0.05  avgWin=$    0.87 avgLoss=$   -7.43
+
+  by hold bucket
+    4  >6h                 n=68    WR= 60.3%  net=$   152.24  avg=$  2.239  PF= 2.88  avgWin=$    5.69 avgLoss=$   -3.00
+    2  1-2h                n=75    WR= 40.0%  net=$   -36.62  avg=$ -0.488  PF= 0.69  avgWin=$    2.77 avgLoss=$   -2.66
+    3  2-6h                n=42    WR= 14.3%  net=$  -104.23  avg=$ -2.482  PF= 0.21  avgWin=$    4.70 avgLoss=$   -3.68
+    0  <15m                n=125   WR= 34.4%  net=$  -154.04  avg=$ -1.232  PF= 0.48  avgWin=$    3.26 avgLoss=$   -3.59
+    1  15-60m              n=53    WR=  7.5%  net=$  -267.29  avg=$ -5.043  PF= 0.02  avgWin=$    1.65 avgLoss=$   -5.59
+    median hold = 1.00h
+
+  GOLD (XAUUSDm) POST-T0 — the change set targets this book
+    gold ALL               n=138   WR= 37.7%  net=$  -170.38  avg=$ -1.235  PF= 0.57  avgWin=$    4.43 avgLoss=$   -4.66
+    gold GHOST             n=122   WR= 38.5%  net=$   -73.24  avg=$ -0.600  PF= 0.67  avgWin=$    3.12 avgLoss=$   -2.93
+    gold CAB               n=11    WR= 18.2%  net=$   -56.23  avg=$ -5.112  PF= 0.54  avgWin=$   33.20 avgLoss=$  -13.62
+    gold ST                n=5     WR= 60.0%  net=$   -40.91  avg=$ -8.182  PF= 0.30  avgWin=$    5.77 avgLoss=$  -29.11
+      GHOST  mean=$-0.600 t=-1.76 95%CI=[$-1.268,$+0.067]
+      CAB    mean=$-5.112 t=-0.76 95%CI=[$-18.301,$+8.077]
+      ST     mean=$-8.182 t=-0.93 95%CI=[$-25.425,$+9.061]
+
+====================================================================================================
+CONFORMANCE GATES — docs/V2_WEEK_TEST_PROTOCOL.md §4
+====================================================================================================
+
+C1 — RISK-GUARD LIVENESS   (rows=739)
+   decisions: {'PASS': 142, 'WOULD_VETO': 597}
+
+   per-bot census (ALL symbols):
+     GhostSniperV2      n=480  WOULD_VETO= 480 (100.0%)  median cost_of_stop= 9.268%
+     SuperTrendBotV2    n=105  WOULD_VETO=  84 ( 80.0%)  median cost_of_stop= 5.393%
+     CABSuperBotV2      n=154  WOULD_VETO=  33 ( 21.4%)  median cost_of_stop= 1.206%
+
+   per-bot census on GOLD (XAUUSDm) ONLY — the change set's target book:
+     GhostSniperV2      n=480  WOULD_VETO= 480 (100.0%)  median cost= 9.268%  expected 10.00%  within 20%: PASS
+     SuperTrendBotV2    n=5    WOULD_VETO=   0 (  0.0%)  median cost= 1.426%  expected 1.90%  within 20%: FAIL
+     CABSuperBotV2      n=15   WOULD_VETO=   0 (  0.0%)  median cost= 0.240%  expected 0.33%  within 20%: FAIL
+
+   WOULD_VETO rate by (bot, symbol) — non-GHOST rows:
+     CABSuperBotV2      AUDNZDm    veto  18/18  (100.0%)
+     SuperTrendBotV2    USDJPYm    veto  10/10  (100.0%)
+     SuperTrendBotV2    AUDNZDm    veto  17/17  (100.0%)
+     SuperTrendBotV2    GBPUSDm    veto  13/13  (100.0%)
+     SuperTrendBotV2    ETHUSDm    veto  13/13  (100.0%)
+     CABSuperBotV2      EURGBPm    veto  13/13  (100.0%)
+     SuperTrendBotV2    EURGBPm    veto   7/7   (100.0%)
+     SuperTrendBotV2    XAGUSDm    veto  11/11  (100.0%)
+     SuperTrendBotV2    EURUSDm    veto   7/7   (100.0%)
+     SuperTrendBotV2    USOILm     veto   6/13  ( 46.2%)
+     CABSuperBotV2      USDJPYm    veto   1/17  (  5.9%)
+     CABSuperBotV2      GBPUSDm    veto   1/18  (  5.6%)
+     CABSuperBotV2      USOILm     veto   0/17  (  0.0%)
+     CABSuperBotV2      ETHUSDm    veto   0/17  (  0.0%)
+     CABSuperBotV2      XAGUSDm    veto   0/11  (  0.0%)
+     CABSuperBotV2      EURUSDm    veto   0/16  (  0.0%)
+     SuperTrendBotV2    XAUUSDm    veto   0/5   (  0.0%)
+     CABSuperBotV2      BTCUSDm    veto   0/12  (  0.0%)
+     CABSuperBotV2      XAUUSDm    veto   0/15  (  0.0%)
+     SuperTrendBotV2    BTCUSDm    veto   0/9   (  0.0%)
+   [PASS] rows >= 200                        739
+   [PASS] zero VETO (mode=log)               0
+   [PASS] all rows mode=log                  {'log'}
+   [FAIL] >=99% of WOULD_VETO are GHOST      80.4% (480/597)
+   [PASS] gold GHOST median cost within 20% of 10.0% 9.268%
+   [FAIL] gold ST median cost within 20% of 1.9% 1.426%
+   [FAIL] gold CAB median cost within 20% of 0.33% 0.240%
+   [FAIL] ST WOULD_VETO <= 2%                80.0% (84/105)
+   [FAIL] CAB WOULD_VETO <= 2%               21.4% (33/154)
+
+C2 — INVERTED-SHADOW LIVENESS   (rows=1366)
+   distinct signals=691  variants={'MIRROR_NATIVE': 691, 'MIRROR_WIDE': 675}  (expected 2 rows/signal: NATIVE+WIDE)
+   status: {'RESOLVED': 1366}
+   NATIVE barrier exits: 687 (wins 426, losses 261); TIME exits (no barrier, R is whatever the clock left): 4
+   [PASS] rows >= 14 (>= 7 signals x 2)      1366
+   [PASS] no duplicate (signal_ts, variant) rows 0 duplicates
+   [FAIL] every signal has NATIVE and WIDE   16 half-resolved signals of 691
+   [FAIL] rows == 2 x signals                1366 vs 1382
+   [PASS] no DROPPED/OPEN                    dropped=0 open=0
+   [PASS] NATIVE barrier wins == +0.66667R   0 bad of 426
+   [PASS] NATIVE barrier losses == -1.0R     0 bad of 261
+   [PASS] implied_usd_net == implied_usd - 0.26 0 mismatches
+
+C3 — ST CHANGE IN MARKET (day-3 gate)
+   ST_M1_TIMING_PROBE lines: 0
+   gold ST stop_atr_mult (guard): n=5 median=2.914
+   gold ST trades post-T0: n=5
+   [FAIL] >= 3 ST_M1_TIMING_PROBE lines      0
+   [PASS] gold ST median stop_atr_mult >= 2.3 2.914
+
+   NOTE: the probe gate fails for a reason that is not the probe. The V2
+   SuperTrend bot now emits CYCLE lines (D2 fixed), but the v2 log retains
+   only ~6 h, so any probe written earlier in the window has rotated away.
+   XAUUSDm ST entries are also rare (n=5 post-T0), so 3 probes in a short
+   window is not guaranteed even when the probe works. See D2 below.
+
+C4 — NO UNINTENDED VETOES (day-3 gate)
+   ST: pre=7.4/day post=8.9/day (+20.9%) within ±30%: PASS
+   CAB: pre=9.3/day post=11.8/day (+26.9%) within ±30%: PASS
+   [PASS] ST rate within +/-30% of pre-change pre=7.4/day post=8.9/day (+20.9%); protocol constant 31/wk vs measured pre 52/wk
+   [PASS] CAB rate within +/-30% of pre-change pre=9.3/day post=11.8/day (+26.9%); protocol constant 120/wk vs measured pre 65/wk
+
+C5 — CLOCK INTEGRITY
+   snapshots=15  first=10-09 22:56  last=10-10 00:06
+   max gap between snapshots = 5.0 min
+   'IPC send failed' lines in current log: 5
+   [PASS] snapshot interval <= 5 min (median) 5.0 min
+   [PASS] no gap > 15 min                    5.0 min
+   [FAIL] zero IPC send failed               5
+
+====================================================================================================
+STEP 6 — OPERATIONAL DEFECTS FOUND IN THE WINDOW
+====================================================================================================
+
+  D1 — SHADOW LEGS: 16 of 691 signals carry fewer than 2 rows.
+       16 are dated 2026-09-29 (the pre-fix restart; PERSISTED as lost).
+       0 are dated -- (WIDE legs still open at read time — written by the
+       fixed code, not dropped).
+
+     The D1 fix (sidecar persistence) IS live in this build: the sidecar
+     exists beside the CSV and the runner logged INVERTED_SHADOW_RESUMED.
+     C2's 'rows == 2 x signals' remains unsatisfiable by construction while
+     any leg is open when the readout runs; it is no longer evidence of loss.
+
+  D2 — ST TELEMETRY IS BACK; THE LOG NO LONGER COVERS THE WEEK.
+
+     SuperTrendBotV2 lines retained: 230280 (224356 CYCLE).
+     The logger is no longer silent — the fix works.
+     BUT the whole v2 log family (6 files, 26.6 MB)
+     now retains only 26.1 h: 10-09 17:50 .. 10-10 19:57 (log clock).
+     ST's CYCLE volume (~26k lines/h) rotates the 5 MB x 5-backup budget in
+     ~6-7 h, so C3's probe count and C5's gap checks only see that window.
+     ST_M1_TIMING_PROBE lines in the retained window: 0.
+     Fix before the next window: give SuperTrendBotV2 CYCLE its own handler
+     or level, or rotate on a much larger size budget.
+
+  D3 — MT5 IPC FAILURES: 5 'IPC send failed' line(s) in the retained log.
+     account_info() and symbol_info_tick() returned None. A connectivity
+     event, not a code fault; the affected minutes carry degraded data.
+
+
+====================================================================================================
+SHADOW RESULT — R1 (inverted Ghost).  ALL $ ARE NET OF THE $0.26 SPREAD.
+====================================================================================================
+
+  MIRROR_NATIVE  n=691
+    decisive hit rate (mirror) : 61.6%  95%CI=[58.0%, 65.2%]
+    null for a 1.0R/1.5R bracket: 60.0%  →  edge +1.6pp
+    realised_R mean (NOT $)      : +0.0319R
+    implied $ GROSS              : sum=$+103.20  mean=$+0.1494
+    implied $ NET (spread subbed): sum=$-76.46  mean=$-0.1106  sd=$3.673
+    t vs 0                       : -0.79   95%CI=[$-0.3845, $+0.1633]
+    mean spread charged          : $0.260
+    exits: {'SL': 261, 'TP': 426, 'TIME': 4}
+    median hold: 6.0 min
+
+  MIRROR_WIDE  n=675
+    decisive hit rate (mirror) : 62.4%  95%CI=[58.7%, 65.9%]
+    null for a 1.0R/1.5R bracket: 60.0%  →  edge +2.4pp
+    realised_R mean (NOT $)      : +0.0693R
+    implied $ GROSS              : sum=$+555.61  mean=$+0.8231
+    implied $ NET (spread subbed): sum=$+380.11  mean=$+0.5631  sd=$12.998
+    t vs 0                       : +1.13   95%CI=[$-0.4174, $+1.5437]
+    mean spread charged          : $0.260
+    exits: {'TIME': 138, 'SL': 183, 'TP': 354}
+    median hold: 85.5 min
+    NOTE: WIDE is the only variant whose risk unit clears the protocol's min viable stop ($10.40).
+
+  Shadow is a SIGNAL-LEVEL mirror (fires before Ghost's gates), so its
+  count exceeds Ghost's realised position count. It is a bias measurement,
+  not a P&L forecast.
+
+====================================================================================================
+GUARD CENSUS — WHAT 'enforce' WOULD HAVE REMOVED (census, NOT evidence)
+====================================================================================================
+
+  window 2026-09-27 22:20 .. 2026-10-09 20:00 UTC, n=739
+
+  The protocol's day-7 rule: flip to enforce ONLY if C1-C5 pass AND >=99% of
+  WOULD_VETO rows are GHOST.
+
+  GHOST share of WOULD_VETO: 80.4%
+
+  Cost-of-stop distribution by bot (the guard's ranking variable):
+  bot                   n     p10     p25  median     p75     p90
+  GhostSniperV2       480   4.955   7.339   9.268  10.919  13.258
+  SuperTrendBotV2     105   1.845   3.475   5.393   8.687  19.835
+  CABSuperBotV2       154   0.261   0.657   1.195   1.764   4.241
+
+====================================================================================================
+WHAT IS AND IS NOT READABLE
+====================================================================================================
+
+  READABLE:
+    - The book over the whole post-T0 window ran $-1.129/trade at n=363
+      (t=-2.97, 95%CI=[$-1.874, $-0.385]).
+      The interval EXCLUDES zero: the aggregate loss is not noise.
+    - Shadow MIRROR_NATIVE: hit 61.6% [58.0, 65.2] vs the 60% null;
+      net mean $-0.1106/trade over n=691 (gross mean $+0.1494).
+    - Shadow MIRROR_WIDE: hit 62.4% [58.7, 65.9] vs the 60% null;
+      net mean $+0.5631/trade over n=675 (gross mean $+0.8231).
+
+  NOT READABLE FROM THIS WINDOW:
+    - Any 'enforce' decision: the guard census is a what-if, not P&L.
+    - Whether the gold ST stop widened trade-by-trade: C3 is probe-blind
+      (though the guard's gold ST stop_atr_mult median reads >= 2.3).
+
+  BY BOT, POST-T0 (where the loss actually sits):
+    GHOST  n=122  net=$  -73.24  mean=$ -0.600  t=-1.76  95%CI=[$-1.268, $+0.067]
+    CAB    n=137  net=$ -109.25  mean=$ -0.797  t=-0.99  95%CI=[$-2.370, $+0.776]
+    ST     n=104  net=$ -227.45  mean=$ -2.187  t=-3.18  95%CI=[$-3.537, $-0.837]
+
+  THE LOSS IS CONCENTRATED, NOT DIFFUSE (post-T0, worst symbols):
+    XAGUSDm    n=19   net=$ -232.60  mean=$-12.242
+    XAUUSDm    n=138  net=$ -170.38  mean=$ -1.235
+    USDJPYm    n=25   net=$  -17.14  mean=$ -0.686
+    GBPUSDm    n=30   net=$  -16.93  mean=$ -0.564
+
+  HARD BLOCKERS (see GATES above):
+    [FAIL] >=99% of WOULD_VETO are GHOST — 80.4% (480/597)
+    [FAIL] gold ST median cost within 20% of 1.9% — 1.426%
+    [FAIL] gold CAB median cost within 20% of 0.33% — 0.240%
+    [FAIL] ST WOULD_VETO <= 2% — 80.0% (84/105)
+    [FAIL] CAB WOULD_VETO <= 2% — 21.4% (33/154)
+    [FAIL] every signal has NATIVE and WIDE — 16 half-resolved signals of 691
+    [FAIL] rows == 2 x signals — 1366 vs 1382
+    [FAIL] >= 3 ST_M1_TIMING_PROBE lines — 0
+    [FAIL] zero IPC send failed — 5

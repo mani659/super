@@ -1,0 +1,134 @@
+========================================================================================================
+V2 (account 474228887) — LAST WEEK 2026-10-19 00:00 .. 2026-10-23 23:59:59 UTC
+Source: v2/ReportHistory-474228887.html (true UTC). net $ = profit + commission + swap.
+========================================================================================================
+
+report span 2026-07-28 20:37:25 .. 2026-10-23 20:58:09 | closed positions all-time 3844
+last week closes: 142   prior week (Oct 12-16): 128
+bot mix this week: {'CAB': 77, 'ST': 59, 'GHOST_CACHE': 6}
+
+--- 1. WEEK HEADLINE vs PRIOR WEEK ---
+window       n     net $     mean $/tr WR%     PF     t        95% CI on mean
+last week    142   -151.53   -1.067    25.4    0.47   -2.49    [-1.91, -0.23]
+prior week   128   81.48     0.637     38.3    1.35   0.83     [-0.87, +2.14]
+
+By bot:
+bot          n     net $     mean $/tr WR%     PF     t        95% CI on mean
+CAB          77    -130.65   -1.697    19.5    0.30   -2.74    [-2.91, -0.48]
+ST           59    -15.63    -0.265    30.5    0.82   -0.43    [-1.46, +0.93]
+GHOST_CACHE  6     -5.25     -0.875    50.0    0.44   -0.73    [-3.21, +1.46]
+CAB (prev)   59    123.16    2.087     42.4    2.11   1.38     [-0.88, +5.06]
+ST (prev)    62    -37.22    -0.600    33.9    0.67   -0.99    [-1.79, +0.59]
+GHOST_CACHE (prev) 7     -4.46     -0.637    42.9    0.38   -1.05    [-1.82, +0.55]
+
+--- 2. EXIT MIX THIS WEEK ---
+bot            exit                 n     net $     mean $/tr WR%    
+CAB            runner_market_close  52    -115.70   -2.225    15.4   
+ST             DECAYING_TIMEOUT     34    37.47     1.102     50.0   
+CAB            CAB_REVERSAL         23    -29.48    -1.282    21.7   
+ST             broker_SL            23    -52.88    -2.299    0.0    
+GHOST_CACHE    broker_SL            5     -9.31     -1.862    40.0   
+CAB            broker_SL            2     14.53     7.265     100.0  
+ST             ST_LINE_FLIPPED      2     -0.22     -0.110    50.0   
+GHOST_CACHE    GRID_TP|R+1.18       1     4.06      4.060     100.0  
+
+--- 3. BY SYMBOL ---
+symbol     n     net $     mean $/tr WR%     | bot split (n / net)
+AUDNZDm    15    -5.27     -0.351    13.3    | CAB 9/-4.21, ST 6/-1.06
+BTCUSDm    11    16.59     1.508     54.5    | CAB 5/+12.20, ST 6/+4.39
+ETHUSDm    22    10.58     0.481     27.3    | CAB 7/+9.70, ST 15/+0.88
+EURGBPm    9     -4.43     -0.492    11.1    | CAB 8/-4.00, ST 1/-0.43
+EURUSDm    15    -11.30    -0.753    20.0    | CAB 11/-8.80, ST 4/-2.50
+GBPUSDm    14    -9.02     -0.644    21.4    | CAB 11/-10.59, ST 3/+1.57
+USDJPYm    9     -0.90     -0.100    11.1    | CAB 6/+0.62, ST 3/-1.52
+USOILm     22    -16.96    -0.771    36.4    | CAB 10/-24.78, ST 12/+7.82
+XAGUSDm    11    -52.40    -4.764    18.2    | CAB 5/-57.70, ST 6/+5.30
+XAUUSDm    14    -78.42    -5.601    28.6    | CAB 5/-43.09, ST 3/-30.08, GHOST_CACHE 6/-5.25
+
+--- 4. HOLD-TIME BUCKETS (this week) ---
+hold         n     net $     mean $/tr WR%    
+0-15m        19    -11.05    -0.582    21.1   
+15-60m       27    -78.56    -2.910    0.0    
+1-2h         39    -18.07    -0.463    35.9   
+2-6h         27    -64.04    -2.372    14.8   
+6h+          30    20.19     0.673     46.7   
+             median hold 1.21 h | mean 6.03 h
+
+--- 5. ENTRY-HOUR / SESSION SHAPE ---
+session      n     net $     mean $/tr WR%    
+ASIAN        17    9.26      0.545     35.3   
+LONDON       12    -19.07    -1.589    41.7   
+OVERLAP      54    -65.55    -1.214    22.2   
+NY           59    -76.17    -1.291    22.0   
+
+--- 6. DIRECTION ---
+  BUY   n=91   net=-132.00 mean=-1.451 WR=26.4%
+  SELL  n=51   net=-19.53 mean=-0.383 WR=23.5%
+
+--- 7. RUNNER-SIDE LEDGER (v2_exit_ledger.csv) CROSS-CHECK ---
+ledger rows in week: 68  (report closes in week: 142)
+by bot: {'CABSuperBotV2': 3, 'SuperTrendBotV2': 59, 'GhostSniperBotV2': 6}
+by exit: {'BROKER_SL': 32, 'BROKER_TP': 19, 'BROKER_BE_SCRATCH': 16, 'GRID_TP|R+1.18': 1}
+sum Realized_R = -6.09R   sum Realized_USD = -10.02$   -> R is NOT additive (risk spans per trade)
+per-trade risk $: min 0.59 | median 2.89 | max 23.17
+  CABSuperBotV2      n=3    sum=   +10.86 mean= +3.620
+  SuperTrendBotV2    n=59   sum=   -15.63 mean= -0.265
+  GhostSniperBotV2   n=6    sum=    -5.25 mean= -0.875
+report closes with NO exit-ledger row: 75 of 142
+  by bot: {'CAB': 75}
+
+--- 8. ENTRY LEDGER (v2_trade_ledger.jsonl) ---
+entries all-time: 274
+entries this week: 136  by system: {'SuperTrendBotV2': 59, 'GhostSniperBotV2': 6, 'CABSuperBotV2': 71}
+setup types this week: {'ST_CLUSTER': 59, 'CACHE': 6, 'H4_INVERSION': 71}
+regimes this week: {'TRENDING_UP': 48, 'RANGING': 51, 'TRENDING_DOWN': 37}
+conviction: median 50.0 | layer_depth: {0: 59, 2: 6, 1: 71}
+
+--- 9. RISK GUARD CENSUS (this week) ---
+rows 141 | span in week 2026-10-19 00:59:47 .. 2026-10-23 20:00:47
+mode: {'log': 141} | decision: {'PASS': 71, 'WOULD_VETO': 70} | VETO rows: 0 (log mode must block nothing)
+WOULD_VETO by bot:
+  SuperTrendBotV2    46/59  (78%)
+  CABSuperBotV2      18/76  (24%)
+  GhostSniperBotV2   6/6  (100%)
+cost_pct_of_stop median by bot (column is ALREADY in percent units):
+  CABSuperBotV2      1.51%  (n=76, max 6.2%)
+  GhostSniperBotV2   7.22%  (n=6, max 11.8%)
+  SuperTrendBotV2    4.36%  (n=59, max 21.7%)
+
+--- 10. INVERTED-GHOST SHADOW (this week + all-time) ---
+this week: 530 rows = 265 signals x 2 variants
+  MIRROR_NATIVE  n=265   hit rate 57.4%  95% CI [51.4%, 63.3%]  sum net $-110.72  mean $-0.418
+  MIRROR_WIDE    n=265   hit rate 41.1%  95% CI [35.2%, 47.1%]  sum net $-1084.85  mean $-4.094
+all-time: 2516 rows = 1258 signals x 2 variants
+  MIRROR_NATIVE  n=1266  hit rate 61.8%  95% CI [59.1%, 64.4%]  sum net $-170.82  mean $-0.135
+  MIRROR_WIDE    n=1250  hit rate 54.2%  95% CI [51.5%, 57.0%]  sum net $-1119.11  mean $-0.895
+geometry check (all-time NATIVE wins/losses):
+  top win R values: [(0.66667, 782)]
+  top loss R values: [(-1.0, 480), (-0.49892, 1), (-0.25465, 1)]
+
+--- 11. SESSION LOG (runner events this week) ---
+top actions: [('EQUITY_HEARTBEAT', 7051)]
+error actions: none (total 0 = clean)
+
+--- 12. WEEK-OVER-WEEK TREND (ISO weeks) ---
+week     n     net $      mean $/tr  WR%     | bot split (n/net)
+W38      252   55.04      0.218      42.1    | CAB 81/-58, ST 80/+126, GHOST_CACHE 4/-2, GHOST_REV 87/-10
+W39      251   52.07      0.207      40.6    | CAB 60/+35, ST 44/+58, GHOST_CACHE 2/-2, GHOST_REV 145/-40
+W40      253   -174.19    -0.688     32.8    | CAB 84/-27, ST 54/-75, GHOST_CACHE 3/+2, GHOST_REV 112/-74
+W41      132   -100.96    -0.765     36.4    | CAB 74/+52, ST 51/-152, GHOST_CACHE 7/-0
+W42      130   75.99      0.585      37.7    | CAB 61/+118, ST 62/-37, GHOST_CACHE 7/-4
+W43      142   -151.53    -1.067     25.4    | CAB 77/-131, ST 59/-16, GHOST_CACHE 6/-5
+
+--- 13. POST-T0 BOOK (change set live 2026-09-28 01:19:40 UTC -> 2026-10-23) ---
+post-T0      651   -405.80   -0.623    32.7    0.72   -1.91    [-1.26, +0.02]
+  CAB        290   -43.08    -0.149    30.0    0.94   -0.23    [-1.42, +1.12]
+  ST         226   -279.77   -1.238    32.3    0.44   -3.13    [-2.01, -0.46]
+  GHOST_CACHE 23    -8.56     -0.372    52.2    0.60   -0.86    [-1.22, +0.48]
+  GHOST_REV  112   -74.39    -0.664    36.6    0.65   -1.81    [-1.38, +0.05]
+7d pre-T0    253   113.18    0.447     40.7    1.30   1.04     [-0.40, +1.29]
+
+--- 14. CAB CLOSE-TIMING (this week) ---
+close hour histogram (UTC): {0: 17, 4: 6, 8: 6, 12: 11, 13: 3, 15: 1, 16: 11, 17: 3, 20: 17, 21: 2}
+CAB hold hours: median 4.00 | mean 10.38
+CAB by symbol: {'EURGBPm': (8, -4.0), 'ETHUSDm': (7, 9.7), 'EURUSDm': (11, -8.8), 'AUDNZDm': (9, -4.21), 'USDJPYm': (6, 0.62), 'XAGUSDm': (5, -57.7), 'GBPUSDm': (11, -10.59), 'XAUUSDm': (5, -43.09), 'BTCUSDm': (5, 12.2), 'USOILm': (10, -24.78)}

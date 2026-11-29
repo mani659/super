@@ -114,6 +114,9 @@ class KnowledgeRegister:
             # Initialize internal Data Stores first
             self._market_states: Dict[Tuple[str, str], MarketStateSnapshot] = {}
             self._theses: Dict[int, TradeThesis] = {}
+            # W12-T2: per-ticket consecutive-absence counters for reconcile().
+            # Absence must persist across calls before a thesis is dropped.
+            self._reconcile_absent: Dict[int, int] = {}
             self._invalidations: Dict[Tuple[str, int], InvalidationEvent] = {}
             self._correlation_buckets: Dict[str, List[str]] = {
                 "GOLD_SILVER": ["XAUUSD", "XAUUSDm", "XAGUSD", "XAGUSDm"],
@@ -209,6 +212,144 @@ class KnowledgeRegister:
         with self._lock:
             if ticket in self._theses:
                 del self._theses[ticket]
+
+    def reconcile(self, live_tickets, magics, now=None, grace_s=180,
+                  confirm_cycles=2, max_removals=5, confirm_cycles_empty=5):
+        """
+        W12-T2: drop theses whose broker positions are gone without an
+        unregister call (the W11 Ghost blackout pattern: a broker-closed
+        position leaves its thesis behind and the F6 gate blocks
+        indefinitely on a phantom).
+
+        Conservative by construction — a removal requires ALL of:
+          1. not a virtual (shadow) thesis,
+          2. older than grace_s (fill-time race on fresh entries),
+          3. magic in the managed set,
+          4. absent from live_tickets on `confirm_cycles` CONSECUTIVE
+             calls (a per-ticket counter, reset whenever seen live).
+
+        A1 (empty reads): an empty live_tickets set is ALSO the IPC-failure
+        shape, so when the read is empty AND any managed thesis exists,
+        confirm_cycles_empty (default 5) replaces confirm_cycles. A
+        populated read keeps confirm_cycles=2.
+
+        Mass-absence backstop: if more than max_removals would be removed
+        in one call (the IPC-blip signature — positions_get failing looks
+        exactly like "everything closed"), remove NOTHING, log CRITICAL,
+        and reset all absence counters.
+
+        A2: keys in the absence map that no longer exist in _theses are
+        pruned at the start of every call (inside the lock), so dead
+        counters can never accumulate or resurrect.
+
+        T6 (two-channel SYNC): every completed scan records a snapshot
+        on the singleton — {"removed": set, "absent": {ticket: count},
+        "ts": epoch} — so the GhostWatcher KR-cleanup loop can import it
+        and unregister ONLY when staleness is confirmed by BOTH channels
+        (heartbeat IPC read missing it on >=2 passes AND the watcher's
+        own read missing it now). Mass-abort and error paths record an
+        empty snapshot (never authorizing), never a stale one.
+
+        All state changes happen under self._lock. Never raises:
+        on any internal error, removes nothing and returns [].
+        Returns the list of removed ticket numbers.
+        """
+        removed = []
+        try:
+            now = float(now) if now is not None else time.time()
+            live = set(live_tickets or set())
+            need = max(int(confirm_cycles), 1)
+            need_empty = max(int(confirm_cycles_empty), 1)
+            with self._lock:
+                absent = getattr(self, "_reconcile_absent", None)
+                if absent is None:
+                    absent = {}
+                    self._reconcile_absent = absent
+                # A2: prune counters for tickets no longer tracked.
+                for _t in [t for t in absent if t not in self._theses]:
+                    del absent[_t]
+                # A1: empty reads need deeper confirmation while anything
+                # managed is still on the books.
+                _managed_exists = False
+                if not live:
+                    for _th in self._theses.values():
+                        try:
+                            if (not getattr(_th, "is_virtual", False)
+                                    and getattr(_th, "magic", None) in magics):
+                                _managed_exists = True
+                                break
+                        except Exception:
+                            continue
+                threshold = need_empty if (not live and _managed_exists) else need
+                candidates = []
+                for ticket, th in list(self._theses.items()):
+                    try:
+                        if getattr(th, "is_virtual", False):
+                            continue
+                        if getattr(th, "magic", None) not in magics:
+                            continue
+                        try:
+                            ft = float(getattr(th, "fill_time", 0.0) or 0.0)
+                        except (TypeError, ValueError):
+                            ft = 0.0
+                        if ft > 0 and (now - ft) < grace_s:
+                            absent.pop(ticket, None)
+                            continue
+                        if ticket in live:
+                            absent.pop(ticket, None)
+                            continue
+                        n = absent.get(ticket, 0) + 1
+                        if n >= threshold:
+                            candidates.append(ticket)
+                        else:
+                            absent[ticket] = n
+                    except Exception:
+                        continue
+                if len(candidates) > max_removals:
+                    logger.critical(
+                        f"KR_RECONCILE_MASS_ABSENT | would_remove={len(candidates)} "
+                        f"> max={max_removals} — removing NONE (likely feed "
+                        f"blip, not mass close)"
+                    )
+                    absent.clear()
+                    # T6: mass-abort records an EMPTY snapshot (authorizes
+                    # nothing) with a fresh ts — a blip must never leave a
+                    # stale authorizing snapshot behind.
+                    self._last_reconciled = {
+                        "removed": set(), "absent": {}, "ts": now,
+                    }
+                    return []
+                for ticket in candidates:
+                    th = self._theses.pop(ticket, None)
+                    absent.pop(ticket, None)
+                    if th is None:
+                        continue
+                    removed.append(ticket)
+                    try:
+                        age_h = (now - float(getattr(th, "fill_time", 0.0) or 0.0)) / 3600.0
+                    except (TypeError, ValueError):
+                        age_h = -1.0
+                    logger.warning(
+                        f"KR_RECONCILE_STALE_THESIS "
+                        f"ticket={ticket} "
+                        f"symbol={getattr(th, 'symbol', '?')} "
+                        f"bot={getattr(th, 'bot_id', '?')} "
+                        f"magic={getattr(th, 'magic', '?')} "
+                        f"age_h={age_h:.2f}"
+                    )
+                # T6: record the snapshot for the watcher two-channel rule.
+                # absent maps ticket -> consecutive-miss count (channel 1);
+                # removed tickets are already unregistered, so the watcher
+                # authorizes on absent-count, not on removed-membership.
+                self._last_reconciled = {
+                    "removed": set(removed),
+                    "absent": {t: int(absent.get(t, 0)) for t in absent},
+                    "ts": now,
+                }
+            return removed
+        except Exception as e:
+            logger.error(f"KR reconcile failed: {e}")
+            return []
 
     # -------------------------------------------------------------------
     # LAYER 2: Thesis Invalidation Bus

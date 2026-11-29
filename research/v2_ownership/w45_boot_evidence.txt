@@ -1,0 +1,44 @@
+# W45 boot evidence — captured 2026-11-01 13:17 UTC (wall 16:17)
+# runner pid 21708, account 474228887
+
+2026-11-01 13:16:22 [V2Runner] INFO | CONFIG | v2=C:\Users\ABRAR\Desktop\MT5Bot\Super\config\v2_config.json | detached_from_v1=True
+2026-11-01 13:16:27 [MT5Gateway] INFO | MT5Gateway.initialize() OK | path=C:\Program Files\MetaTrader 5 EXNESS - Copy (3)\terminal64.exe
+2026-11-01 13:16:27 [MT5Gateway] INFO | MT5Gateway.login() OK | account=474228887 server=Exness-MT5Trial15
+2026-11-01 13:16:27 [V2Runner] WARNING | V2 CONNECTED | Account=474228887 Balance=3616.06 Server=Exness-MT5Trial15
+2026-11-01 13:16:27 [FailoverHeartbeat] INFO | FailoverHeartbeat started writing to C:\Users\ABRAR\AppData\Roaming\MetaQuotes\Terminal\Common\Files\v2_heartbeat.txt
+2026-11-01 13:16:27 [KnowledgeRegister] INFO | Loaded 8 active theses from disk.
+2026-11-01 13:16:27 [V2Runner] INFO | RISK_GUARD_ACTIVE | mode=log | max_cost_fraction=2.50% | min_stop_distance=0.0 | min_stop_atr_mult=0.0 | max_risk_per_trade=1.0% | max_symbol_risk=1.5%
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | XAUUSDm | risk_pct=1.0 | sl_mult=2.5 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=True
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | BTCUSDm | risk_pct=0.5 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | ETHUSDm | risk_pct=0.5 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | USOILm | risk_pct=1.0 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | EURUSDm | risk_pct=1.0 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | GBPUSDm | risk_pct=1.0 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | USDJPYm | risk_pct=1.0 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | EURGBPm | risk_pct=1.0 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | AUDNZDm | risk_pct=1.0 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [V2Runner] INFO | ST_CONFIG_EFFECTIVE | XAGUSDm | risk_pct=1.0 | sl_mult=2.0 | tp_mult=5.0 | decay_tol=1 | time_stop_h=0.0 | m1_probe=False
+2026-11-01 13:16:27 [InvertedShadow] INFO | INVERTED_SHADOW_RESUMED | legs=0 | signals=1213 resolved=2426 dropped=0 skipped=0
+2026-11-01 13:16:27 [V2Runner] INFO | INVERTED_SHADOW_ACTIVE | enabled=True | wide_mult=4.0 | min_stop_distance=10.4 | max_hold_minutes=240.0
+2026-11-01 13:16:27 [V2Runner] INFO | PRESSURE_METER_KPI_WRITER_ACTIVE | file=v2\meter_signals_week12-press.csv | calibration=TV_SURGE_MULT=1.4;TV_DEPLETED_MULT=0.6;HOLD_MAX_SECONDS=240;HOLD_ENABLED=True;METER_ALLOW_BLOCK_BOTS=GhostSniperBotV2;METER_ALLOW_MOVE_BOTS=GhostSniperBotV2;CONVICTION_RELEASE_MIN=50;SPREAD_SURGE_PENALTY_PIP=0.5;METER_READ_TF=M15;METER_ATR_PCT_RELEASE_MIN=30;METER_BODY_PCT_RELEASE_MIN=35 | regime_routing_table=CABSuperBotV2:[];GhostSniperBotV2:[];SuperTrendBotV2:[]
+2026-11-01 13:16:27 [V2Runner] INFO | DEPLOY_PROVENANCE | pid=21708 | supertrend=C:\Users\ABRAR\Desktop\MT5Bot\Super\v2\bots\supertrend_bot.py@2026-10-24 14:44 | ghost=C:\Users\ABRAR\Desktop\MT5Bot\Super\v2\bots\ghost_bot.py@2026-10-24 14:44
+2026-11-01 13:16:27 [V2Runner] INFO | All modules initialized. Entering deterministic tick loop.
+2026-11-01 13:16:33 [SuperTrendBotV2] INFO | CYCLE | price=3875.70300 | ATR=12.09464 | factor=3.50 | Regime=TRENDING
+
+## ST entry blocks (expect one per symbol, then repeat per cycle)
+2026-11-01 13:16:33 [SuperTrendBotV2] INFO | ENTRY BLOCKED | XAUUSDm | supertrend_enabled=false
+2026-11-01 13:16:38 [SuperTrendBotV2] INFO | ENTRY BLOCKED | BTCUSDm | supertrend_enabled=false
+2026-11-01 13:16:43 [SuperTrendBotV2] INFO | ENTRY BLOCKED | ETHUSDm | supertrend_enabled=false
+2026-11-01 13:16:48 [SuperTrendBotV2] INFO | ENTRY BLOCKED | USOILm | supertrend_enabled=false
+2026-11-01 13:16:52 [SuperTrendBotV2] INFO | ENTRY BLOCKED | EURUSDm | supertrend_enabled=false
+2026-11-01 13:16:57 [SuperTrendBotV2] INFO | ENTRY BLOCKED | GBPUSDm | supertrend_enabled=false
+2026-11-01 13:17:02 [SuperTrendBotV2] INFO | ENTRY BLOCKED | USDJPYm | supertrend_enabled=false
+2026-11-01 13:17:07 [SuperTrendBotV2] INFO | ENTRY BLOCKED | EURGBPm | supertrend_enabled=false
+2026-11-01 13:17:12 [SuperTrendBotV2] INFO | ENTRY BLOCKED | AUDNZDm | supertrend_enabled=false
+2026-11-01 13:17:17 [SuperTrendBotV2] INFO | ENTRY BLOCKED | XAGUSDm | supertrend_enabled=false
+2026-11-01 13:17:18 [SuperTrendBotV2] INFO | ENTRY BLOCKED | XAUUSDm | supertrend_enabled=false
+2026-11-01 13:17:18 [SuperTrendBotV2] INFO | ENTRY BLOCKED | BTCUSDm | supertrend_enabled=false
+
+## counts
+errors/critical/exception since boot: 0
+ST entry blocks: 350

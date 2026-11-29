@@ -125,6 +125,10 @@ SERVER             = os.environ.get("MT5_SERVER") or _cfg.get("server") or "Exne
 MAGIC_SCALP        = 201
 MAGIC_REVERSAL     = 202
 
+# W12-T2: last GHOST_ARM_BLOCKED_ST_LONG log epoch per blocking ticket
+# (standalone mirror of unified_runner's rate limit: one line per 60s).
+_F6_LOG_LAST: dict = {}
+
 SPREAD_MAX         = 1.5
 COOLDOWN_SECONDS   = 45
 DATA_LOG_FILE      = "sniper_v51_live_audit.csv"
@@ -603,9 +607,88 @@ def _get_m15_liquidity_target(current_price: float,
     except Exception:
         return 0.0
 
+GHOST_SHADOW_CSV = "logs/ghost_shadow_fills.csv"
+GHOST_SHADOW_HEADER = [
+    "ts_utc", "side", "price", "sl_raw", "sl_guarded", "tp_2R",
+    "tp_1p5R", "atr", "spread", "session", "regime", "conviction",
+    "adx", "gate_202", "liq_class", "liq_gap_atr", "m15_target",
+]
+_last_shadow_csv_err = 0.0
+
+
+def _write_ghost_shadow_fill(row: dict):
+    """Append one shadow-fill outcome row (W12-T3, standalone mirror of
+    unified_runner's helper). Header-once. All failures swallowed —
+    file errors log at DEBUG at most once per minute."""
+    global _last_shadow_csv_err
+    try:
+        need_header = (not os.path.isfile(GHOST_SHADOW_CSV)
+                       or os.path.getsize(GHOST_SHADOW_CSV) == 0)
+        os.makedirs("logs", exist_ok=True)
+        with open(GHOST_SHADOW_CSV, "a", newline="",
+                  encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=GHOST_SHADOW_HEADER,
+                               extrasaction="ignore")
+            if need_header:
+                w.writeheader()
+            w.writerow(row)
+    except Exception as e:
+        now = time.time()
+        if now - _last_shadow_csv_err > 60:
+            _last_shadow_csv_err = now
+            logger.debug(f"shadow fill CSV write failed: {e}")
+
+
 # ─────────────────────────────────────────────
 #  EXECUTION ENGINE
 # ─────────────────────────────────────────────
+def _shadow_geometry(order_type, price, sl_raw, sym_info, atr):
+    """
+    W12-T3: pure replication of send_order's SL stops-level guard, 2R OOB
+    TP and 1.5R TP arithmetic for shadow-fill outcome logging. Sends
+    nothing and reads nothing live — every input is passed in.
+    Returns dict(sl_guarded, tp_2R, tp_1p5R, risk) or None on bad input.
+
+    Mirrors send_order exactly: SL guard (gh-slguard: stops_level +
+    20% headroom, widen-only), TP guard skipped at tp=0.0, OOB block
+    (HARD_FAILSAFE_TP_R=2.0 with stops-level floor, round 3). The 1.5R
+    leg mirrors the OOB shape (price +/- risk*1.5, round 3) — the live
+    watcher-side _set_leg_tp may apply its own handling; the offline
+    resolver documents this assumption.
+    """
+    try:
+        is_buy = (order_type == mt5.ORDER_TYPE_BUY)
+        price  = float(price)
+        sl     = float(sl_raw)
+        point  = float(sym_info.point)
+        stops_level = float(sym_info.trade_stops_level) * point
+        if not (point > 0 and stops_level >= 0):
+            return None
+        buf = max(point * 25, stops_level * 0.20)
+        if is_buy:
+            if sl > price - stops_level:
+                sl = price - stops_level - buf
+        else:
+            if sl < price + stops_level:
+                sl = price + stops_level + buf
+        risk = abs(price - sl)
+        if risk <= 0:
+            return None
+        if is_buy:
+            tp_2r = price + risk * HARD_FAILSAFE_TP_R
+            if tp_2r < price + stops_level + buf:
+                tp_2r = price + stops_level + buf
+            tp_1p5 = price + risk * 1.5
+        else:
+            tp_2r = price - risk * HARD_FAILSAFE_TP_R
+            if tp_2r > price - stops_level - buf:
+                tp_2r = price - stops_level - buf
+            tp_1p5 = price - risk * 1.5
+        return {"sl_guarded": round(sl, 3), "tp_2R": round(tp_2r, 3),
+                "tp_1p5R": round(tp_1p5, 3), "risk": round(risk, 5)}
+    except Exception:
+        return None
+
 def send_order(order_type, sl, tp, magic, comment,
                atr, probe_direction, leg_type, brain_state, gates, is_shadow=False):
     """
@@ -985,24 +1068,43 @@ def run_hunter():
 
                     # F6 Cross-bot gate: block UP_PROBE when ST holds confirmed LONG
                     st_long_active = False
+                    st_long_ticket = None
+                    st_long_age_s = 0.0
                     try:
                         from core.knowledge_register import KnowledgeRegister
                         kr = KnowledgeRegister()
-                        for thesis in kr._theses.values():
+                        # list() copy: see unified_runner F6 block (W12
+                        # review finding 1) — reconcile() can pop mid-loop.
+                        for _tkt, thesis in list(kr._theses.items()):
                             if (thesis.symbol == "XAUUSDm" and 
                                 thesis.bot_id in ("SuperTrend", "ST") and
                                 thesis.direction == 1):
                                 st_long_active = True
+                                st_long_ticket = _tkt
+                                try:
+                                    _ft = float(getattr(thesis, "fill_time", 0.0) or 0.0)
+                                    if _ft > 0:
+                                        st_long_age_s = max(
+                                            0.0, time.time() - _ft)
+                                except (TypeError, ValueError):
+                                    pass
                                 break
                     except Exception:
                         pass  # fail open — never block on KR read failure
                     
                     if SYMBOL == "XAUUSDm" and st_long_active and current_price > recent_high:
-                        logger.info(
-                            f"GHOST_ARM_BLOCKED_ST_LONG | "
-                            f"price={round(current_price,3)} | "
-                            f"ST LONG thesis active on XAUUSDm — suppressing UP_PROBE"
-                        )
+                        # W12-T2: include blocking ticket + age, rate-limited
+                        # to one line per 60s per ticket. Prefix unchanged.
+                        _f6_now = time.time()
+                        if _f6_now - _F6_LOG_LAST.get(st_long_ticket, 0.0) >= 60:
+                            _F6_LOG_LAST[st_long_ticket] = _f6_now
+                            logger.info(
+                                f"GHOST_ARM_BLOCKED_ST_LONG | "
+                                f"price={round(current_price,3)} | "
+                                f"ticket={st_long_ticket} "
+                                f"age_h={st_long_age_s / 3600.0:.2f} | "
+                                f"ST LONG thesis active on XAUUSDm — suppressing UP_PROBE"
+                            )
                         # Skip arming, continue loop
                         time.sleep(1)
                         continue
@@ -1279,12 +1381,55 @@ def run_hunter():
 
                         if gates[201]:
                             # Shadow leg fires 100% of the time independent of max legs limit
-                            send_order(
+                            _shadow_ok = send_order(
                                 dir_rev, sl_rev, 0.0,
                                 MAGIC_SCALP, "SNIPER_S",
                                 atr, armed, "SCALP", bs, gates,
                                 is_shadow=True
                             )
+                            # W12-T3 shadow outcome row (mirror of
+                            # unified_runner). Additive only.
+                            if _shadow_ok:
+                                try:
+                                    _t2 = _api().symbol_info_tick(SYMBOL)
+                                    _s2 = _api().symbol_info(SYMBOL)
+                                    _buy2 = (dir_rev == mt5.ORDER_TYPE_BUY)
+                                    _px2 = ((_t2.ask if _buy2 else _t2.bid)
+                                            if _t2 else 0.0)
+                                    _geo2 = (_shadow_geometry(
+                                        dir_rev, _px2, sl_rev, _s2, atr)
+                                        if (_t2 and _s2 and _px2) else None)
+                                    _write_ghost_shadow_fill({
+                                        "ts_utc": datetime.utcnow().strftime(
+                                            "%Y-%m-%d %H:%M:%S"),
+                                        "side": "BUY" if _buy2 else "SELL",
+                                        "price": round(_px2, 3),
+                                        "sl_raw": round(sl_rev, 3),
+                                        "sl_guarded": (_geo2["sl_guarded"]
+                                                       if _geo2 else ""),
+                                        "tp_2R": (_geo2["tp_2R"]
+                                                 if _geo2 else ""),
+                                        "tp_1p5R": (_geo2["tp_1p5R"]
+                                                   if _geo2 else ""),
+                                        "atr": round(atr, 5),
+                                        "spread": (round(_t2.ask - _t2.bid, 3)
+                                                   if _t2 else ""),
+                                        "session": get_session(),
+                                        "regime": bs.get("regime", ""),
+                                        "conviction": bs.get("conviction", ""),
+                                        "adx": bs.get("adx", ""),
+                                        "gate_202": bool(gates[202]),
+                                        "liq_class": (liq.get("liquidity_class", "")
+                                                      if isinstance(liq, dict)
+                                                      else ""),
+                                        "liq_gap_atr": (liq.get("gap_atr", "")
+                                                         if isinstance(liq, dict)
+                                                         else ""),
+                                        "m15_target": (round(m15_tp, 3)
+                                                       if m15_tp > 0 else ""),
+                                    })
+                                except Exception:
+                                    pass
                             fired_any = True
                             legs_fired_this_probe += 1
                             time.sleep(0.15)

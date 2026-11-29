@@ -1,0 +1,9 @@
+STEP 1 W14 CAB/ST close-cohort hold
+==================================================
+
+CAB W14 (close cohort n=77):
+  pct_over_2h = 0.0%
+
+ST W14 (close cohort n=54):
+  pct_over_2h = 0.0%
+==================================================

@@ -1,0 +1,40 @@
+KR_RECONCILE_STALE_THESIS ticket=700002 symbol=XAUUSDm bot=Ghost magic=202 age_h=1.00
+KR_RECONCILE_STALE_THESIS ticket=700003 symbol=XAUUSDm bot=Ghost magic=202 age_h=1.00
+KR_RECONCILE_STALE_THESIS ticket=700004 symbol=XAUUSDm bot=Ghost magic=202 age_h=1.00
+KR_RECONCILE_STALE_THESIS ticket=2474021632 symbol=XAUUSDm bot=SuperTrend magic=301890 age_h=55.56
+KR_RECONCILE_STALE_THESIS ticket=700021 symbol=XAUUSDm bot=Ghost magic=202 age_h=1.00
+KR_RECONCILE_STALE_THESIS ticket=700022 symbol=XAUUSDm bot=Ghost magic=202 age_h=1.00
+KR_RECONCILE_STALE_THESIS ticket=700023 symbol=XAUUSDm bot=Ghost magic=202 age_h=1.00
+KR_RECONCILE_STALE_THESIS ticket=700030 symbol=XAUUSDm bot=Ghost magic=202 age_h=1.00
+----------------------------------------------------------------------
+Ran 21 tests in 2.185s
+
+OK
+============================================================
+W12-T2 KnowledgeRegister.reconcile verification
+W12-T7 M15-TP characterization (no live-code change)
+============================================================
+T01 PASS  None read removes nothing (one absence noted)
+T02 PASS  empty reads: four nothings, fifth removes
+T03 PASS  live sighting resets counter (both thresholds)
+T04 PASS  virtual thesis (ticket 1000200) never removed
+T05 PASS  thesis younger than grace never removed
+T06 PASS  6 would-be removals -> none removed, CRITICAL logged
+T07 PASS  present-then-absent-once survives
+T08 PASS  concurrent register + reconcile does not raise
+T09 PASS  absence keys for untracked tickets pruned
+T10 PASS  magics argument is required
+T11a PASS  stuck ST thesis removed, F6 predicate clears
+T11b PASS  empty x2 holds, x5 removes all three
+T12a PASS  snapshot records absent-count then removal
+T11c PASS  healthy read passes ticket set through
+T11c PASS  margin>0 with empty read skips reconcile
+T12b PASS  two-channel predicate: 2+fresh unregisters, else NOTICE
+T-M15b PASS  DOWN_PROBE returns nearest swing high above
+T-M15d PASS  empty/short/None/bad-direction -> 0.0
+T-M15c PASS  min-distance guard skips too-close pool
+T-M15a PASS  UP_PROBE returns nearest swing low below
+T-TP PASS  caller tp=4300.0 overwritten by fill-2R (4366.0)
+============================================================
+ALL 21 PASS — W12-T2 + W12-T7 complete
+============================================================

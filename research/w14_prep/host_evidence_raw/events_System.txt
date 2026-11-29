@@ -1,0 +1,2865 @@
+﻿
+
+TimeLocal : 10/10/2026 12:56:08 AM
+TimeUtc   : 10/9/2026 9:56:08 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 1:10:33 AM
+TimeUtc   : 10/9/2026 10:10:33 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 2:17:43 AM
+TimeUtc   : 10/9/2026 11:17:43 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 3:53:54 AM
+TimeUtc   : 10/10/2026 12:53:54 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/10/2026 3:53:54 AM
+TimeUtc   : 10/10/2026 12:53:54 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.645.0) - Current Channel (Broad)
+
+TimeLocal : 10/10/2026 3:54:13 AM
+TimeUtc   : 10/10/2026 12:54:13 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.645.0) - Current Channel (Broad)
+
+TimeLocal : 10/10/2026 7:12:57 AM
+TimeUtc   : 10/10/2026 4:12:57 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/10/2026 7:13:02 AM
+TimeUtc   : 10/10/2026 4:13:02 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 7:13:03 AM
+TimeUtc   : 10/10/2026 4:13:03 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 7:13:03 AM
+TimeUtc   : 10/10/2026 4:13:03 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 7:13:03 AM
+TimeUtc   : 10/10/2026 4:13:03 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 7:13:06 AM
+TimeUtc   : 10/10/2026 4:13:06 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 7:13:06 AM
+TimeUtc   : 10/10/2026 4:13:06 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 7:13:06 AM
+TimeUtc   : 10/10/2026 4:13:06 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 7:13:06 AM
+TimeUtc   : 10/10/2026 4:13:06 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 7:27:36 AM
+TimeUtc   : 10/10/2026 4:27:36 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/10/2026 7:27:41 AM
+TimeUtc   : 10/10/2026 4:27:41 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 7:27:41 AM
+TimeUtc   : 10/10/2026 4:27:41 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 7:27:41 AM
+TimeUtc   : 10/10/2026 4:27:41 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 7:27:41 AM
+TimeUtc   : 10/10/2026 4:27:41 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 7:27:44 AM
+TimeUtc   : 10/10/2026 4:27:44 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 7:27:44 AM
+TimeUtc   : 10/10/2026 4:27:44 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 7:27:44 AM
+TimeUtc   : 10/10/2026 4:27:44 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 7:27:44 AM
+TimeUtc   : 10/10/2026 4:27:44 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 8:59:58 AM
+TimeUtc   : 10/10/2026 5:59:58 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/10/2026 9:00:01 AM
+TimeUtc   : 10/10/2026 6:00:01 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 9:00:01 AM
+TimeUtc   : 10/10/2026 6:00:01 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 9:00:01 AM
+TimeUtc   : 10/10/2026 6:00:01 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 9:00:01 AM
+TimeUtc   : 10/10/2026 6:00:01 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 9:00:04 AM
+TimeUtc   : 10/10/2026 6:00:04 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 9:00:05 AM
+TimeUtc   : 10/10/2026 6:00:05 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 9:00:05 AM
+TimeUtc   : 10/10/2026 6:00:05 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 9:00:05 AM
+TimeUtc   : 10/10/2026 6:00:05 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 9:31:37 AM
+TimeUtc   : 10/10/2026 6:31:37 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/10/2026 9:31:44 AM
+TimeUtc   : 10/10/2026 6:31:44 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 9:31:44 AM
+TimeUtc   : 10/10/2026 6:31:44 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 9:31:44 AM
+TimeUtc   : 10/10/2026 6:31:44 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 9:31:44 AM
+TimeUtc   : 10/10/2026 6:31:44 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 9:31:47 AM
+TimeUtc   : 10/10/2026 6:31:47 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 9:31:47 AM
+TimeUtc   : 10/10/2026 6:31:47 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 9:31:47 AM
+TimeUtc   : 10/10/2026 6:31:47 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 9:31:47 AM
+TimeUtc   : 10/10/2026 6:31:47 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 9:40:39 AM
+TimeUtc   : 10/10/2026 6:40:39 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/10/2026 9:40:45 AM
+TimeUtc   : 10/10/2026 6:40:45 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 9:40:45 AM
+TimeUtc   : 10/10/2026 6:40:45 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 9:40:45 AM
+TimeUtc   : 10/10/2026 6:40:45 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 9:40:45 AM
+TimeUtc   : 10/10/2026 6:40:45 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 9:40:48 AM
+TimeUtc   : 10/10/2026 6:40:48 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 9:40:48 AM
+TimeUtc   : 10/10/2026 6:40:48 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 9:40:48 AM
+TimeUtc   : 10/10/2026 6:40:48 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 9:40:48 AM
+TimeUtc   : 10/10/2026 6:40:48 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 9:55:11 AM
+TimeUtc   : 10/10/2026 6:55:11 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/10/2026 10:07:59 AM
+TimeUtc   : 10/10/2026 7:07:59 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 10:16:02 AM
+TimeUtc   : 10/10/2026 7:16:02 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/10/2026 10:16:03 AM
+TimeUtc   : 10/10/2026 7:16:03 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.649.0) - Current Channel (Broad)
+
+TimeLocal : 10/10/2026 10:16:20 AM
+TimeUtc   : 10/10/2026 7:16:20 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.649.0) - Current Channel (Broad)
+
+TimeLocal : 10/10/2026 11:16:00 AM
+TimeUtc   : 10/10/2026 8:16:00 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 11:16:02 AM
+TimeUtc   : 10/10/2026 8:16:02 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 11:16:43 AM
+TimeUtc   : 10/10/2026 8:16:43 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 8 keys and creating 5 modified pages.
+
+TimeLocal : 10/10/2026 11:29:17 AM
+TimeUtc   : 10/10/2026 8:29:17 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 11:39:56 AM
+TimeUtc   : 10/10/2026 8:39:56 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 12:00:00 PM
+TimeUtc   : 10/10/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 2536193 seconds.
+
+TimeLocal : 10/10/2026 12:01:24 PM
+TimeUtc   : 10/10/2026 9:01:24 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/10/2026 12:02:01 PM
+TimeUtc   : 10/10/2026 9:02:01 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/10/2026 1:06:40 PM
+TimeUtc   : 10/10/2026 10:06:40 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/10/2026 1:24:34 PM
+TimeUtc   : 10/10/2026 10:24:34 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 1:28:15 PM
+TimeUtc   : 10/10/2026 10:28:15 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/10/2026 1:53:18 PM
+TimeUtc   : 10/10/2026 10:53:18 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/10/2026 2:48:22 PM
+TimeUtc   : 10/10/2026 11:48:22 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name mozilla-ohttp.fastly-edge.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/10/2026 2:57:52 PM
+TimeUtc   : 10/10/2026 11:57:52 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/10/2026 2:57:57 PM
+TimeUtc   : 10/10/2026 11:57:57 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 2:57:57 PM
+TimeUtc   : 10/10/2026 11:57:57 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 2:57:57 PM
+TimeUtc   : 10/10/2026 11:57:57 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 2:57:57 PM
+TimeUtc   : 10/10/2026 11:57:57 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 2:58:00 PM
+TimeUtc   : 10/10/2026 11:58:00 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/10/2026 2:58:00 PM
+TimeUtc   : 10/10/2026 11:58:00 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/10/2026 2:58:00 PM
+TimeUtc   : 10/10/2026 11:58:00 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/10/2026 2:58:00 PM
+TimeUtc   : 10/10/2026 11:58:00 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/10/2026 5:42:45 PM
+TimeUtc   : 10/10/2026 2:42:45 PM
+Id        : 158
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+
+TimeLocal : 10/10/2026 5:42:47 PM
+TimeUtc   : 10/10/2026 2:42:47 PM
+Id        : 37
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider NtpClient is currently receiving valid time data from time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->51.145.123.29:123).
+
+TimeLocal : 10/10/2026 5:43:03 PM
+TimeUtc   : 10/10/2026 2:43:03 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/10/2026 5:43:03 PM
+TimeUtc   : 10/10/2026 2:43:03 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎10T14:43:03.122008300Z from ‎2026‎-‎10‎-‎10T14:43:01.735337300Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11644).
+
+TimeLocal : 10/10/2026 5:43:03 PM
+TimeUtc   : 10/10/2026 2:43:03 PM
+Id        : 35
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->51.145.123.29:123) with reference id 494637363. Current local stratum number is 5.
+
+TimeLocal : 10/10/2026 5:43:03 PM
+TimeUtc   : 10/10/2026 2:43:03 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/10/2026 5:43:03 PM
+TimeUtc   : 10/10/2026 2:43:03 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎10T14:43:03.123753000Z from ‎2026‎-‎10‎-‎10T14:43:03.123106200Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11644).
+
+TimeLocal : 10/10/2026 5:43:03 PM
+TimeUtc   : 10/10/2026 2:43:03 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/10/2026 5:43:03 PM
+TimeUtc   : 10/10/2026 2:43:03 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎10T14:43:03.125896300Z from ‎2026‎-‎10‎-‎10T14:43:03.125092300Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11644).
+
+TimeLocal : 10/10/2026 5:44:39 PM
+TimeUtc   : 10/10/2026 2:44:39 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Windows\System32\config\components was cleared updating 45 keys and creating 13 modified pages.
+
+TimeLocal : 10/10/2026 7:33:38 PM
+TimeUtc   : 10/10/2026 4:33:38 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 7:34:54 PM
+TimeUtc   : 10/10/2026 4:34:54 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 7:57:56 PM
+TimeUtc   : 10/10/2026 4:57:56 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 8:10:12 PM
+TimeUtc   : 10/10/2026 5:10:12 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 8:14:02 PM
+TimeUtc   : 10/10/2026 5:14:02 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 8:17:34 PM
+TimeUtc   : 10/10/2026 5:17:34 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 8:30:06 PM
+TimeUtc   : 10/10/2026 5:30:06 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/10/2026 8:36:23 PM
+TimeUtc   : 10/10/2026 5:36:23 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/11/2026 12:28:27 AM
+TimeUtc   : 10/10/2026 9:28:27 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \SystemRoot\System32\config\DRIVERS was cleared updating 1177 keys and creating 112 modified pages.
+
+TimeLocal : 10/11/2026 2:26:14 AM
+TimeUtc   : 10/10/2026 11:26:14 PM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 7 IP Family: 0 
+
+TimeLocal : 10/11/2026 2:26:15 AM
+TimeUtc   : 10/10/2026 11:26:15 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name firefox-portal-detection.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/11/2026 2:26:20 AM
+TimeUtc   : 10/10/2026 11:26:20 PM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/11/2026 2:26:20 AM
+TimeUtc   : 10/10/2026 11:26:20 PM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/11/2026 2:26:20 AM
+TimeUtc   : 10/10/2026 11:26:20 PM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/11/2026 2:26:20 AM
+TimeUtc   : 10/10/2026 11:26:20 PM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/11/2026 2:26:23 AM
+TimeUtc   : 10/10/2026 11:26:23 PM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/11/2026 2:26:23 AM
+TimeUtc   : 10/10/2026 11:26:23 PM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/11/2026 2:26:23 AM
+TimeUtc   : 10/10/2026 11:26:23 PM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/11/2026 2:26:23 AM
+TimeUtc   : 10/10/2026 11:26:23 PM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/11/2026 3:53:51 AM
+TimeUtc   : 10/11/2026 12:53:51 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/11/2026 3:53:51 AM
+TimeUtc   : 10/11/2026 12:53:51 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.660.0) - Current Channel (Broad)
+
+TimeLocal : 10/11/2026 3:54:09 AM
+TimeUtc   : 10/11/2026 12:54:09 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.660.0) - Current Channel (Broad)
+
+TimeLocal : 10/11/2026 8:20:55 AM
+TimeUtc   : 10/11/2026 5:20:55 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/11/2026 8:20:56 AM
+TimeUtc   : 10/11/2026 5:20:56 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.664.0) - Current Channel (Broad)
+
+TimeLocal : 10/11/2026 8:21:16 AM
+TimeUtc   : 10/11/2026 5:21:16 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.664.0) - Current Channel (Broad)
+
+TimeLocal : 10/11/2026 9:56:45 AM
+TimeUtc   : 10/11/2026 6:56:45 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/11/2026 10:09:19 AM
+TimeUtc   : 10/11/2026 7:09:19 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/11/2026 12:00:00 PM
+TimeUtc   : 10/11/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 2622592 seconds.
+
+TimeLocal : 10/11/2026 1:03:25 PM
+TimeUtc   : 10/11/2026 10:03:25 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/11/2026 1:08:47 PM
+TimeUtc   : 10/11/2026 10:08:47 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/11/2026 1:08:48 PM
+TimeUtc   : 10/11/2026 10:08:48 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/11/2026 1:15:58 PM
+TimeUtc   : 10/11/2026 10:15:58 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/11/2026 1:24:53 PM
+TimeUtc   : 10/11/2026 10:24:53 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/11/2026 5:30:36 PM
+TimeUtc   : 10/11/2026 2:30:36 PM
+Id        : 158
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+
+TimeLocal : 10/11/2026 5:30:37 PM
+TimeUtc   : 10/11/2026 2:30:37 PM
+Id        : 37
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider NtpClient is currently receiving valid time data from time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123).
+
+TimeLocal : 10/11/2026 5:30:53 PM
+TimeUtc   : 10/11/2026 2:30:53 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/11/2026 5:30:53 PM
+TimeUtc   : 10/11/2026 2:30:53 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎11T14:30:53.690343700Z from ‎2026‎-‎10‎-‎11T14:30:52.315122800Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11976).
+
+TimeLocal : 10/11/2026 5:30:53 PM
+TimeUtc   : 10/11/2026 2:30:53 PM
+Id        : 35
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123) with reference id 154756372. Current local stratum number is 5.
+
+TimeLocal : 10/11/2026 5:30:53 PM
+TimeUtc   : 10/11/2026 2:30:53 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/11/2026 5:30:53 PM
+TimeUtc   : 10/11/2026 2:30:53 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎11T14:30:53.693984900Z from ‎2026‎-‎10‎-‎11T14:30:53.690343700Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11976).
+
+TimeLocal : 10/11/2026 5:30:53 PM
+TimeUtc   : 10/11/2026 2:30:53 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/11/2026 5:30:53 PM
+TimeUtc   : 10/11/2026 2:30:53 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎11T14:30:53.695662700Z from ‎2026‎-‎10‎-‎11T14:30:53.693984900Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11976).
+
+TimeLocal : 10/11/2026 5:58:04 PM
+TimeUtc   : 10/11/2026 2:58:04 PM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/11/2026 6:00:19 PM
+TimeUtc   : 10/11/2026 3:00:19 PM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/11/2026 6:32:37 PM
+TimeUtc   : 10/11/2026 3:32:37 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name e1524.e12.akamaiedge.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/11/2026 6:35:02 PM
+TimeUtc   : 10/11/2026 3:35:02 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/11/2026 7:59:50 PM
+TimeUtc   : 10/11/2026 4:59:50 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\microsoft.windows.shellexperiencehost_cw5n1h2txyewy\AC\GEH\POF.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/11/2026 8:15:14 PM
+TimeUtc   : 10/11/2026 5:15:14 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name x.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/11/2026 9:30:21 PM
+TimeUtc   : 10/11/2026 6:30:21 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/11/2026 10:35:31 PM
+TimeUtc   : 10/11/2026 7:35:31 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name prod.ingestion-edge.prod.dataservices.mozgcp.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/12/2026 3:53:57 AM
+TimeUtc   : 10/12/2026 12:53:57 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/12/2026 3:53:57 AM
+TimeUtc   : 10/12/2026 12:53:57 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.676.0) - Current Channel (Broad)
+
+TimeLocal : 10/12/2026 3:54:13 AM
+TimeUtc   : 10/12/2026 12:54:13 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.676.0) - Current Channel (Broad)
+
+TimeLocal : 10/12/2026 6:43:51 AM
+TimeUtc   : 10/12/2026 3:43:51 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/12/2026 6:43:51 AM
+TimeUtc   : 10/12/2026 3:43:51 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.678.0) - Current Channel (Broad)
+
+TimeLocal : 10/12/2026 6:44:07 AM
+TimeUtc   : 10/12/2026 3:44:07 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.678.0) - Current Channel (Broad)
+
+TimeLocal : 10/12/2026 11:19:00 AM
+TimeUtc   : 10/12/2026 8:19:00 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/12/2026 12:00:00 PM
+TimeUtc   : 10/12/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 2708991 seconds.
+
+TimeLocal : 10/12/2026 1:05:24 PM
+TimeUtc   : 10/12/2026 10:05:24 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/12/2026 2:26:31 PM
+TimeUtc   : 10/12/2026 11:26:31 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/12/2026 3:05:22 PM
+TimeUtc   : 10/12/2026 12:05:22 PM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/12/2026 3:09:41 PM
+TimeUtc   : 10/12/2026 12:09:41 PM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/12/2026 4:46:04 PM
+TimeUtc   : 10/12/2026 1:46:04 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 20 keys and creating 5 modified pages.
+
+TimeLocal : 10/12/2026 5:10:20 PM
+TimeUtc   : 10/12/2026 2:10:20 PM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/12/2026 5:11:34 PM
+TimeUtc   : 10/12/2026 2:11:34 PM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/12/2026 5:15:34 PM
+TimeUtc   : 10/12/2026 2:15:34 PM
+Id        : 158
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+
+TimeLocal : 10/12/2026 5:15:36 PM
+TimeUtc   : 10/12/2026 2:15:36 PM
+Id        : 37
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider NtpClient is currently receiving valid time data from time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->51.145.123.29:123).
+
+TimeLocal : 10/12/2026 5:15:52 PM
+TimeUtc   : 10/12/2026 2:15:52 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/12/2026 5:15:52 PM
+TimeUtc   : 10/12/2026 2:15:52 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎12T14:15:52.031521800Z from ‎2026‎-‎10‎-‎12T14:15:50.661842300Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11184).
+
+TimeLocal : 10/12/2026 5:15:52 PM
+TimeUtc   : 10/12/2026 2:15:52 PM
+Id        : 35
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->51.145.123.29:123) with reference id 494637363. Current local stratum number is 5.
+
+TimeLocal : 10/12/2026 5:15:52 PM
+TimeUtc   : 10/12/2026 2:15:52 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/12/2026 5:15:52 PM
+TimeUtc   : 10/12/2026 2:15:52 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎12T14:15:52.034344800Z from ‎2026‎-‎10‎-‎12T14:15:52.031521800Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11184).
+
+TimeLocal : 10/12/2026 5:15:52 PM
+TimeUtc   : 10/12/2026 2:15:52 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/12/2026 5:15:52 PM
+TimeUtc   : 10/12/2026 2:15:52 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎12T14:15:52.037057500Z from ‎2026‎-‎10‎-‎12T14:15:52.034344800Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11184).
+
+TimeLocal : 10/12/2026 5:18:43 PM
+TimeUtc   : 10/12/2026 2:18:43 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/12/2026 5:19:02 PM
+TimeUtc   : 10/12/2026 2:19:02 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/12/2026 6:27:13 PM
+TimeUtc   : 10/12/2026 3:27:13 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/12/2026 11:06:12 PM
+TimeUtc   : 10/12/2026 8:06:12 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/12/2026 11:43:28 PM
+TimeUtc   : 10/12/2026 8:43:28 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name prod.ingestion-edge.prod.dataservices.mozgcp.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 12:39:19 AM
+TimeUtc   : 10/12/2026 9:39:19 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.AAD.BrokerPlugin_cw5n1h2txyewy\Settings\settings.dat was cleared updating 5 keys and creating 1 modified pages.
+
+TimeLocal : 10/13/2026 1:12:44 AM
+TimeUtc   : 10/12/2026 10:12:44 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 1:19:53 AM
+TimeUtc   : 10/12/2026 10:19:53 PM
+Id        : 7045
+Level     : Information
+Provider  : Service Control Manager
+Message   : A service was installed in the system.  Service Name:  Google Updater Internal Service (GoogleUpdaterInternalService157.0.8089.0) Service File Name:  "C:\Program Files (x86)\Google\GoogleUpdater\157.0.8089.0\updater.exe" --system --windows-service --service=update-internal Service Type:  user mode service Service Start Type:  auto start Service Account:  LocalSystem
+
+TimeLocal : 10/13/2026 2:24:53 AM
+TimeUtc   : 10/12/2026 11:24:53 PM
+Id        : 7045
+Level     : Information
+Provider  : Service Control Manager
+Message   : A service was installed in the system.  Service Name:  Google Updater Service (GoogleUpdaterService157.0.8089.0) Service File Name:  "C:\Program Files (x86)\Google\GoogleUpdater\157.0.8089.0\updater.exe" --system --windows-service --service=update Service Type:  user mode service Service Start Type:  auto start Service Account:  LocalSystem
+
+TimeLocal : 10/13/2026 3:54:23 AM
+TimeUtc   : 10/13/2026 12:54:23 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/13/2026 3:54:24 AM
+TimeUtc   : 10/13/2026 12:54:24 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.691.0) - Current Channel (Broad)
+
+TimeLocal : 10/13/2026 3:54:41 AM
+TimeUtc   : 10/13/2026 12:54:41 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.459.691.0) - Current Channel (Broad)
+
+TimeLocal : 10/13/2026 4:47:26 AM
+TimeUtc   : 10/13/2026 1:47:26 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 6:26:42 AM
+TimeUtc   : 10/13/2026 3:26:42 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 2 keys and creating 1 modified pages.
+
+TimeLocal : 10/13/2026 7:19:20 AM
+TimeUtc   : 10/13/2026 4:19:20 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 11:32:08 AM
+TimeUtc   : 10/13/2026 8:32:08 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 12:00:00 PM
+TimeUtc   : 10/13/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 2795388 seconds.
+
+TimeLocal : 10/13/2026 12:48:02 PM
+TimeUtc   : 10/13/2026 9:48:02 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 1:08:40 PM
+TimeUtc   : 10/13/2026 10:08:40 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/13/2026 1:09:38 PM
+TimeUtc   : 10/13/2026 10:09:38 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/13/2026 2:14:02 PM
+TimeUtc   : 10/13/2026 11:14:02 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 5:30:34 PM
+TimeUtc   : 10/13/2026 2:30:34 PM
+Id        : 158
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+
+TimeLocal : 10/13/2026 5:30:35 PM
+TimeUtc   : 10/13/2026 2:30:35 PM
+Id        : 37
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider NtpClient is currently receiving valid time data from time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123).
+
+TimeLocal : 10/13/2026 5:30:51 PM
+TimeUtc   : 10/13/2026 2:30:51 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/13/2026 5:30:51 PM
+TimeUtc   : 10/13/2026 2:30:51 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎13T14:30:51.600813700Z from ‎2026‎-‎10‎-‎13T14:30:50.216853000Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 16584).
+
+TimeLocal : 10/13/2026 5:30:51 PM
+TimeUtc   : 10/13/2026 2:30:51 PM
+Id        : 35
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123) with reference id 154756372. Current local stratum number is 5.
+
+TimeLocal : 10/13/2026 5:30:51 PM
+TimeUtc   : 10/13/2026 2:30:51 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/13/2026 5:30:51 PM
+TimeUtc   : 10/13/2026 2:30:51 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎13T14:30:51.602464500Z from ‎2026‎-‎10‎-‎13T14:30:51.600813700Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 16584).
+
+TimeLocal : 10/13/2026 5:30:51 PM
+TimeUtc   : 10/13/2026 2:30:51 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/13/2026 5:30:51 PM
+TimeUtc   : 10/13/2026 2:30:51 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎13T14:30:51.603407000Z from ‎2026‎-‎10‎-‎13T14:30:51.602464500Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 16584).
+
+TimeLocal : 10/13/2026 5:32:20 PM
+TimeUtc   : 10/13/2026 2:32:20 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/13/2026 5:32:20 PM
+TimeUtc   : 10/13/2026 2:32:20 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/13/2026 5:36:53 PM
+TimeUtc   : 10/13/2026 2:36:53 PM
+Id        : 98
+Level     : Information
+Provider  : Microsoft-Windows-Ntfs
+Message   : Volume ?? (\Device\HarddiskVolumeShadowCopy6) is healthy.  No action is needed.
+
+TimeLocal : 10/13/2026 5:37:12 PM
+TimeUtc   : 10/13/2026 2:37:12 PM
+Id        : 15
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : Hive \??\GLOBALROOT\Device\HarddiskVolumeShadowCopy6\WINDOWS\System32\config\SYSTEM was reorganized with a starting size of 24272896 bytes and an ending size of 23973888 bytes.
+
+TimeLocal : 10/13/2026 5:37:12 PM
+TimeUtc   : 10/13/2026 2:37:12 PM
+Id        : 11
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : TxR init phase for hive \??\GLOBALROOT\Device\HarddiskVolumeShadowCopy6\WINDOWS\System32\config\SYSTEM (TM: {da529fc5-c55e-11f1-9fa3-00155d114ab1}, RM: {da529fc4-c55e-11f1-9fa3-00155d114ab1}) finished with result=0xC00000A2 (Internal code=7).
+
+TimeLocal : 10/13/2026 5:37:12 PM
+TimeUtc   : 10/13/2026 2:37:12 PM
+Id        : 11
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : TxR init phase for hive \??\GLOBALROOT\Device\HarddiskVolumeShadowCopy6\WINDOWS\System32\config\DRIVERS (TM: {da529fc8-c55e-11f1-9fa3-00155d114ab1}, RM: {da529fc7-c55e-11f1-9fa3-00155d114ab1}) finished with result=0xC00000A2 (Internal code=7).
+
+TimeLocal : 10/13/2026 5:37:47 PM
+TimeUtc   : 10/13/2026 2:37:47 PM
+Id        : 15
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : Hive \??\Volume{232ccdb6-0000-0000-0000-602200000000}\System Volume Information\SPP\SppCbsHiveStore\{cd42efe1-f6f1-427c-b004-033192c625a4}{EDBE002B-200B-4188-9F24-3F920F3AA241} was reorganized with a starting size of 24272896 bytes and an ending size of 23973888 bytes.
+
+TimeLocal : 10/13/2026 5:37:48 PM
+TimeUtc   : 10/13/2026 2:37:48 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\Volume{232ccdb6-0000-0000-0000-602200000000}\System Volume Information\SPP\SppCbsHiveStore\{cd42efe1-f6f1-427c-b004-033192c625a4}{104772BB-3CFA-4B0E-928D-E5C4378EBC10} was cleared updating 67 keys and creating 8 modified pages.
+
+TimeLocal : 10/13/2026 5:37:48 PM
+TimeUtc   : 10/13/2026 2:37:48 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\Volume{232ccdb6-0000-0000-0000-602200000000}\System Volume Information\SPP\SppCbsHiveStore\{cd42efe1-f6f1-427c-b004-033192c625a4}{7E55675C-C8D5-4FBB-87B9-1DC7B1E4F4DD} was cleared updating 84 keys and creating 4 modified pages.
+
+TimeLocal : 10/13/2026 5:37:50 PM
+TimeUtc   : 10/13/2026 2:37:50 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\Volume{232ccdb6-0000-0000-0000-602200000000}\System Volume Information\SPP\SppCbsHiveStore\{cd42efe1-f6f1-427c-b004-033192c625a4}{8BC46817-A8BC-460C-8A1F-7587FA1CA916} was cleared updating 15976 keys and creating 2715 modified pages.
+
+TimeLocal : 10/13/2026 5:37:50 PM
+TimeUtc   : 10/13/2026 2:37:50 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\Volume{232ccdb6-0000-0000-0000-602200000000}\System Volume Information\SPP\SppCbsHiveStore\{cd42efe1-f6f1-427c-b004-033192c625a4}{7DC6C114-AC07-4088-B238-66FE86FB2E18} was cleared updating 721 keys and creating 110 modified pages.
+
+TimeLocal : 10/13/2026 5:37:57 PM
+TimeUtc   : 10/13/2026 2:37:57 PM
+Id        : 15
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : Hive \??\Volume{232ccdb6-0000-0000-0000-602200000000}\System Volume Information\SPP\SppCbsHiveStore\{cd42efe1-f6f1-427c-b004-033192c625a4}{A0A2B4A2-BAB1-4C8C-B092-3E2DA4633286} was reorganized with a starting size of 116076544 bytes and an ending size of 107720704 bytes.
+
+TimeLocal : 10/13/2026 6:29:40 PM
+TimeUtc   : 10/13/2026 3:29:40 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name prod.ingestion-edge.prod.dataservices.mozgcp.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/13/2026 6:42:53 PM
+TimeUtc   : 10/13/2026 3:42:53 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/13/2026 6:55:03 PM
+TimeUtc   : 10/13/2026 3:55:03 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\microsoft.windowscommunicationsapps_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 39 keys and creating 14 modified pages.
+
+TimeLocal : 10/13/2026 7:14:31 PM
+TimeUtc   : 10/13/2026 4:14:31 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\A278AB0D.DisneyMagicKingdoms_12.1.103.0_x86__h6adky7gbf63m\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/13/2026 7:14:35 PM
+TimeUtc   : 10/13/2026 4:14:35 PM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: 9NBLGGH6BNG3-A278AB0D.DISNEYMAGICKINGDOMS
+
+TimeLocal : 10/13/2026 7:14:40 PM
+TimeUtc   : 10/13/2026 4:14:40 PM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: 9NBLGGH6BNG3-A278AB0D.DISNEYMAGICKINGDOMS
+
+TimeLocal : 10/13/2026 8:09:40 PM
+TimeUtc   : 10/13/2026 5:09:40 PM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\S-1-5-21-3404641266-142924430-2540738323-1001\SystemAppData\Helium\Cache\40bbaaef634a0faf_COM15.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/13/2026 11:39:12 PM
+TimeUtc   : 10/13/2026 8:39:12 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name prod.ingestion-edge.prod.dataservices.mozgcp.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/14/2026 2:58:16 AM
+TimeUtc   : 10/13/2026 11:58:16 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/14/2026 3:01:57 AM
+TimeUtc   : 10/14/2026 12:01:57 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Windows Malicious Software Removal Tool x64 - v5.146 (KB890830)
+
+TimeLocal : 10/14/2026 3:05:59 AM
+TimeUtc   : 10/14/2026 12:05:59 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Windows Malicious Software Removal Tool x64 - v5.146 (KB890830)
+
+TimeLocal : 10/14/2026 4:01:08 AM
+TimeUtc   : 10/14/2026 1:01:08 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 2 keys and creating 1 modified pages.
+
+TimeLocal : 10/14/2026 4:18:33 AM
+TimeUtc   : 10/14/2026 1:18:33 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/14/2026 12:00:00 PM
+TimeUtc   : 10/14/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 2881788 seconds.
+
+TimeLocal : 10/14/2026 2:06:01 PM
+TimeUtc   : 10/14/2026 11:06:01 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/14/2026 2:07:39 PM
+TimeUtc   : 10/14/2026 11:07:39 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/14/2026 2:21:34 PM
+TimeUtc   : 10/14/2026 11:21:34 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.OfficePushNotificationUtility_16.0.19127.20860_neutral__8wekyb3d8bbwe\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/14/2026 2:21:44 PM
+TimeUtc   : 10/14/2026 11:21:44 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.OfficePushNotificationUtility_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/14/2026 2:21:48 PM
+TimeUtc   : 10/14/2026 11:21:48 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.Office.ActionsServer_16.0.19127.20860_neutral__8wekyb3d8bbwe\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/14/2026 2:21:54 PM
+TimeUtc   : 10/14/2026 11:21:54 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.Office.ActionsServer_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/14/2026 5:30:10 PM
+TimeUtc   : 10/14/2026 2:30:10 PM
+Id        : 158
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+
+TimeLocal : 10/14/2026 5:30:13 PM
+TimeUtc   : 10/14/2026 2:30:13 PM
+Id        : 37
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider NtpClient is currently receiving valid time data from time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123).
+
+TimeLocal : 10/14/2026 5:30:29 PM
+TimeUtc   : 10/14/2026 2:30:29 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/14/2026 5:30:29 PM
+TimeUtc   : 10/14/2026 2:30:29 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎14T14:30:29.269004500Z from ‎2026‎-‎10‎-‎14T14:30:27.744187100Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 16604).
+
+TimeLocal : 10/14/2026 5:30:29 PM
+TimeUtc   : 10/14/2026 2:30:29 PM
+Id        : 35
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123) with reference id 154756372. Current local stratum number is 5.
+
+TimeLocal : 10/14/2026 5:30:29 PM
+TimeUtc   : 10/14/2026 2:30:29 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/14/2026 5:30:29 PM
+TimeUtc   : 10/14/2026 2:30:29 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎14T14:30:29.270807300Z from ‎2026‎-‎10‎-‎14T14:30:29.269004500Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 16604).
+
+TimeLocal : 10/14/2026 5:30:29 PM
+TimeUtc   : 10/14/2026 2:30:29 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/14/2026 5:30:29 PM
+TimeUtc   : 10/14/2026 2:30:29 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎14T14:30:29.271700200Z from ‎2026‎-‎10‎-‎14T14:30:29.270807300Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 16604).
+
+TimeLocal : 10/15/2026 1:12:29 AM
+TimeUtc   : 10/14/2026 10:12:29 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/15/2026 1:13:05 AM
+TimeUtc   : 10/14/2026 10:13:05 PM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.27.0) - Current Channel (Broad)
+
+TimeLocal : 10/15/2026 1:14:06 AM
+TimeUtc   : 10/14/2026 10:14:06 PM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.27.0) - Current Channel (Broad)
+
+TimeLocal : 10/15/2026 1:28:18 AM
+TimeUtc   : 10/14/2026 10:28:18 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 3:53:51 AM
+TimeUtc   : 10/15/2026 12:53:51 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/15/2026 3:55:29 AM
+TimeUtc   : 10/15/2026 12:55:29 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/15/2026 3:55:29 AM
+TimeUtc   : 10/15/2026 12:55:29 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Update for Microsoft Defender Antivirus antimalware platform - KB4052623 (Version 4.18.26090.9) - Current Channel (Broad)
+
+TimeLocal : 10/15/2026 3:56:10 AM
+TimeUtc   : 10/15/2026 12:56:10 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Microsoft WdAiNisDrv Driver service was changed from disabled to demand start.
+
+TimeLocal : 10/15/2026 3:56:14 AM
+TimeUtc   : 10/15/2026 12:56:14 AM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-FilterManager
+Message   : File System Filter 'WdFilter' (Version 10.0, ‎2048‎-‎07‎-‎08T22:08:07.000000000Z) unloaded successfully.
+
+TimeLocal : 10/15/2026 3:56:24 AM
+TimeUtc   : 10/15/2026 12:56:24 AM
+Id        : 6
+Level     : Information
+Provider  : Microsoft-Windows-FilterManager
+Message   : File System Filter 'WdFilter' (10.0, ‎1994‎-‎09‎-‎27T10:40:47.000000000Z) has successfully loaded and registered with Filter Manager.
+
+TimeLocal : 10/15/2026 3:56:24 AM
+TimeUtc   : 10/15/2026 12:56:24 AM
+Id        : 7045
+Level     : Information
+Provider  : Service Control Manager
+Message   : A service was installed in the system.  Service Name:  KslD Service File Name:  system32\drivers\wd\KslD.sys Service Type:  kernel mode driver Service Start Type:  demand start Service Account:  
+
+TimeLocal : 10/15/2026 3:56:25 AM
+TimeUtc   : 10/15/2026 12:56:25 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/15/2026 3:56:34 AM
+TimeUtc   : 10/15/2026 12:56:34 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Microsoft WdAiNisDrv Driver service was changed from demand start to disabled.
+
+TimeLocal : 10/15/2026 3:56:35 AM
+TimeUtc   : 10/15/2026 12:56:35 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Update for Microsoft Defender Antivirus antimalware platform - KB4052623 (Version 4.18.26090.9) - Current Channel (Broad)
+
+TimeLocal : 10/15/2026 4:00:14 AM
+TimeUtc   : 10/15/2026 1:00:14 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/15/2026 4:05:00 AM
+TimeUtc   : 10/15/2026 1:05:00 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\king.com.BubbleWitch3Saga_10.20.0.0_x64__kgqvnymyfvs32\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/15/2026 4:05:07 AM
+TimeUtc   : 10/15/2026 1:05:07 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: 9PHNB71MKR4J-king.com.BubbleWitch3Saga
+
+TimeLocal : 10/15/2026 4:05:08 AM
+TimeUtc   : 10/15/2026 1:05:08 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\king.com.BubbleWitch3Saga_kgqvnymyfvs32\Settings\settings.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/15/2026 4:05:14 AM
+TimeUtc   : 10/15/2026 1:05:14 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: 9PHNB71MKR4J-king.com.BubbleWitch3Saga
+
+TimeLocal : 10/15/2026 4:06:41 AM
+TimeUtc   : 10/15/2026 1:06:41 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.31.0) - Current Channel (Broad)
+
+TimeLocal : 10/15/2026 4:06:54 AM
+TimeUtc   : 10/15/2026 1:06:54 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.31.0) - Current Channel (Broad)
+
+TimeLocal : 10/15/2026 8:01:10 AM
+TimeUtc   : 10/15/2026 5:01:10 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy\Settings\settings.dat was cleared updating 23131 keys and creating 689 modified pages.
+
+TimeLocal : 10/15/2026 10:11:32 AM
+TimeUtc   : 10/15/2026 7:11:32 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/15/2026 10:12:06 AM
+TimeUtc   : 10/15/2026 7:12:06 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Packages\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe\S-1-5-21-3404641266-142924430-2540738323-1001\SystemAppData\Helium\Cache\e37f7d73b2d7086e_COM15.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/15/2026 10:12:56 AM
+TimeUtc   : 10/15/2026 7:12:56 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/15/2026 11:34:38 AM
+TimeUtc   : 10/15/2026 8:34:38 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 12:00:00 PM
+TimeUtc   : 10/15/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 2968186 seconds.
+
+TimeLocal : 10/15/2026 12:35:16 PM
+TimeUtc   : 10/15/2026 9:35:16 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 12:46:11 PM
+TimeUtc   : 10/15/2026 9:46:11 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.YourPhone_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 57 keys and creating 15 modified pages.
+
+TimeLocal : 10/15/2026 12:46:12 PM
+TimeUtc   : 10/15/2026 9:46:12 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Packages\Microsoft.YourPhone_8wekyb3d8bbwe\S-1-5-21-3404641266-142924430-2540738323-1001\SystemAppData\Helium\Cache\529079330c20f50c_COM15.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/15/2026 2:34:33 PM
+TimeUtc   : 10/15/2026 11:34:33 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/15/2026 2:35:06 PM
+TimeUtc   : 10/15/2026 11:35:06 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name prod.ingestion-edge.prod.dataservices.mozgcp.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 2:36:27 PM
+TimeUtc   : 10/15/2026 11:36:27 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+TimeLocal : 10/15/2026 4:21:59 PM
+TimeUtc   : 10/15/2026 1:21:59 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name ipv4only.arpa timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 5:30:28 PM
+TimeUtc   : 10/15/2026 2:30:28 PM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/15/2026 5:30:35 PM
+TimeUtc   : 10/15/2026 2:30:35 PM
+Id        : 158
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+
+TimeLocal : 10/15/2026 5:30:36 PM
+TimeUtc   : 10/15/2026 2:30:36 PM
+Id        : 37
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider NtpClient is currently receiving valid time data from time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->104.40.149.189:123).
+
+TimeLocal : 10/15/2026 5:30:52 PM
+TimeUtc   : 10/15/2026 2:30:52 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/15/2026 5:30:52 PM
+TimeUtc   : 10/15/2026 2:30:52 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎15T14:30:52.462851600Z from ‎2026‎-‎10‎-‎15T14:30:51.221733700Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 9948).
+
+TimeLocal : 10/15/2026 5:30:52 PM
+TimeUtc   : 10/15/2026 2:30:52 PM
+Id        : 35
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->104.40.149.189:123) with reference id 3180669032. Current local stratum number is 5.
+
+TimeLocal : 10/15/2026 5:30:52 PM
+TimeUtc   : 10/15/2026 2:30:52 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/15/2026 5:30:52 PM
+TimeUtc   : 10/15/2026 2:30:52 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎15T14:30:52.464510000Z from ‎2026‎-‎10‎-‎15T14:30:52.462851600Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 9948).
+
+TimeLocal : 10/15/2026 5:30:52 PM
+TimeUtc   : 10/15/2026 2:30:52 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/15/2026 5:30:52 PM
+TimeUtc   : 10/15/2026 2:30:52 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎15T14:30:52.465550300Z from ‎2026‎-‎10‎-‎15T14:30:52.464510000Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 9948).
+
+TimeLocal : 10/15/2026 7:53:27 PM
+TimeUtc   : 10/15/2026 4:53:27 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name push.services.mozilla.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 9:50:26 PM
+TimeUtc   : 10/15/2026 6:50:26 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name normandy.tombstone.experimenter.prod.webservices.mozgcp.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 11:15:29 PM
+TimeUtc   : 10/15/2026 8:15:29 PM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name array816.prod.do.dsp.mp.microsoft.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/15/2026 11:45:01 PM
+TimeUtc   : 10/15/2026 8:45:01 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/15/2026 11:45:02 PM
+TimeUtc   : 10/15/2026 8:45:02 PM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.42.0) - Current Channel (Broad)
+
+TimeLocal : 10/15/2026 11:45:15 PM
+TimeUtc   : 10/15/2026 8:45:15 PM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.42.0) - Current Channel (Broad)
+
+TimeLocal : 10/16/2026 3:50:36 AM
+TimeUtc   : 10/16/2026 12:50:36 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name prod.ingestion-edge.prod.dataservices.mozgcp.net timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/16/2026 3:52:13 AM
+TimeUtc   : 10/16/2026 12:52:13 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name geo.prod.do.dsp.mp.microsoft.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/16/2026 3:52:17 AM
+TimeUtc   : 10/16/2026 12:52:17 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name example.org timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/16/2026 4:06:47 AM
+TimeUtc   : 10/16/2026 1:06:47 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/16/2026 4:07:05 AM
+TimeUtc   : 10/16/2026 1:07:05 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.43.0) - Current Channel (Broad)
+
+TimeLocal : 10/16/2026 4:07:18 AM
+TimeUtc   : 10/16/2026 1:07:18 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.43.0) - Current Channel (Broad)
+
+TimeLocal : 10/16/2026 4:20:48 AM
+TimeUtc   : 10/16/2026 1:20:48 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/16/2026 4:20:53 AM
+TimeUtc   : 10/16/2026 1:20:53 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 4:20:53 AM
+TimeUtc   : 10/16/2026 1:20:53 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 4:20:53 AM
+TimeUtc   : 10/16/2026 1:20:53 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 4:20:53 AM
+TimeUtc   : 10/16/2026 1:20:53 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 4:20:56 AM
+TimeUtc   : 10/16/2026 1:20:56 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 4:20:57 AM
+TimeUtc   : 10/16/2026 1:20:57 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 4:20:57 AM
+TimeUtc   : 10/16/2026 1:20:57 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 4:20:57 AM
+TimeUtc   : 10/16/2026 1:20:57 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 4:29:40 AM
+TimeUtc   : 10/16/2026 1:29:40 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/16/2026 4:29:45 AM
+TimeUtc   : 10/16/2026 1:29:45 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 4:29:45 AM
+TimeUtc   : 10/16/2026 1:29:45 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 4:29:45 AM
+TimeUtc   : 10/16/2026 1:29:45 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 4:29:45 AM
+TimeUtc   : 10/16/2026 1:29:45 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 4:29:48 AM
+TimeUtc   : 10/16/2026 1:29:48 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 4:29:48 AM
+TimeUtc   : 10/16/2026 1:29:48 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 4:29:48 AM
+TimeUtc   : 10/16/2026 1:29:48 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 4:29:48 AM
+TimeUtc   : 10/16/2026 1:29:48 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 6:31:48 AM
+TimeUtc   : 10/16/2026 3:31:48 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/16/2026 6:31:53 AM
+TimeUtc   : 10/16/2026 3:31:53 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 6:31:53 AM
+TimeUtc   : 10/16/2026 3:31:53 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 6:31:53 AM
+TimeUtc   : 10/16/2026 3:31:53 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 6:31:53 AM
+TimeUtc   : 10/16/2026 3:31:53 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 6:31:56 AM
+TimeUtc   : 10/16/2026 3:31:56 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 6:31:57 AM
+TimeUtc   : 10/16/2026 3:31:57 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 6:31:57 AM
+TimeUtc   : 10/16/2026 3:31:57 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 6:31:57 AM
+TimeUtc   : 10/16/2026 3:31:57 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 6:43:28 AM
+TimeUtc   : 10/16/2026 3:43:28 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/16/2026 6:43:31 AM
+TimeUtc   : 10/16/2026 3:43:31 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 6:43:31 AM
+TimeUtc   : 10/16/2026 3:43:31 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 6:43:31 AM
+TimeUtc   : 10/16/2026 3:43:31 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 6:43:31 AM
+TimeUtc   : 10/16/2026 3:43:31 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 6:43:35 AM
+TimeUtc   : 10/16/2026 3:43:35 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 6:43:35 AM
+TimeUtc   : 10/16/2026 3:43:35 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 6:43:35 AM
+TimeUtc   : 10/16/2026 3:43:35 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 6:43:35 AM
+TimeUtc   : 10/16/2026 3:43:35 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 7:00:09 AM
+TimeUtc   : 10/16/2026 4:00:09 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/16/2026 7:00:15 AM
+TimeUtc   : 10/16/2026 4:00:15 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 7:00:15 AM
+TimeUtc   : 10/16/2026 4:00:15 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 7:00:15 AM
+TimeUtc   : 10/16/2026 4:00:15 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 7:00:15 AM
+TimeUtc   : 10/16/2026 4:00:15 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 7:00:18 AM
+TimeUtc   : 10/16/2026 4:00:18 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 7:00:19 AM
+TimeUtc   : 10/16/2026 4:00:19 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 7:00:19 AM
+TimeUtc   : 10/16/2026 4:00:19 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 7:00:19 AM
+TimeUtc   : 10/16/2026 4:00:19 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 7:27:47 AM
+TimeUtc   : 10/16/2026 4:27:47 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.Copilot_155.0.4283.60_neutral__8wekyb3d8bbwe\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/16/2026 7:27:50 AM
+TimeUtc   : 10/16/2026 4:27:50 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.Copilot_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/16/2026 7:34:23 AM
+TimeUtc   : 10/16/2026 4:34:23 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name firefox-portal-detection.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/16/2026 7:39:36 AM
+TimeUtc   : 10/16/2026 4:39:36 AM
+Id        : 1014
+Level     : Warning
+Provider  : Microsoft-Windows-DNS-Client
+Message   : Name resolution for the name v10.events.data.microsoft.com timed out after none of the configured DNS servers responded.
+
+TimeLocal : 10/16/2026 8:38:13 AM
+TimeUtc   : 10/16/2026 5:38:13 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\microsoft.windows.search_cw5n1h2txyewy\AC\GEH\POF.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/16/2026 10:01:25 AM
+TimeUtc   : 10/16/2026 7:01:25 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.Windows.Photos_8wekyb3d8bbwe\SystemAppData\Helium\User.dat was cleared updating 5 keys and creating 1 modified pages.
+
+TimeLocal : 10/16/2026 10:01:25 AM
+TimeUtc   : 10/16/2026 7:01:25 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.Windows.Photos_8wekyb3d8bbwe\SystemAppData\Helium\UserClasses.dat was cleared updating 2 keys and creating 1 modified pages.
+
+TimeLocal : 10/16/2026 12:00:00 PM
+TimeUtc   : 10/16/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 3054585 seconds.
+
+TimeLocal : 10/16/2026 12:48:59 PM
+TimeUtc   : 10/16/2026 9:48:59 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/16/2026 12:49:05 PM
+TimeUtc   : 10/16/2026 9:49:05 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 12:49:05 PM
+TimeUtc   : 10/16/2026 9:49:05 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 12:49:05 PM
+TimeUtc   : 10/16/2026 9:49:05 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 12:49:05 PM
+TimeUtc   : 10/16/2026 9:49:05 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 12:49:08 PM
+TimeUtc   : 10/16/2026 9:49:08 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 12:49:08 PM
+TimeUtc   : 10/16/2026 9:49:08 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 12:49:08 PM
+TimeUtc   : 10/16/2026 9:49:08 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 12:49:08 PM
+TimeUtc   : 10/16/2026 9:49:08 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 1:02:34 PM
+TimeUtc   : 10/16/2026 10:02:34 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/16/2026 1:02:34 PM
+TimeUtc   : 10/16/2026 10:02:34 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/16/2026 1:02:34 PM
+TimeUtc   : 10/16/2026 10:02:34 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/16/2026 1:02:51 PM
+TimeUtc   : 10/16/2026 10:02:51 AM
+Id        : 4003
+Level     : Warning
+Provider  : Microsoft-Windows-WLAN-AutoConfig
+Message   : WLAN AutoConfig detected limited connectivity, attempting automatic recovery.  Recovery Type: 4 Error Code: 0x0 Trigger Reason: 1 IP Family: 0 
+
+TimeLocal : 10/16/2026 1:02:57 PM
+TimeUtc   : 10/16/2026 10:02:57 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 1:02:57 PM
+TimeUtc   : 10/16/2026 10:02:57 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 1:02:58 PM
+TimeUtc   : 10/16/2026 10:02:58 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 1:02:58 PM
+TimeUtc   : 10/16/2026 10:02:58 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 1:02:58 PM
+TimeUtc   : 10/16/2026 10:02:58 AM
+Id        : 234
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 successfully disconnected from port .
+
+TimeLocal : 10/16/2026 1:02:58 PM
+TimeUtc   : 10/16/2026 10:02:58 AM
+Id        : 7
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully initialized.
+
+TimeLocal : 10/16/2026 1:02:58 PM
+TimeUtc   : 10/16/2026 10:02:58 AM
+Id        : 5
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : Miniport NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: ) successfully enabled
+
+TimeLocal : 10/16/2026 1:02:58 PM
+TimeUtc   : 10/16/2026 10:02:58 AM
+Id        : 232
+Level     : Information
+Provider  : Microsoft-Windows-Hyper-V-VmSwitch
+Message   : NIC E32746BC-013B-4A29-83F8-924DA58AA021 (Friendly Name: Default Switch) successfully connected to port 7F6D425E-7E25-4931-97C6-D3A5DD427EFF (Friendly Name: Container NIC fde614a5) on switch C08CB7B8-9B3C-408E-8E30-5E16A3AEB444(Friendly Name: Default Switch).
+
+TimeLocal : 10/16/2026 1:04:31 PM
+TimeUtc   : 10/16/2026 10:04:31 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.WindowsStore_22608.1401.7.0_x64__8wekyb3d8bbwe\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/16/2026 1:04:37 PM
+TimeUtc   : 10/16/2026 10:04:37 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: 9WZDNCRFJBMP-MICROSOFT.WINDOWSSTORE
+
+TimeLocal : 10/16/2026 1:04:42 PM
+TimeUtc   : 10/16/2026 10:04:42 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: 9WZDNCRFJBMP-MICROSOFT.WINDOWSSTORE
+
+TimeLocal : 10/16/2026 1:06:41 PM
+TimeUtc   : 10/16/2026 10:06:41 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\king.com.CandyCrushSodaSaga_1.329.300.0_x64__kgqvnymyfvs32\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/16/2026 1:06:46 PM
+TimeUtc   : 10/16/2026 10:06:46 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: 9NBLGGH1ZRPV-KING.COM.CANDYCRUSHSODASAGA
+
+TimeLocal : 10/16/2026 1:06:46 PM
+TimeUtc   : 10/16/2026 10:06:46 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\king.com.CandyCrushSodaSaga_kgqvnymyfvs32\Settings\settings.dat was cleared updating 1 keys and creating 1 modified pages.
+
+TimeLocal : 10/16/2026 1:06:50 PM
+TimeUtc   : 10/16/2026 10:06:50 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: 9NBLGGH1ZRPV-KING.COM.CANDYCRUSHSODASAGA
+
+TimeLocal : 10/16/2026 2:18:23 PM
+TimeUtc   : 10/16/2026 11:18:23 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\GAMELOFTSA.Asphalt8Airborne_9.2.10.0_x64__0pp20fcewvvtj\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/16/2026 2:18:30 PM
+TimeUtc   : 10/16/2026 11:18:30 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: 9WZDNCRFJ26J-GAMELOFTSA.ASPHALT8AIRBORNE
+
+TimeLocal : 10/16/2026 2:18:32 PM
+TimeUtc   : 10/16/2026 11:18:32 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\GAMELOFTSA.Asphalt8Airborne_0pp20fcewvvtj\Settings\settings.dat was cleared updating 2 keys and creating 1 modified pages.
+
+TimeLocal : 10/16/2026 2:18:38 PM
+TimeUtc   : 10/16/2026 11:18:38 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: 9WZDNCRFJ26J-GAMELOFTSA.ASPHALT8AIRBORNE
+
+TimeLocal : 10/16/2026 5:24:36 PM
+TimeUtc   : 10/16/2026 2:24:36 PM
+Id        : 33
+Level     : Information
+Provider  : Volsnap
+Message   : The oldest shadow copy of volume C: was deleted to keep disk space usage for shadow copies of volume C: below the user defined limit.
+
+TimeLocal : 10/16/2026 5:29:31 PM
+TimeUtc   : 10/16/2026 2:29:31 PM
+Id        : 158
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+
+TimeLocal : 10/16/2026 5:29:33 PM
+TimeUtc   : 10/16/2026 2:29:33 PM
+Id        : 37
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time provider NtpClient is currently receiving valid time data from time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123).
+
+TimeLocal : 10/16/2026 5:29:48 PM
+TimeUtc   : 10/16/2026 2:29:48 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/16/2026 5:29:48 PM
+TimeUtc   : 10/16/2026 2:29:48 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎16T14:29:48.960993100Z from ‎2026‎-‎10‎-‎16T14:29:47.582904000Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11988).
+
+TimeLocal : 10/16/2026 5:29:48 PM
+TimeUtc   : 10/16/2026 2:29:48 PM
+Id        : 35
+Level     : Information
+Provider  : Microsoft-Windows-Time-Service
+Message   : The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->20.101.57.9:123) with reference id 154756372. Current local stratum number is 5.
+
+TimeLocal : 10/16/2026 5:29:48 PM
+TimeUtc   : 10/16/2026 2:29:48 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/16/2026 5:29:48 PM
+TimeUtc   : 10/16/2026 2:29:48 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎16T14:29:48.962090500Z from ‎2026‎-‎10‎-‎16T14:29:48.960993100Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11988).
+
+TimeLocal : 10/16/2026 5:29:48 PM
+TimeUtc   : 10/16/2026 2:29:48 PM
+Id        : 24
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The time zone information was refreshed with exit reason 0. Current time zone bias is -180.
+
+TimeLocal : 10/16/2026 5:29:48 PM
+TimeUtc   : 10/16/2026 2:29:48 PM
+Id        : 1
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The system time has changed to ‎2026‎-‎10‎-‎16T14:29:48.963059200Z from ‎2026‎-‎10‎-‎16T14:29:48.962886300Z.  Change Reason: An application or system component changed the time. Process: '\Device\HarddiskVolume2\Windows\System32\svchost.exe' (PID 11988).
+
+TimeLocal : 10/16/2026 9:46:45 PM
+TimeUtc   : 10/16/2026 6:46:45 PM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/16/2026 9:46:48 PM
+TimeUtc   : 10/16/2026 6:46:48 PM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.59.0) - Current Channel (Broad)
+
+TimeLocal : 10/16/2026 9:47:06 PM
+TimeUtc   : 10/16/2026 6:47:06 PM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.59.0) - Current Channel (Broad)
+
+TimeLocal : 10/17/2026 4:07:07 AM
+TimeUtc   : 10/17/2026 1:07:07 AM
+Id        : 44
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Windows Update started downloading an update.
+
+TimeLocal : 10/17/2026 4:07:07 AM
+TimeUtc   : 10/17/2026 1:07:07 AM
+Id        : 43
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Started: Windows has started installing the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.61.0) - Current Channel (Broad)
+
+TimeLocal : 10/17/2026 4:07:21 AM
+TimeUtc   : 10/17/2026 1:07:21 AM
+Id        : 19
+Level     : Information
+Provider  : Microsoft-Windows-WindowsUpdateClient
+Message   : Installation Successful: Windows successfully installed the following update: Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.461.61.0) - Current Channel (Broad)
+
+TimeLocal : 10/17/2026 4:27:18 AM
+TimeUtc   : 10/17/2026 1:27:18 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.Copilot_155.0.4283.62_neutral__8wekyb3d8bbwe\ActivationStore.dat was cleared updating 0 keys and creating 0 modified pages.
+
+TimeLocal : 10/17/2026 10:25:09 AM
+TimeUtc   : 10/17/2026 7:25:09 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from demand start to auto start.
+
+TimeLocal : 10/17/2026 11:07:02 AM
+TimeUtc   : 10/17/2026 8:07:02 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 11:07:03 AM
+TimeUtc   : 10/17/2026 8:07:03 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 11:21:39 AM
+TimeUtc   : 10/17/2026 8:21:39 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 11:27:39 AM
+TimeUtc   : 10/17/2026 8:27:39 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 11:30:08 AM
+TimeUtc   : 10/17/2026 8:30:08 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 11:50:18 AM
+TimeUtc   : 10/17/2026 8:50:18 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The application-specific permission settings do not grant Local Activation permission for the COM Server application with CLSID  {2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}  and APPID  {15C20B67-12E7-4BB6-92BB-7AFF07997402}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Unavailable SID (Unavailable). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 11:51:36 AM
+TimeUtc   : 10/17/2026 8:51:36 AM
+Id        : 16
+Level     : Information
+Provider  : Microsoft-Windows-Kernel-General
+Message   : The access history in hive \??\C:\Users\ABRAR\AppData\Local\Packages\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe\Settings\settings.dat was cleared updating 8 keys and creating 5 modified pages.
+
+TimeLocal : 10/17/2026 11:59:57 AM
+TimeUtc   : 10/17/2026 8:59:57 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 12:00:00 PM
+TimeUtc   : 10/17/2026 9:00:00 AM
+Id        : 6013
+Level     : Information
+Provider  : EventLog
+Message   : The system uptime is 3140983 seconds.
+
+TimeLocal : 10/17/2026 12:09:02 PM
+TimeUtc   : 10/17/2026 9:09:02 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 12:19:34 PM
+TimeUtc   : 10/17/2026 9:19:34 AM
+Id        : 10016
+Level     : Warning
+Provider  : Microsoft-Windows-DistributedCOM
+Message   : The machine-default permission settings do not grant Local Activation permission for the COM Server application with CLSID  {C2F03A33-21F5-47FA-B4BB-156362A2F239}  and APPID  {316CDED5-E4AE-4B15-9113-7055D84DCC97}  to the user DESKTOP-Q2VB7R5\ABRAR SID (S-1-5-21-3404641266-142924430-2540738323-1001) from address LocalHost (Using LRPC) running in the application container 
+            Microsoft.Windows.ShellExperienceHost_10.0.19041.5072_neutral_neutral_cw5n1h2txyewy SID (S-1-15-2-155514346-2573954481-755741238-1654018636-1233331829-3075935687-2861478708). This security permission can be modified using the Component Services administrative tool.
+
+TimeLocal : 10/17/2026 1:12:35 PM
+TimeUtc   : 10/17/2026 10:12:35 AM
+Id        : 7040
+Level     : Information
+Provider  : Service Control Manager
+Message   : The start type of the Touch Keyboard and Handwriting Panel Service service was changed from auto start to demand start.
+
+
+
+

@@ -100,15 +100,28 @@ REGIME_BARS         = 50    # H4 bars fetched — 50 bars ≈ 8 days of context.
 # LOGGING
 # ------------------------------------------------------------------------------
 from logging.handlers import RotatingFileHandler
-os.makedirs("logs", exist_ok=True)
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    handlers=[
-        RotatingFileHandler("logs/cab_watcher.log", maxBytes=5*1024*1024, backupCount=5, encoding="utf-8"),
-        logging.StreamHandler()
-    ]
-)
+
+
+def _configure_logging():
+    """Configure file+console logging. Called ONLY from run_brain() /
+    __main__ (standalone path) — never at import.
+
+    Pre-W13 (Oct 11 2026): basicConfig + FileHandler ran at module import, so
+    any test importing cab_watcher wrote INFO lines into the production
+    logs/cab_watcher.log. Under unified_runner this call never happens: root
+    logging is configured by unified setup_logging + its own CAB handler
+    first (basicConfig is a no-op once handlers exist), so behaviour there
+    is unchanged.
+    """
+    os.makedirs("logs", exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        handlers=[
+            RotatingFileHandler("logs/cab_watcher.log", maxBytes=25*1024*1024, backupCount=10, encoding="utf-8"),
+            logging.StreamHandler()
+        ]
+    )
 
 # ------------------------------------------------------------------------------
 # GATEWAY  (set by unified_runner; None = standalone mode uses raw mt5)
@@ -133,6 +146,21 @@ def _get_symbol_config(symbol: str) -> dict:
     except Exception as e:
         logging.error(f"Failed to read config for {symbol}: {e}")
         return {}
+
+
+def _get_global_flag(name: str, default=True):
+    """Read a global_settings flag from config.json. Fail-open to default
+    on any error (missing file, bad JSON, missing key) — a config read
+    failure must never change trading behaviour. Same file-read pattern
+    as _get_symbol_config."""
+    try:
+        config_path = Path(__file__).parent.parent / "config" / "config.json"
+        with open(config_path, "r") as f:
+            data = json.load(f)
+        return data.get("global_settings", {}).get(name, default)
+    except Exception as e:
+        logging.error(f"Failed to read global flag {name}: {e}")
+        return default
 
 
 # ------------------------------------------------------------------------------
@@ -742,8 +770,13 @@ def manage_fluid_logic():
         # -- IMMEDIATE EXIT: trade moving wrong direction in first 2 hours -----
         # If within first 2 hours of entry AND R < -0.2 AND no actions taken yet:
         # the entry thesis has not confirmed. Exit before loss compounds.
+        # W12-T4 (Oct 3 2026): hot kill-switch for Tuesday's decision.
+        # global_settings.cab_immediate_exit_enabled (default True). False
+        # skips this block entirely; all management below is untouched.
+        _ie_enabled = _get_global_flag("cab_immediate_exit_enabled", True)
         if (
-            not done                          # no actions taken yet (fresh trade)
+            _ie_enabled
+            and not done                      # no actions taken yet (fresh trade)
             and current_r <= -0.20            # already 0.2R against us
             and "IMMEDIATE_EXIT" not in done
         ):
@@ -861,13 +894,29 @@ def manage_fluid_logic():
                 (pos.price_open + buffer) if is_buy
                 else (pos.price_open - buffer)
             )
-            if _modify_sl(pos, new_sl, label="PROTECTOR"):
+            # W12-T6: tighten-only. After a restart `done` is empty while
+            # the broker SL may already sit beyond BE (tighter than new_sl)
+            # — calling _modify_sl then would LOOSEN protection. Skip that
+            # case (mark done, NOTICE log), never widen the SL.
+            _tighter = (is_buy and new_sl > pos.sl) or (
+                not is_buy and pos.sl != 0 and new_sl < pos.sl)
+            if _tighter:
+                if _modify_sl(pos, new_sl, label="PROTECTOR"):
+                    done.add("PROTECTOR")
+                    logging.info(
+                        f"  * PROTECTOR FIRED #{pos.ticket} | "
+                        f"R={current_r:+.2f} | "
+                        f"New SL={new_sl:.5f} | "
+                        f"Buffer={buffer:.5f}"
+                    )
+            else:
                 done.add("PROTECTOR")
                 logging.info(
-                    f"  * PROTECTOR FIRED #{pos.ticket} | "
+                    f"  * PROTECTOR_SKIPPED_ALREADY_TIGHTER "
+                    f"#{pos.ticket} | "
                     f"R={current_r:+.2f} | "
-                    f"New SL={new_sl:.5f} | "
-                    f"Buffer={buffer:.5f}"
+                    f"broker SL={pos.sl:.5f} already tighter than "
+                    f"BE+buffer={new_sl:.5f} — SL untouched"
                 )
 
         # -- LOCK GATE ---------------------------------------------------------
@@ -997,6 +1046,7 @@ def manage_fluid_logic():
 #  MAIN LOOP
 # ==============================================================================
 def run_brain():
+    _configure_logging()
     if not mt5.initialize(path=TERMINAL_PATH):
         logging.critical("CRITICAL: MT5 initialize() failed - check terminal path")
         return

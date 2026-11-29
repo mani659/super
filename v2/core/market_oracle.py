@@ -25,6 +25,23 @@ class MarketOracle:
         self._thread = None
         
         self._last_bar_times = {sym: {mt5.TIMEFRAME_H4: 0, mt5.TIMEFRAME_M30: 0, mt5.TIMEFRAME_M15: 0} for sym in symbols}
+
+    def stop(self):
+        """Idempotent shutdown hook for the runner finally-block.
+
+        The oracle holds no live thread today (tick() is called directly),
+        but v2_unified_runner's shutdown path calls oracle.stop() — without
+        this, an AttributeError there skips gateway.shutdown()."""
+        try:
+            self.running = False
+            _t, self._thread = self._thread, None
+            if _t is not None:
+                try:
+                    _t.join(timeout=2.0)
+                except Exception:
+                    pass
+        except Exception:
+            pass
         
     def tick(self):
         try:

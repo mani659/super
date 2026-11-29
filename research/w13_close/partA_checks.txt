@@ -1,0 +1,81 @@
+parsed report positions: 4238
+
+======================================================================
+A1. kpi_ledger.csv — Oct 12-16 2026 (true UTC)
+======================================================================
+rows in window: 7103 (first 2026-10-12 00:00:41, last 2026-10-16 22:26:55)
+MIN account_equity Oct12-16 : 6267.18  @ 2026-10-13 00:58:31
+R4 breaker $6,000: room = $267.18 (min equity - 6000)
+R4 triggered? NO
+daily last-row (utc day) equity / balance / open_pnl:
+   2026-10-12  23:59:29  equity=6289.69 balance=6296.5 open_pnl=-6.81
+   2026-10-13  23:59:12  equity=6395.89 balance=6401.76 open_pnl=-5.87
+   2026-10-14  23:59:57  equity=6405.85 balance=6389.9 open_pnl=15.95
+   2026-10-15  23:59:57  equity=6392.51 balance=6381.17 open_pnl=11.34
+   2026-10-16  22:26:55  equity=6372.54 balance=6373.77 open_pnl=-1.23
+
+======================================================================
+A2. Reconcile W13 closed P&L vs equity change
+======================================================================
+W13 (Oct 12-16) closed trades by bot (close-time basis):
+   CAB       n=60   profit=  +126.68  net(profit+comm+swap)=  +126.68
+   GHOST_204 n=2    profit=    -2.75  net(profit+comm+swap)=    -2.75
+   ST        n=55   profit=   -40.19  net(profit+comm+swap)=   -40.19
+   TOTAL     n=117  profit=   +83.74  net=   +83.74
+Oct 10-11 bridge closes (weekend; crypto): n=12 net=-35.88
+      CAB       n=12  net=-35.88
+
+kpi_ledger boundaries (W12 close = last row Fri Oct 9; end = report snapshot):
+   W12-close row   2026-10-09 21:11:19  equity=6326.92 balance=6325.91 open_pnl=1.01
+   report-time row 2026-10-16 22:26:55  equity=6372.54 balance=6373.77 open_pnl=-1.23
+   delta equity   = +45.62
+   delta balance  = +47.86  (= closed P&L since W12 close)
+   delta open_pnl = -2.24
+   check: d_eq(+45.62) == d_bal(+47.86) + d_op(-2.24) = +45.62
+
+Balance identity:  d_bal  ==  (W13 closed +83.74) + (Oct10-11 bridge -35.88) = +47.86
+
+Reconciliation of +$83.74 (W13 closed) vs equity change:
+   W13 closed net                 = +83.74
+   equity change (W12 close->now) = +45.62
+   gap                            = +38.12
+   EXPLANATION (NOT just floating P&L):
+     gap = (Oct10-11 weekend closes +35.88) + (floating open P&L change +2.24) = +38.12
+   The dominant part of the $38 'gap' is the Sun Oct 11 weekend crypto
+   closes (-35.88), OUTSIDE the Mon-Fri W13 window; only +2.24 is floating P&L.
+   NOTE: draft's suggested $38 = 'floating P&L' is INCOMPLETE; corrected here.
+
+======================================================================
+A3. CAB count reconcile + R3 status
+======================================================================
+CAB closed counts by window (close-time basis):
+   W12 (Oct 5-9)        CAB n=68
+   W13 (Oct 12-16)      CAB n=60
+   W12+W13 (Oct 5-16)   CAB n=140
+   W12+W13 (Oct 5-16)   ST  n=105
+   RECONCILE: W12 plan '68' = CAB Oct 5-9 only. Oct 5-16 (W12+W13) = 140.
+   R3 formal window is W12-W14 (Oct 5-Oct 23); only Oct 5-16 available now.
+
+R3 definition (WEEK12_TRADING_PLAN.md section 4): by end of W14 a bot passes
+if, over >=100 closed trades inside W12-W14 only, net of spread and commission,
+the 95% lower bound of mean net $/trade > 0. net = profit+commission+swap
+(MT5 profit already includes spread on market fills; commission and swap added).
+
+CAB (W12-W14 window, Oct 5-16 data): n=140
+   mean net $/trade = +1.272 ; WR=42.9%
+   i.i.d. bootstrap 95% CI (2.5-97.5): [-0.624, +3.366]
+   one-sided 95% lower (5th pct): -0.337
+   weekly-block bootstrap 95% CI: [+0.643, +2.111]
+   R3 PASS? False   (n>=100: True ; lower bound >0: False)
+
+ST (W12-W14 window, Oct 5-16 data): n=105
+   mean net $/trade = -1.275 ; WR=30.5%
+   i.i.d. bootstrap 95% CI (2.5-97.5): [-2.516, -0.041]
+   one-sided 95% lower (5th pct): -2.307
+   weekly-block bootstrap 95% CI: [-1.874, -0.731]
+   R3 PASS? False   (n>=100: True ; lower bound >0: False)
+
+GHOST 202: live path closed (switch off since Oct 3); cannot reach n>=100.
+GHOST_204: n=3 in Oct5-16 (no R3 path).
+
+(Report written: C:\Users\ABRAR\Desktop\MT5Bot\Super\research\w13_close\partA_checks.txt)

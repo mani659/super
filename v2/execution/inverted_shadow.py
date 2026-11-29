@@ -59,15 +59,39 @@ import csv
 import json
 import logging
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from datetime import datetime
 from typing import Optional, Dict, Any
+from v2.core.pressure_config import MeterRecord
 
 logger = logging.getLogger("InvertedShadow")
 
 LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))), "logs")
 SHADOW_CSV = os.path.join(LOG_DIR, "v2_shadow_inverted_ghost.csv")
+# D1 FIX (week-1 readout, 2026-10-03): open legs used to live only in memory,
+# so a process restart silently destroyed every leg still in flight. 16 legs (4.9%
+# of the sample) vanished on the 2026-09-29 restart — every one of them a NATIVE
+# TP with its WIDE counterpart still open — and that is what made conformance
+# gate C2 (rows == 2 x signals) unsatisfiable. Open legs and the running counters
+# are now mirrored to this sidecar after every mutation, so a restart resumes the
+# sample instead of truncating it. The CSV is still append-only and remains the
+# source of truth for resolved rows; the sidecar is only used to reload in-flight
+# state at construction.
+SHADOW_SIDECAR = os.path.join(LOG_DIR, "v2_shadow_open_legs.json")
+
+
+def _sidecar_path() -> str:
+    """Where in-flight legs are mirrored, derived from the current SHADOW_CSV.
+
+    Derived rather than hard-coded so that anything which redirects SHADOW_CSV
+    (verify_v2_changeset.py and test_week_gates.py both do) automatically gets a
+    matching sidecar. With a separate constant the redirect missed this file and
+    every shadow instance in a test process shared one production path — state
+    leaked between cases and the tests wrote into logs/.
+    """
+    base, _ = os.path.splitext(SHADOW_CSV)
+    return base + "_open_legs.json"
 
 SHADOW_HEADER = [
     "signal_ts_utc", "variant", "symbol", "real_side", "mirror_side",
@@ -141,6 +165,7 @@ class InvertedGhostShadow:
     """
 
     _lock = threading.Lock()
+    _meter_writer = None
 
     def __init__(self, gateway, config_path: str):
         self.gateway = gateway
@@ -154,7 +179,13 @@ class InvertedGhostShadow:
                         # input, or hook error) so the C2 row-count check can
                         # distinguish "no signals" from "signals lost".
                         "skipped": 0}
+        # Week-12 pressure-meter KPI writer. Set by the runner via
+        # attach_meter_writer(); None means "not present" so the shadow stays
+        # import-free for deployments that do not carry the meter.
+        self._meter_writer = None
         self._ensure_csv()
+        # D1: resume legs/counters left open by the previous process, if any.
+        self._load_persist()
 
     # ------------------------------------------------------------------ infra
     def _file_mtime(self) -> float:
@@ -162,6 +193,76 @@ class InvertedGhostShadow:
             return os.path.getmtime(self.config_path)
         except Exception:
             return 0.0
+
+    # -------------------------------------------------- persistence (D1)
+    def _save_persist(self) -> None:
+        """Mirror in-flight legs and counters to the sidecar. Never raises.
+
+        Called after every mutation (signal append, resolve, safety-valve trim)
+        so a hard kill loses at most the last tick's worth of state rather than
+        the whole sample. Best-effort by design: a failure here must never break
+        the shadow's live behaviour, so every exception is swallowed and logged.
+        """
+        try:
+            payload = {
+                "saved_utc": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
+                "counts": dict(self._counts),
+                "legs": [asdict(leg) for leg in self._open],
+            }
+            sidecar = _sidecar_path()
+            # Write-then-replace so a kill mid-write cannot corrupt the file.
+            tmp = sidecar + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(payload, f, default=str)
+            os.replace(tmp, sidecar)
+        except Exception as e:
+            logger.warning(f"inverted shadow persist failed: {e}")
+
+    def _load_persist(self) -> None:
+        """Restore legs/counters left open by the previous process. Never raises."""
+        try:
+            sidecar = _sidecar_path()
+            if not os.path.exists(sidecar):
+                return
+            with open(sidecar, encoding="utf-8") as f:
+                payload = json.load(f)
+            legs = payload.get("legs") or []
+            counts = payload.get("counts") or {}
+            if not isinstance(legs, list):
+                raise ValueError("legs is not a list")
+            restored = 0
+            for raw in legs:
+                if not isinstance(raw, dict):
+                    continue
+                try:
+                    raw["meta"] = dict(raw.get("meta") or {})
+                    leg = ShadowLeg(**{k: v for k, v in raw.items()
+                                       if k in ShadowLeg.__dataclass_fields__})
+                except (TypeError, ValueError) as bad:
+                    logger.warning(f"inverted shadow sidecar leg dropped: {bad}")
+                    continue
+                # Mark reloads so a leg that actually resolved just before a kill
+                # is visible in the CSV as a reload rather than masquerading as a
+                # normal in-flight row.
+                leg.meta.setdefault("reloaded", True)
+                leg.meta.setdefault("reloaded_utc",
+                                    datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"))
+                self._open.append(leg)
+                restored += 1
+            for k in ("signals", "resolved", "dropped", "skipped"):
+                if isinstance(counts.get(k), int):
+                    self._counts[k] = counts[k]
+            if restored or counts:
+                logger.info(
+                    f"INVERTED_SHADOW_RESUMED | legs={restored} | "
+                    f"signals={self._counts['signals']} "
+                    f"resolved={self._counts['resolved']} "
+                    f"dropped={self._counts['dropped']} "
+                    f"skipped={self._counts['skipped']}"
+                )
+        except Exception as e:
+            # Corrupt sidecar must degrade to "start empty", never crash the bot.
+            logger.warning(f"inverted shadow sidecar unreadable, starting empty: {e}")
 
     def _refresh(self) -> Dict[str, Any]:
         m = self._file_mtime()
@@ -194,6 +295,11 @@ class InvertedGhostShadow:
                         cw.writerow(r)
         except Exception as e:
             logger.debug(f"inverted shadow CSV write failed: {e}")
+
+    # ------------------------------------------------------------------ meter / attachment
+    def attach_meter_writer(self, writer) -> None:
+        """Week-12 pressure-meter KPI writer. Places no orders; fail-safe."""
+        self._meter_writer = writer
 
     # ------------------------------------------------------------------ signals
     def on_signal(self, *, real_side: int, entry_price: float, real_stop: float,
@@ -265,6 +371,53 @@ class InvertedGhostShadow:
                 self._open.append(leg)
 
             self._counts["signals"] += 1
+
+            # Week-12 pressure-meter KPI invoice, emitted at the signal point,
+            # before any gate and before the shadow's own SIGNAL log line, so the
+            # pre-gate invoice is the first record of the signal and is comparable
+            # week-over-week even when the router later vetoes the order.
+            _ts_now = float(ts or __import__("time").time())
+            _meter_dir = "BUY" if real_side > 0 else "SELL"
+            if self._meter_writer is not None:
+                try:
+                    from v2.core.pressure_config import MeterRecord
+                    _pre = MeterRecord(
+                        run_id="",
+                        meter_enable="OFF",
+                        bot="GhostSniperBotV2",
+                        magic=0,
+                        symbol=symbol,
+                        direction=_meter_dir,
+                        regime_fired=meta.get("regime", "") or "",
+                        regime_meter="",
+                        atr_at_signal=float(atr or 0.0),
+                        conviction_at_signal=float(conviction or 0.0),
+                        spread_at_signal=0.0,
+                        tick_volume_at_bar=0.0,
+                        tv_surge_ratio=0.0,
+                        atr_pct_m15=-1.0,
+                        body_pct_m15=-1.0,
+                        meter_decision="PASS_PRE_GATE",
+                        decision_reason="PRE_GATE_INVOICE",
+                        hold_started_ts=_ts_now,
+                        hold_timeout_ts=0.0,
+                        signal_age_s=0.0,
+                        outcome_event="",
+                        outcome_minutes=-1.0,
+                        outcome_pnl_usd=0.0,
+                        confidence_at_signal=float(conviction or 0.0),
+                        spread_cost_ratio_at_signal=0.0,
+                        holding_penalty_usd=0.0,
+                        overlap_cost_usd=0.0,
+                        tp_dist_px_at_signal=0.0,
+                        benchmark_pnl_usd=0.0,
+                        blocked_metric_value=0.0,
+                    )
+                    self._meter_writer.write(_pre)
+                except Exception as _mwe:
+                    logger.debug(f"shadow meter invoice write failed: {_mwe}")
+
+            self._save_persist()
             logger.info(
                 f"INVERTED_SHADOW_SIGNAL | {symbol} real_side="
                 f"{'BUY' if real_side > 0 else 'SELL'} mirror_side="
@@ -286,6 +439,7 @@ class InvertedGhostShadow:
             ts = ts or __import__("time").time()
             max_hold_s = cfg["max_hold_minutes"] * 60.0
             done = []
+            _open_before = len(self._open)
             for leg in self._open:
                 leg.samples += 1
                 if leg.side > 0:
@@ -359,6 +513,56 @@ class InvertedGhostShadow:
                         "status": "RESOLVED",
                         "meta": json.dumps(leg.meta, default=str)[:200],
                     }])
+
+                    # Week-12 pressure-meter KPI outcome update. The shadow knows
+                    # the outcome at resolution (filled/stopped/time) and can append
+                    # the outcome_event/outcome_minutes/outcome_pnl proxy for the same
+                    # signal the pre-gate invoice covered. This is a proxy row tied to
+                    # the same signal identity as the invoice; the live book's real
+                    # fill/exit is the authoritative PnL source and is logged by the
+                    # bot at fill time.
+                    if self._meter_writer is not None:
+                        try:
+                            _myn = datetime.utcfromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S")
+                            _leg_meta = dict(leg.meta or {})
+                            _meter_dir = "BUY" if leg.side < 0 else "SELL"
+                            _out_pnl = round(gross - _spread, 4)
+                            _out_min = round((ts - leg.opened_ts) / 60.0, 3)
+                            _outcome_row = MeterRecord(
+                                run_id="",
+                                meter_enable="OFF",
+                                bot="GhostSniperBotV2",
+                                magic=0,
+                                symbol=leg.meta.get("symbol", ""),
+                                direction=_meter_dir,
+                                regime_fired=_leg_meta.get("regime", "") or "",
+                                regime_meter="",
+                                atr_at_signal=float(leg.atr or 0.0),
+                                conviction_at_signal=float(_leg_meta.get("conviction", 0.0) or 0.0),
+                                spread_at_signal=0.0,
+                                tick_volume_at_bar=0.0,
+                                tv_surge_ratio=0.0,
+                                atr_pct_m15=-1.0,
+                                body_pct_m15=-1.0,
+                                meter_decision="RESOLVED_SHADOW_PROXY",
+                                decision_reason="SHADOW_RESOLUTION_PROXY",
+                                hold_started_ts=float(leg.opened_ts),
+                                hold_timeout_ts=float(ts),
+                                signal_age_s=float(ts - leg.opened_ts),
+                                outcome_event="RESOLVED_SHADOW",
+                                outcome_minutes=_out_min,
+                                outcome_pnl_usd=_out_pnl,
+                                confidence_at_signal=float(_leg_meta.get("conviction", 0.0) or 0.0),
+                                spread_cost_ratio_at_signal=float(_spread or 0.0),
+                                holding_penalty_usd=0.0,
+                                overlap_cost_usd=0.0,
+                                tp_dist_px_at_signal=0.0,
+                                benchmark_pnl_usd=_out_pnl,
+                                blocked_metric_value=0.0,
+                            )
+                            self._meter_writer.write(_outcome_row)
+                        except Exception as _mwe2:
+                            logger.debug(f"shadow meter outcome write failed: {_mwe2}")
                     self._counts["resolved"] += 1
                     done.append(leg)
                     logger.info(
@@ -376,6 +580,11 @@ class InvertedGhostShadow:
                 # Safety valve: never let the shadow grow unbounded.
                 self._counts["dropped"] += len(self._open) - 400
                 del self._open[400:]
+            # D1: persist only on a structural change (leg appended or resolved).
+            # MFE/MAE are recomputed on the first tick after a reload, so there is
+            # nothing worth writing on ticks where the open set did not move.
+            if done or len(self._open) != _open_before:
+                self._save_persist()
         except Exception as e:
             logger.debug(f"inverted shadow tick failed: {e}")
 

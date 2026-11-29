@@ -1,0 +1,62 @@
+====================================================================================================
+V2 ANATOMY -- risk, costs, cohorts
+====================================================================================================
+
+--- 1. RISK TAKEN PER TRADE (exit ledger: EntryRiskMoney) ---
+symbol     n     risk med   risk p90   risk max   net $     
+XAUUSDm    11    17.11      22.18      25.31      -93.77    
+XAGUSDm    12    16.23      19.33      23.17      -30.05    
+USOILm     30    7.19       9.79       11.26      33.75     
+BTCUSDm    16    4.23       6.11       6.49       -19.51    
+ETHUSDm    29    2.17       2.46       3.69       -5.60     
+GBPUSDm    10    1.60       1.95       2.33       2.93      
+EURUSDm    17    1.28       1.80       2.56       -4.75     
+USDJPYm    13    0.97       1.09       1.90       -4.10     
+EURGBPm    14    0.74       1.08       1.08       -4.51     
+AUDNZDm    22    0.64       0.82       2.79       -1.46     
+all ST ledger rows: n=174 median risk $2.13  p90 $13.93  max $25.31  sum $817.70
+
+--- 2. ST R DISTRIBUTION BY EXIT PATH (report deal comment; all-time) ---
+exit                   n     net $     mean $    WR%     avg R     hold h   
+DECAY                  295   364.26    1.235     56.9    0.170     1.35     
+broker_SL              195   -678.43   -3.479    6.7     -0.815    0.50     
+DEAD                   18    -41.36    -2.298    27.8    -0.363    0.87     
+broker_TP              7     65.35     9.336     100.0   4.370     4.14     
+market                 1     9.09      9.090     100.0   0.000     56.76    
+
+ST post-T0 R by ledger exit class:
+  SL           n=99   meanR  -0.663  mean$   -2.922  sum$   -289.31
+  TP           n=50   meanR  +0.791  mean$   +3.249  sum$   +162.45
+  BE_SCRATCH   n=25   meanR  -0.013  mean$   -0.008  sum$     -0.21
+
+--- 3. METALS CONCENTRATION (ST, post-T0) ---
+  XAUUSDm   n=16  net=  -134.68 mean=  -8.42 | risk med $17.11 | meanR -0.46 | holds med 1.15 h
+  XAGUSDm   n=23  net=  -163.50 mean=  -7.11 | risk med $16.23 | meanR -0.17 | holds med 1.00 h
+  BTCUSDm   n=25  net=   -42.89 mean=  -1.72 | risk med $4.23 | meanR -0.31 | holds med 1.00 h
+  metals n=39 net=-298.18 | everything else n=240 net=-55.81 | metals share of ST loss 84%
+
+--- 4. CAB ANATOMY, post-T0 ---
+exit                   n     net $     mean $    WR%     med hold 
+runner_market_close    206   -447.71   -2.173    18.4    4.00     
+CAB_REVERSAL           125   18.70     0.150     36.8    8.00     
+broker_SL              31    446.72    14.410    83.9    9.76     
+  close-hour histogram: {0: 66, 1: 1, 2: 4, 3: 1, 4: 29, 6: 1, 7: 1, 8: 27, 11: 2, 12: 45, 13: 15, 14: 2, 15: 4, 16: 45, 17: 11, 18: 1, 20: 78, 21: 19, 22: 7, 23: 3}
+  top 5 winners: [('XAGUSDm', 110.65, 58.5), ('XAGUSDm', 103.0, 15.8), ('XAGUSDm', 62.9, 5.8), ('XAUUSDm', 51.08, 16.0), ('XAUUSDm', 47.63, 8.0)]
+  top 5 losers : [('XAUUSDm', -36.74, 4.0), ('XAUUSDm', -34.46, 0.5), ('XAGUSDm', -31.65, 4.0), ('XAGUSDm', -25.25, 0.4), ('XAGUSDm', -25.2, 8.0)]
+  mean +0.049 | sd 12.02 | best +110.65 | worst -36.74 | sum of top 10 +524.53 (2962% of net)
+
+--- 5. COST STRUCTURE ---
+bot            n     commission   swap         net         
+CAB            1275  0.00         0.00         -170.69     
+ST             516   0.00         0.00         -281.09     
+GHOST_CACHE    61    0.00         0.00         -53.79      
+GHOST_REV      2080  0.00         0.00         -838.38     
+GHOST_SCL      15    0.00         0.00         -10.61      
+all closed: commission +0.00 | swap +0.00 | profit -1354.57 | net -1354.57
+
+--- 6. REPEAT-STOP PATTERN (ST, post-T0) ---
+stop-outs: 96 of 279 (34%)
+by symbol: {'ETHUSDm': 16, 'EURGBPm': 11, 'BTCUSDm': 11, 'USDJPYm': 10, 'XAGUSDm': 10, 'AUDNZDm': 9, 'USOILm': 9, 'EURUSDm': 9, 'GBPUSDm': 6, 'XAUUSDm': 5}
+(n stops, of which within 6h of the previous stop on that symbol): {'GBPUSDm': (6, 2), 'ETHUSDm': (16, 9), 'AUDNZDm': (9, 0), 'USDJPYm': (10, 1), 'EURGBPm': (11, 4), 'USOILm': (9, 1), 'BTCUSDm': (11, 3), 'XAUUSDm': (5, 0), 'XAGUSDm': (10, 3), 'EURUSDm': (9, 2)}
+stop cohort entry hour: {0: 5, 1: 9, 2: 2, 4: 1, 5: 2, 6: 6, 7: 3, 8: 3, 9: 1, 11: 4, 12: 17, 13: 18, 14: 16, 15: 1, 17: 2, 18: 2, 19: 1, 21: 3}
+decay cohort entry hour: {0: 12, 1: 11, 2: 5, 3: 5, 4: 5, 5: 9, 6: 8, 7: 16, 8: 19, 9: 3, 10: 5, 11: 6, 12: 10, 13: 18, 14: 13, 15: 8, 16: 3, 17: 2, 18: 4, 21: 2, 22: 3}

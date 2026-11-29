@@ -144,8 +144,10 @@ def setup_logging(level: str = "INFO"):
     fmt = logging.Formatter("%(asctime)s [%(name)s] %(levelname)s | %(message)s")
 
     # File handler: full INFO detail
+    # Pre-W13 (Oct 11 2026): 5MBx5 retained ~17h. 25MBx10 ~= 275MB/family
+    # for >=7d retention. Logging-only; no behaviour change.
     fh = logging.handlers.RotatingFileHandler(
-        f"logs/{LOG_FILE}", maxBytes=5*1024*1024, backupCount=5, encoding="utf-8"
+        f"logs/{LOG_FILE}", maxBytes=25*1024*1024, backupCount=10, encoding="utf-8"
     )
     fh.setFormatter(fmt)
     fh.setLevel(logging.INFO)
@@ -186,15 +188,21 @@ _DEFAULT_SWITCHES = {
     "cab_enabled": True,
     # 203 removed — trend-follow handed off to SuperTrend bot
     "ghost_grid": {"201": True, "202": True, "204": True},
+    # W12-T5: dormant per-symbol entry allowlist (capital-breaker cut).
+    # None (default) = all symbols allowed, zero behaviour change.
+    "st_symbol_allowlist": None,
 }
 
 
 def load_switches(config_path: str) -> dict:
+    # Pre-W13 (Oct 11 2026): module-level last-state for SWITCH_CHANGE
+    # visibility. Fail-open behaviour below is unchanged.
+    global _SWITCHES_LAST
     try:
         with open(config_path, encoding="utf-8") as f:
             data = json.load(f)
         sw = data.get("switches", {})
-        return {
+        result = {
             "supertrend_enabled": bool(sw.get("supertrend_enabled", True)),
             "cab_enabled": bool(sw.get("cab_enabled", True)),
             # 203 removed — load_switches no longer exposes a 203 key
@@ -203,13 +211,44 @@ def load_switches(config_path: str) -> dict:
                 "202": bool(sw.get("ghost_grid", {}).get("202", True)),
                 "204": bool(sw.get("ghost_grid", {}).get("204", True)),
             },
+            # W12-T5: st_symbol_allowlist passes through verbatim when it is
+            # a list of symbols, else None (fail open — malformed values must
+            # never silently disable entries).
+            "st_symbol_allowlist": (
+                [str(s) for s in sw["st_symbol_allowlist"]]
+                if isinstance(sw.get("st_symbol_allowlist"), list)
+                else None
+            ),
         }
     except Exception as e:
         logging.getLogger("UnifiedRunner").warning(
             f"load_switches: could not read {config_path} ({e}) — "
             f"defaulting to all-enabled"
         )
-        return dict(_DEFAULT_SWITCHES)
+        result = dict(_DEFAULT_SWITCHES)
+    try:
+        _flat = (result["supertrend_enabled"], result["cab_enabled"],
+                 result["ghost_grid"]["201"], result["ghost_grid"]["202"],
+                 result["ghost_grid"]["204"], repr(result["st_symbol_allowlist"]))
+        _prev = globals().get("_SWITCHES_LAST", None)
+        if _prev is None:
+            logging.getLogger("UnifiedRunner").warning(
+                f"SWITCH_STATE st={result['supertrend_enabled']} "
+                f"cab={result['cab_enabled']} "
+                f"201={result['ghost_grid']['201']} "
+                f"202={result['ghost_grid']['202']} "
+                f"204={result['ghost_grid']['204']} "
+                f"allowlist={result['st_symbol_allowlist']}")
+        elif _flat != _prev:
+            logging.getLogger("UnifiedRunner").warning(
+                f"SWITCH_CHANGE {_prev} -> {_flat}")
+        _SWITCHES_LAST = _flat
+    except Exception:
+        pass
+    return result
+
+
+_SWITCHES_LAST = None
 
 
 SESSION_LOG_HEADER = [
@@ -217,6 +256,174 @@ SESSION_LOG_HEADER = [
     "r_multiple", "regime", "conviction", "virtual_layer_depth",
 ]
 _csv_lock = threading.Lock()
+_shadow_csv_lock = threading.Lock()
+# W12-T2: last GHOST_ARM_BLOCKED_ST_LONG log epoch per blocking ticket
+# (rate limit: one line per 60s per ticket).
+_F6_LOG_LAST: dict = {}
+# Pre-W13 (Oct 11 2026): last KR_SYNC_NOTICE epoch per ticket (10-min limit).
+_KR_SYNC_LOG_LAST: dict = {}
+
+
+def _kr_sync_warn_gate(ticket, thesis, now):
+    """Decide whether a KR_SYNC_NOTICE WARNING may be emitted (logging-only,
+    unit-tested). The unregister decision is made elsewhere and untouched.
+    Returns False (skip) for virtual theses (exempt from reconcile by
+    design) and ticket >= 999999; real tickets warn at most once per
+    10 minutes. Never raises."""
+    try:
+        if bool(getattr(thesis, "is_virtual", False)):
+            return False
+        try:
+            _t = int(ticket)
+        except (TypeError, ValueError):
+            return False
+        if _t >= 999999:
+            return False
+        if now - _KR_SYNC_LOG_LAST.get(ticket, 0.0) < 600:
+            return False
+        _KR_SYNC_LOG_LAST[ticket] = now
+        return True
+    except Exception:
+        return False
+# Pre-W13 (Oct 11 2026): gate-block spam limiter state.
+# name -> [last_emit_epoch, suppressed_since_emit].
+_BLOCK_LOG_STATE: dict = {}
+
+
+def _block_log_gate(name, now):
+    """Rate limiter for gate-block log spam (logging-only, unit-tested).
+
+    First event emits immediately; afterwards at most one line per 60 s.
+    Returns (emit, n) where n = suppressed-events-since-last-emit INCLUDING
+    this event, so SUMMING n over emitted lines reconstructs the exact total
+    up to the trailing partial window (events after the last emit, <60 s
+    worth, are counted at the next emit). Control flow of callers untouched."""
+    try:
+        _st = _BLOCK_LOG_STATE.get(name)
+        if _st is None:
+            _BLOCK_LOG_STATE[name] = [now, 0]
+            return True, 1
+        _last, _suppressed = _st
+        _suppressed += 1
+        if (now - _last) >= 60:
+            _BLOCK_LOG_STATE[name] = [now, 0]
+            return True, _suppressed
+        _BLOCK_LOG_STATE[name] = [_last, _suppressed]
+        return False, 0
+    except Exception:
+        return True, 1
+GHOST_SHADOW_CSV = "logs/ghost_shadow_fills.csv"
+GHOST_SHADOW_HEADER = [
+    "ts_utc", "side", "price", "sl_raw", "sl_guarded", "tp_2R",
+    "tp_1p5R", "atr", "spread", "session", "regime", "conviction",
+    "adx", "gate_202", "liq_class", "liq_gap_atr", "m15_target",
+]
+_last_shadow_csv_err = 0.0
+
+
+def _kr_reconcile_cycle(gateway, kr, magics):
+    """W12-T2/A3: one guarded KR stale-thesis reconcile pass, extracted so
+    unit tests can drive it with a mock gateway. Testable contract:
+      - unhealthy gateway -> [] without touching KR
+      - positions read not a list/tuple -> []
+      - account unreadable -> []
+      - margin > 0 with zero tickets read (inconsistent read: positions
+        exist but none returned) -> [] + DEBUG KR_RECONCILE_SKIP_INCONSISTENT
+      - otherwise -> kr.reconcile(ticket set, magics=magics)
+    Never raises. Never gates management (caller runs it beside, not
+    inside, any management path)."""
+    _log = logging.getLogger("UnifiedRunner")
+    try:
+        if not gateway.is_healthy:
+            return []
+        positions = gateway.positions_get()
+        if not isinstance(positions, (list, tuple)):
+            return []
+        tickets = set()
+        for _p in positions:
+            try:
+                tickets.add(int(_p.ticket))
+            except (TypeError, ValueError, AttributeError):
+                pass
+        try:
+            acc = gateway.account_info()
+        except Exception:
+            acc = None
+        if acc is None:
+            return []
+        try:
+            _margin = float(getattr(acc, "margin", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            _margin = 0.0
+        if _margin > 0 and len(tickets) == 0:
+            _log.debug("KR_RECONCILE_SKIP_INCONSISTENT | margin>0 but "
+                       "0 tickets read — skipping reconcile cycle")
+            return []
+        return kr.reconcile(tickets, magics=magics)
+    except Exception as _e:
+        _log.debug(f"KR reconcile cycle error: {_e}")
+        return []
+
+
+def _kr_sync_should_unregister(ticket, snapshot, now,
+                               min_absent=2, max_age_s=180):
+    """W12-T2/T6: two-channel unregister predicate for the GhostWatcher
+    KR-cleanup SYNC. Returns True ONLY when staleness is confirmed by
+    BOTH channels:
+      (1) heartbeat IPC read missed `ticket` on >= min_absent reconcile
+          passes (snapshot["absent"] counters written by
+          KnowledgeRegister.reconcile), AND
+      (2) the caller (watcher loop) misses it on its own read NOW
+          (the caller checks channel 2 itself; this predicate checks
+          channel 1 + freshness).
+    Stale snapshots (> max_age_s) or malformed input -> False (NOTICE,
+    never unregister). Removed-set membership is NOT consulted: reconcile
+    already unregistered those theses itself, so a removed ticket can
+    never appear in the watcher's registered set. Never raises."""
+    try:
+        if not isinstance(snapshot, dict):
+            return False
+        try:
+            ts = float(snapshot.get("ts", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            return False
+        if (now - ts) > max_age_s:
+            return False
+        absent = snapshot.get("absent", None)
+        if not isinstance(absent, dict):
+            return False
+        try:
+            n = int(absent.get(ticket, 0))
+        except (TypeError, ValueError):
+            return False
+        return n >= min_absent
+    except Exception:
+        return False
+
+
+def _write_ghost_shadow_fill(row: dict):
+    """Append one shadow-fill outcome row (W12-T3). Header-once.
+    All failures swallowed — file-lock/permission errors log at DEBUG
+    at most once per minute. Never affects the fire path."""
+    global _last_shadow_csv_err
+    try:
+        need_header = (not os.path.isfile(GHOST_SHADOW_CSV)
+                       or os.path.getsize(GHOST_SHADOW_CSV) == 0)
+        os.makedirs("logs", exist_ok=True)
+        with _shadow_csv_lock:
+            with open(GHOST_SHADOW_CSV, "a", newline="",
+                      encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=GHOST_SHADOW_HEADER,
+                                   extrasaction="ignore")
+                if need_header:
+                    w.writeheader()
+                w.writerow(row)
+    except Exception as e:
+        now = time.time()
+        if now - _last_shadow_csv_err > 60:
+            _last_shadow_csv_err = now
+            logging.getLogger("Thread.GhostHunter").debug(
+                f"shadow fill CSV write failed: {e}")
 
 
 def _init_session_log():
@@ -455,6 +662,19 @@ def supertrend_thread(gateway: MT5Gateway, shared: SharedState,
                 # blocks new entries, manage_open_positions still runs regardless
                 cb_allows = shared.check_entries_allowed()
                 switches  = load_switches(config_path)
+                # W12-T5: dormant per-symbol entry allowlist (capital-breaker
+                # cut). Applied per cycle so config edits land with no restart.
+                # Management always continues — only NEW entries are gated
+                # (enforced inside SuperTrendBot.run_cycle).
+                _st_allow = switches.get("st_symbol_allowlist")
+                for _bot in bots:
+                    try:
+                        _sym = _bot.config.symbol
+                    except Exception:
+                        continue
+                    _bot._entry_allowed = (
+                        _st_allow is None or _sym in _st_allow
+                    )
                 pos_count = len(gateway.positions_get() or [])
                 allow_entries = cb_allows and switches["supertrend_enabled"] and pos_count < MAX_GLOBAL_POSITIONS
                 runner.run_cycle_all(circuit_breaker_allows=allow_entries)
@@ -513,8 +733,17 @@ def ghost_watcher_thread(gateway: MT5Gateway, shared: SharedState,
             except Exception as e:
                 log.error(f"Watcher cycle error: {e}", exc_info=True)
 
-            # KR cleanup: unregister theses for positions broker closed via SL/TP
-            # Mirrors the pattern in cab_watcher.py manage_fluid_logic() stale cleanup
+            # W12-T2/T6: KR cleanup, TWO-CHANNEL rule. A SYNC mismatch
+            # (thesis registered but position missing from this read)
+            # alone NEVER unregisters — downgraded to KR_SYNC_NOTICE.
+            # Unregister requires staleness confirmed by BOTH channels:
+            #   (1) heartbeat IPC read missing the ticket on >=2 reconcile
+            #       passes (the reconciled_theses snapshot imported from
+            #       the KR singleton), AND
+            #   (2) this watcher loop's own positions read missing it now
+            #       (executor-no-fill observation below).
+            # Either channel alone -> NOTICE, thesis kept. A stale/absent
+            # snapshot fails closed (NOTICE only).
             try:
                 all_ghost_positions = gateway.positions_get()
                 live_ghost_tickets = {
@@ -523,15 +752,31 @@ def ghost_watcher_thread(gateway: MT5Gateway, shared: SharedState,
                 }
                 from core.knowledge_register import KnowledgeRegister
                 kr_instance = KnowledgeRegister()
+                _snap = getattr(kr_instance, "_last_reconciled", None)
+                _snap_now = time.time()
                 with kr_instance._lock:
                     ghost_registered = {
-                        t for t, thesis in kr_instance._theses.items()
+                        t: thesis for t, thesis in kr_instance._theses.items()
                         if thesis and getattr(thesis, 'magic', None) in {201, 202, 204}
                     }
-                broker_closed = ghost_registered - live_ghost_tickets
+                broker_closed = set(ghost_registered) - live_ghost_tickets
                 for ticket in broker_closed:
-                    kr_instance.unregister_trade_thesis(ticket)
-                    log.debug(f"KR cleanup: thesis #{ticket} unregistered (broker-closed)")
+                    if _kr_sync_should_unregister(
+                            ticket, _snap, _snap_now):
+                        kr_instance.unregister_trade_thesis(ticket)
+                        log.debug(f"KR cleanup: thesis #{ticket} "
+                                  f"unregistered (two-channel confirmed)")
+                    else:
+                        # Pre-W13 noise cut (Oct 11 2026): unregister decision
+                        # above is UNCHANGED. Only the log is filtered via
+                        # _kr_sync_warn_gate (virtuals never warn; real
+                        # tickets at most once per 10 minutes).
+                        _th = ghost_registered.get(ticket)
+                        if _kr_sync_warn_gate(ticket, _th, _snap_now):
+                            log.warning(
+                                f"KR_SYNC_NOTICE ticket=#{ticket} "
+                                f"position-missing on watcher read but NOT "
+                                f"two-channel confirmed — thesis KEPT")
             except Exception as _kr_e:
                 log.debug(f"KR cleanup scan error: {_kr_e}")
 
@@ -625,24 +870,49 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
 
                     # F6 Cross-bot gate: block UP_PROBE when ST holds confirmed LONG
                     st_long_active = False
+                    st_long_ticket = None
+                    st_long_age_s = 0.0
                     try:
                         from core.knowledge_register import KnowledgeRegister
                         kr = KnowledgeRegister()
-                        for thesis in kr._theses.values():
+                        # list() copy: reconcile() may pop under the KR lock
+                        # on another thread; bare .items() could raise
+                        # RuntimeError mid-iteration (W12 review finding 1).
+                        for _tkt, thesis in list(kr._theses.items()):
                             if (thesis.symbol == "XAUUSDm" and 
                                 thesis.bot_id in ("SuperTrend", "ST") and
                                 thesis.direction == 1):
                                 st_long_active = True
+                                st_long_ticket = _tkt
+                                try:
+                                    _ft = float(getattr(thesis, "fill_time", 0.0) or 0.0)
+                                    if _ft > 0:
+                                        st_long_age_s = max(
+                                            0.0, time.time() - _ft)
+                                except (TypeError, ValueError):
+                                    pass
                                 break
                     except Exception:
                         pass  # fail open — never block on KR read failure
                     
                     if gh.SYMBOL == "XAUUSDm" and st_long_active and current_price > recent_high:
-                        log.info(
-                            f"GHOST_ARM_BLOCKED_ST_LONG | "
-                            f"price={round(current_price,3)} | "
-                            f"ST LONG thesis active on XAUUSDm — suppressing UP_PROBE"
-                        )
+                        # W12-T2 fields kept (ticket/age). Pre-W13: single
+                        # per-ticket 60s limiter with exact blocked_since_last
+                        # counts (replaces the older per-ticket epoch check;
+                        # same 60s granularity). Prefix unchanged for greps.
+                        _f6_now = time.time()
+                        _emit6, _n6 = _block_log_gate(
+                            f"GHOST_ARM_BLOCKED_ST_LONG:{st_long_ticket}",
+                            _f6_now)
+                        if _emit6:
+                            log.info(
+                                f"GHOST_ARM_BLOCKED_ST_LONG | "
+                                f"price={round(current_price,3)} | "
+                                f"ticket={st_long_ticket} "
+                                f"age_h={st_long_age_s / 3600.0:.2f} | "
+                                f"blocked_since_last={_n6} | "
+                                f"ST LONG thesis active on XAUUSDm — suppressing UP_PROBE"
+                            )
                         # Skip arming, continue loop
                         stop.wait(1)
                         continue
@@ -654,11 +924,17 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
                         h4_dir = "UNKNOWN"
 
                     if current_price < recent_low and h4_dir == "DOWN":
-                        log.info(
-                            f"GHOST_ARM_BLOCKED_H4_DOWN | "
-                            f"price={round(current_price,3)} | "
-                            f"h4={h4_dir} — DOWN_PROBE suppressed"
-                        )
+                        # Pre-W13: rate-limited block log (counts exact via
+                        # blocked_since_last). wait/continue flow unchanged.
+                        _emith, _nh = _block_log_gate(
+                            "GHOST_ARM_BLOCKED_H4_DOWN", time.time())
+                        if _emith:
+                            log.info(
+                                f"GHOST_ARM_BLOCKED_H4_DOWN | "
+                                f"price={round(current_price,3)} | "
+                                f"blocked_since_last={_nh} | "
+                                f"h4={h4_dir} — DOWN_PROBE suppressed"
+                            )
                         stop.wait(GHOST_INTERVAL)
                         continue
 
@@ -669,11 +945,17 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
                     except Exception:
                         _current_session = "UNKNOWN"
                     if _current_session == "NY_OVERLAP":
-                        log.info(
-                            f"GHOST_ARM_BLOCKED_SESSION | "
-                            f"session={_current_session} | "
-                            f"price={round(current_price,3)} — probe arming suppressed"
-                        )
+                        # Pre-W13: rate-limited block log (counts exact via
+                        # blocked_since_last). wait/continue flow unchanged.
+                        _emits, _ns = _block_log_gate(
+                            "GHOST_ARM_BLOCKED_SESSION", time.time())
+                        if _emits:
+                            log.info(
+                                f"GHOST_ARM_BLOCKED_SESSION | "
+                                f"session={_current_session} | "
+                                f"price={round(current_price,3)} | "
+                                f"blocked_since_last={_ns} — probe arming suppressed"
+                            )
                         stop.wait(GHOST_INTERVAL)
                         continue
 
@@ -835,10 +1117,27 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
                                 rates.tolist() if hasattr(rates, "tolist") else rates)
 
                             if not gh._evaluate_liquidity_gate(liq, current_price, log):
+                                # Pre-W13 visibility: one INFO line per gate
+                                # decision so a switched-off leg is never
+                                # silent again. Logging-only; flow unchanged.
+                                log.info(
+                                    f"GHOST_FIRE_SUMMARY gate=BLOCK legs: "
+                                    f"201={'on' if switches['ghost_grid']['201'] else 'off'} "
+                                    f"202={'on' if switches['ghost_grid']['202'] else 'off'} "
+                                    f"204={'on' if switches['ghost_grid']['204'] else 'off'}"
+                                )
                                 armed = None
                                 ghost_cache = None
                                 stop.wait(gh.COOLDOWN_SECONDS)
                                 continue
+
+                            # Pre-W13 visibility: PASS twin of the BLOCK line above.
+                            log.info(
+                                f"GHOST_FIRE_SUMMARY gate=PASS legs: "
+                                f"201={'on' if switches['ghost_grid']['201'] else 'off'} "
+                                f"202={'on' if switches['ghost_grid']['202'] else 'off'} "
+                                f"204={'on' if switches['ghost_grid']['204'] else 'off'}"
+                            )
 
                             # Dynamic M15 TP target (Phase 3)
                             m15_tp = gh._get_m15_liquidity_target(current_price, armed)
@@ -871,6 +1170,49 @@ def ghost_hunter_thread(gateway: MT5Gateway, shared: SharedState,
                                                       magic=gh.MAGIC_SCALP)
                                     # Do NOT increment legs_fired_this_probe
                                     # Do NOT increment pos_count
+                                    # W12-T3: shadow outcome row (additive).
+                                    # Records what a real 202 would have
+                                    # carried; never affects the fire path.
+                                    try:
+                                        _t2 = gateway.symbol_info_tick(gh.SYMBOL)
+                                        _s2 = gateway.symbol_info(gh.SYMBOL)
+                                        _buy2 = (dir_rev == mt5.ORDER_TYPE_BUY)
+                                        _px2 = ((_t2.ask if _buy2 else _t2.bid)
+                                                if _t2 else 0.0)
+                                        _geo2 = (gh._shadow_geometry(
+                                            dir_rev, _px2, sl_rev, _s2, atr)
+                                            if (_t2 and _s2 and _px2) else None)
+                                        _write_ghost_shadow_fill({
+                                            "ts_utc": datetime.utcnow().strftime(
+                                                "%Y-%m-%d %H:%M:%S"),
+                                            "side": "BUY" if _buy2 else "SELL",
+                                            "price": round(_px2, 3),
+                                            "sl_raw": round(sl_rev, 3),
+                                            "sl_guarded": (_geo2["sl_guarded"]
+                                                           if _geo2 else ""),
+                                            "tp_2R": (_geo2["tp_2R"]
+                                                     if _geo2 else ""),
+                                            "tp_1p5R": (_geo2["tp_1p5R"]
+                                                       if _geo2 else ""),
+                                            "atr": round(atr, 5),
+                                            "spread": (round(_t2.ask - _t2.bid, 3)
+                                                       if _t2 else ""),
+                                            "session": gh.get_session(),
+                                            "regime": bs.get("regime", ""),
+                                            "conviction": bs.get("conviction", ""),
+                                            "adx": bs.get("adx", ""),
+                                            "gate_202": bool(gates[202]),
+                                            "liq_class": (liq.get("liquidity_class", "")
+                                                          if isinstance(liq, dict)
+                                                          else ""),
+                                            "liq_gap_atr": (liq.get("gap_atr", "")
+                                                             if isinstance(liq, dict)
+                                                             else ""),
+                                            "m15_target": (round(m15_tp, 3)
+                                                           if m15_tp > 0 else ""),
+                                        })
+                                    except Exception:
+                                        pass
                                 else:
                                     log_session_event("ghost", "FIRE_FAILED_VIRTUAL", symbol=gh.SYMBOL, magic=gh.MAGIC_SCALP)
                             
@@ -937,7 +1279,8 @@ def cab_watcher_thread(gateway: MT5Gateway, shared: SharedState,
         import logging as _logging
         from logging.handlers import RotatingFileHandler
         _cab_log_path = Path(__file__).parent / "logs" / "cab_watcher.log"
-        _cab_fh = RotatingFileHandler(_cab_log_path, maxBytes=5*1024*1024, backupCount=5, encoding="utf-8")
+        # Pre-W13 (Oct 11 2026): retention 25MBx10 to match setup_logging.
+        _cab_fh = RotatingFileHandler(_cab_log_path, maxBytes=25*1024*1024, backupCount=10, encoding="utf-8")
         _cab_fh.setFormatter(_logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
         _logging.getLogger().addHandler(_cab_fh)
 
@@ -1200,6 +1543,28 @@ def main():
     _init_session_log()
     log_session_event("unified", "RUNNER_START")
 
+    # Pre-W13 (Oct 11 2026): build fingerprint — one WARNING line at startup
+    # so any extract can prove which code + config produced it. Logging-only.
+    try:
+        import hashlib as _hl
+        _fp_files = ["unified_runner.py", "ghost_super/ghost_sniper.py",
+                     "ghost_super/sniper_watcher.py", "ghost_super/ghost_cache.py",
+                     "core/supertrend_bot.py", "core/knowledge_register.py",
+                     "core/shared_intelligence.py", "cab_super/cab_entry.py",
+                     "cab_super/cab_watcher.py", "cab_super/cab_ob_shadow.py",
+                     "mt5_gateway.py", "extract_bot_logs.py"]
+        _fp = ",".join(
+            f"{_f.split('/')[-1]}="
+            f"{_hl.sha1(open(_f, 'rb').read()).hexdigest()[:8]}"
+            for _f in _fp_files)
+        _cfg_mtime = os.path.getmtime(args.config)
+        _sw0 = load_switches(args.config)
+        logger.warning(f"BUILD_FINGERPRINT code=[{_fp}] "
+                       f"config_mtime={_cfg_mtime:.0f} symbols={symbols} "
+                       f"switches={_sw0}")
+    except Exception as _fp_e:
+        logger.debug(f"BUILD_FINGERPRINT failed: {_fp_e}")
+
     # Launch bot threads
     threads = []
 
@@ -1269,6 +1634,15 @@ def main():
 
     try:
         last_isolation_check = 0.0
+        # W12-T2: managed magic set for KR reconcile (passed in, never
+        # hard-coded inside knowledge_register). Ghost legs + ST per-symbol
+        # magics from config + CAB 999555.
+        _managed_magics = {201, 202, 204, 999555}
+        for _sym_cfg in config_data.get("symbols", {}).values():
+            try:
+                _managed_magics.add(int(_sym_cfg.get("magic_number", 0)))
+            except (TypeError, ValueError):
+                pass
         while True:
             time.sleep(HEARTBEAT_INTERVAL)
 
@@ -1298,6 +1672,17 @@ def main():
                 if acc and write_equity_snapshot:
                     pos_count = len(gateway.positions_get() or [])
                     write_equity_snapshot(acc.equity, acc.balance, acc.profit, pos_count)
+
+                # W12-T2: KR stale-thesis reconcile (HIGHEST-RISK item, but
+                # read-only on live positions and fully guarded). Drops
+                # theses whose broker positions closed without unregister
+                # (the W11 Ghost blackout pattern). Logic lives in
+                # _kr_reconcile_cycle (unit-tested with mocks); this call
+                # site only invokes it. Management is never gated.
+                try:
+                    _kr_reconcile_cycle(gateway, kr, _managed_magics)
+                except Exception as _rec_e:
+                    logger.debug(f"KR reconcile cycle error: {_rec_e}")
 
 
                 # ── arch-equity-cb: daily drawdown circuit breaker ─────────────

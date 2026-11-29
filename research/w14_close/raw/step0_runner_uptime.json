@@ -1,0 +1,253 @@
+{
+ "banners_local": [
+  {
+   "ts_local": "2026-10-11 10:00:38,896",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-11 10:04:02,258",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-11 23:31:21,863",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-17 12:10:02,757",
+   "file": "unified_runner.log.5"
+  },
+  {
+   "ts_local": "2026-10-19 00:22:26,713",
+   "file": "unified_runner.log.5"
+  },
+  {
+   "ts_local": "2026-10-25 22:08:47,194",
+   "file": "unified_runner.log.2"
+  }
+ ],
+ "switch_state_lines": [
+  {
+   "ts_local": "2026-10-11 10:00:39,910",
+   "state": "st=True cab=True 201=False 202=False 204=True allowlist=None",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-11 10:00:39,000",
+   "state": "(BUILD_FINGERPRINT)  [UnifiedRunner] WARNING | BUILD_FINGERPRINT code=[unified_runner.py=c58344e4,ghost_sni",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-11 10:04:02,430",
+   "state": "st=True cab=True 201=False 202=False 204=True allowlist=None",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-11 10:04:02,000",
+   "state": "(BUILD_FINGERPRINT)  [UnifiedRunner] WARNING | BUILD_FINGERPRINT code=[unified_runner.py=c58344e4,ghost_sni",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-11 23:31:29,911",
+   "state": "st=True cab=True 201=False 202=False 204=True allowlist=None",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-11 23:31:29,000",
+   "state": "(BUILD_FINGERPRINT)  [UnifiedRunner] WARNING | BUILD_FINGERPRINT code=[unified_runner.py=c58344e4,ghost_sni",
+   "file": "unified_runner.log.6"
+  },
+  {
+   "ts_local": "2026-10-17 12:10:15,462",
+   "state": "st=True cab=True 201=False 202=False 204=True allowlist=None",
+   "file": "unified_runner.log.5"
+  },
+  {
+   "ts_local": "2026-10-17 12:10:15,000",
+   "state": "(BUILD_FINGERPRINT)  [UnifiedRunner] WARNING | BUILD_FINGERPRINT code=[unified_runner.py=c58344e4,ghost_sni",
+   "file": "unified_runner.log.5"
+  },
+  {
+   "ts_local": "2026-10-19 00:22:43,520",
+   "state": "st=True cab=True 201=False 202=False 204=True allowlist=None",
+   "file": "unified_runner.log.5"
+  },
+  {
+   "ts_local": "2026-10-19 00:22:43,000",
+   "state": "(BUILD_FINGERPRINT)  [UnifiedRunner] WARNING | BUILD_FINGERPRINT code=[unified_runner.py=c58344e4,ghost_sni",
+   "file": "unified_runner.log.5"
+  },
+  {
+   "ts_local": "2026-10-25 22:08:58,120",
+   "state": "st=True cab=True 201=False 202=False 204=True allowlist=None",
+   "file": "unified_runner.log.2"
+  },
+  {
+   "ts_local": "2026-10-25 22:08:58,000",
+   "state": "(BUILD_FINGERPRINT)  [UnifiedRunner] WARNING | BUILD_FINGERPRINT code=[unified_runner.py=c58344e4,ghost_sni",
+   "file": "unified_runner.log.2"
+  }
+ ],
+ "ipc_send_failed": {
+  "total": 5,
+  "first": {
+   "ts_local": "2026-10-10 00:11:51,765",
+   "n": 1,
+   "line": "[MT5Gateway] WARNING | symbol_info_tick(XAUUSDm) \u2192 None | (-10001, 'IPC send failed') (consecuti"
+  },
+  "last": {
+   "ts_local": "2026-10-24 10:14:30,942",
+   "n": 1,
+   "line": "[MT5Gateway] WARNING | symbol_info_tick(XAUUSDm) \u2192 None | (-10001, 'IPC send failed') (consecuti"
+  },
+  "count_gt_1": 1,
+  "max_consecutive_seen": 10
+ },
+ "kpi_alive_hours_by_day": {
+  "2026-10-17": {
+   "kpi_alive_hours": 1.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-17 09:11:18.446000",
+    "2026-10-17 10:11:19.322000"
+   ]
+  },
+  "2026-10-18": {
+   "kpi_alive_hours": 2.6,
+   "heartbeat_first_last_utc": [
+    "2026-10-18 21:24:13.161000",
+    "2026-10-18 23:59:16.999000"
+   ]
+  },
+  "2026-10-19": {
+   "kpi_alive_hours": 24.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-19 00:00:17.020000",
+    "2026-10-19 23:59:00.764000"
+   ]
+  },
+  "2026-10-20": {
+   "kpi_alive_hours": 24.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-20 00:00:00.775000",
+    "2026-10-20 23:59:44.060000"
+   ]
+  },
+  "2026-10-21": {
+   "kpi_alive_hours": 24.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-21 00:00:44.086000",
+    "2026-10-21 23:59:44.201000"
+   ]
+  },
+  "2026-10-22": {
+   "kpi_alive_hours": 24.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-22 00:00:44.229000",
+    "2026-10-22 23:59:20.159000"
+   ]
+  },
+  "2026-10-23": {
+   "kpi_alive_hours": 24.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-23 00:00:21.939000",
+    "2026-10-23 23:59:03.772000"
+   ]
+  },
+  "2026-10-24": {
+   "kpi_alive_hours": 7.24,
+   "heartbeat_first_last_utc": [
+    "2026-10-24 00:00:03.785000",
+    "2026-10-24 07:14:15.162000"
+   ]
+  },
+  "2026-10-25": {
+   "kpi_alive_hours": 4.83,
+   "heartbeat_first_last_utc": [
+    "2026-10-25 19:10:01.243000",
+    "2026-10-25 23:59:09.809000"
+   ]
+  },
+  "2026-10-26": {
+   "kpi_alive_hours": 24.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-26 00:00:09.835000",
+    "2026-10-26 23:59:57.142000"
+   ]
+  },
+  "2026-10-27": {
+   "kpi_alive_hours": 24.0,
+   "heartbeat_first_last_utc": [
+    "2026-10-27 00:00:57.151000",
+    "2026-10-27 23:59:40.461000"
+   ]
+  }
+ },
+ "kpi_day_summary": {
+  "2026-10-17": {
+   "first_ts": "2026-10-17 09:11:18",
+   "last_ts": "2026-10-17 10:11:19",
+   "rows": 61,
+   "last_equity": 6369.78
+  },
+  "2026-10-18": {
+   "first_ts": "2026-10-18 21:24:13",
+   "last_ts": "2026-10-18 23:59:16",
+   "rows": 156,
+   "last_equity": 6364.28
+  },
+  "2026-10-19": {
+   "first_ts": "2026-10-19 00:00:17",
+   "last_ts": "2026-10-19 23:59:00",
+   "rows": 1439,
+   "last_equity": 6297.14
+  },
+  "2026-10-20": {
+   "first_ts": "2026-10-20 00:00:00",
+   "last_ts": "2026-10-20 23:59:44",
+   "rows": 1440,
+   "last_equity": 6222.11
+  },
+  "2026-10-21": {
+   "first_ts": "2026-10-21 00:00:44",
+   "last_ts": "2026-10-21 23:59:44",
+   "rows": 1439,
+   "last_equity": 6132.67
+  },
+  "2026-10-22": {
+   "first_ts": "2026-10-22 00:00:44",
+   "last_ts": "2026-10-22 23:59:20",
+   "rows": 1439,
+   "last_equity": 6199.5
+  },
+  "2026-10-23": {
+   "first_ts": "2026-10-23 00:00:21",
+   "last_ts": "2026-10-23 23:59:03",
+   "rows": 1439,
+   "last_equity": 6183.97
+  },
+  "2026-10-24": {
+   "first_ts": "2026-10-24 00:00:03",
+   "last_ts": "2026-10-24 07:14:15",
+   "rows": 435,
+   "last_equity": 6188.16
+  },
+  "2026-10-25": {
+   "first_ts": "2026-10-25 19:10:01",
+   "last_ts": "2026-10-25 23:59:09",
+   "rows": 290,
+   "last_equity": 6183.61
+  },
+  "2026-10-26": {
+   "first_ts": "2026-10-26 00:00:10",
+   "last_ts": "2026-10-26 23:59:57",
+   "rows": 1440,
+   "last_equity": 6140.65
+  },
+  "2026-10-27": {
+   "first_ts": "2026-10-27 00:00:57",
+   "last_ts": "2026-10-27 23:59:40",
+   "rows": 1439,
+   "last_equity": 6279.86
+  }
+ },
+ "ipc_interval_note": "[INFERRED] kpi ledger row cadence ~1/min while runner alive."
+}

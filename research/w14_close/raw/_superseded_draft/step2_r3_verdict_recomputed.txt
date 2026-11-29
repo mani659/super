@@ -1,0 +1,28 @@
+STEP 2 - R3 VERDICT (AMENDMENT A1) — recomputed 2026-10-23, close_time cohort
+======================================================================
+
+CAB      n=221 mean=0.019095 LB=-1.063529 weeklyLB=-2.171299 verdict=FAIL
+  lobs tail: +2.9142, +2.9388, +3.0208
+
+ST       n=159 mean=-1.021509 LB=-1.838616 weeklyLB=-1.873800 verdict=FAIL
+  lobs tail: +0.7243, +0.7243, +0.9619
+
+W14 EXCLUDED:
+CAB      n=144 mean=1.190347 LB=-0.327361 verdict=FAIL
+ST       n=105 mean=-1.275048 LB=-2.377048 verdict=FAIL
+
+Diff vs r3_amended_status.md:
+  | - Verdict method: i.i.d. trade-level bootstrap, 10,000 resamples, one-sided 95% lower bound of mean net $/trade, seed 20261023.
+  | - Weekly-block bootstrap: sensitivity only (cannot change the verdict).
+  | | n on weekends (Sat/Sun) | 16 |
+  | | mean net $/trade | +0.0191 |
+  | | i.i.d. one-sided 95% LB (10,000, seed 20261023) | -1.0550 |
+  | | weekly-block LB (sensitivity) | -1.2091 |
+  | | verdict (i.i.d. LB > 0) | FAIL |
+  | | n on weekends (Sat/Sun) | 0 |
+  | | mean net $/trade | -1.0215 |
+  | | i.i.d. one-sided 95% LB (10,000, seed 20261023) | -1.8303 |
+  | | weekly-block LB (sensitivity) | -1.4682 |
+  | | verdict (i.i.d. LB > 0) | FAIL |
+  | **Explanation of any difference.** The earlier W13-F2 counts (CAB n=140, ST n=105) ALREADY included the weekend closes, so the amended window reproduces the sam
+======================================================================

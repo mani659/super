@@ -76,5 +76,13 @@ logs/cab_state_*.json
 
 # Security
 config/config.json
+config/v2_config.json
 ghost_super/config.json
 secrets.json
+# Config backups can contain live credentials - never commit
+config/*.bak
+config/*.bak_*
+config/*.bak-*
+config/*.backup_*
+# Private conversation dumps
+.cloud-attachments/

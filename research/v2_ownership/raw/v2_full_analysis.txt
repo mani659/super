@@ -1,0 +1,305 @@
+======================================================================================================================
+V2 ACCOUNT 474228887 -- FULL TRADE ANALYSIS
+source: v2/ReportHistory-474228887.html  (exported 2026-11-01 12:26, true UTC)
+net $ = profit + commission + swap | bots by position comment | exit by out-deal comment
+======================================================================================================================
+closed positions: 3951 | deals: 7900 | first close 2026-08-04 00:00:00 | last close 2026-10-31 13:00:59
+  Balance:                     3 616.06
+  Equity:                      3 591.23
+  Floating P/L:                -24.83
+  Credit Facility:             0.00
+  Balance Drawdown Absolute:   1 480.95
+  Balance Drawdown Maximal:    1 625.98 (31.78%)
+  Balance Drawdown Relative:   31.78% (1 625.98)
+  comment mix: {'G_REV_V2': 2080, 'CAB_INV_V2': 1274, 'ST_V2': 516, 'G_CACHE_V2': 61, 'G_SCL_V2': 15, '(blank)': 3, 'CAB_REV_CLOSE_V2': 1, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAA': 1}
+
+--- B. ALL-TIME BY BOT ---
+bot              n     net $      mean $/tr  WR%     PF     t       95% CI on mean
+CAB              1275  -170.69    -0.134     31.7    0.96   -0.34   [-0.90, +0.63]
+ST               516   -281.09    -0.545     37.6    0.69   -1.92   [-1.10, +0.01]
+GHOST_CACHE      61    -53.79     -0.882     47.5    0.42   -2.50   [-1.57, -0.19]
+GHOST_REV        2080  -838.38    -0.403     50.1    0.73   -4.49   [-0.58, -0.23]
+GHOST_SCL        15    -10.61     -0.707     46.7    0.44   -1.36   [-1.72, +0.31]
+OTHER            4     -0.01      -0.003     50.0    0.98   -0.02   [-0.24, +0.23]
+
+--- C. WEEKLY (ISO weeks, all closes) ---
+week   span                     n     net $     mean      WR%     | bot split n/net
+W32    08-04..08-09             367   -53.80    -0.147    48.2    | CAB 106/+145, GHOST_CACHE 1/-3, GHOST_REV 241/-185, GHOST_SCL 15/-11, OTHER 4/-0
+W33    08-10..08-16             518   -403.89   -0.780    44.6    | CAB 149/-204, GHOST_REV 369/-200
+W34    08-17..08-23             528   -129.52   -0.245    49.2    | CAB 133/-37, GHOST_CACHE 9/-9, GHOST_REV 386/-83
+W35    08-24..08-30             478   -141.93   -0.297    45.2    | CAB 150/+53, GHOST_CACHE 9/-18, GHOST_REV 319/-177
+W36    08-31..09-06             414   39.36     0.095     49.8    | CAB 134/+13, ST 1/-1, GHOST_CACHE 5/-3, GHOST_REV 274/+30
+W37    09-07..09-13             355   -395.42   -1.114    33.8    | CAB 94/-190, ST 112/-110, GHOST_CACHE 2/+3, GHOST_REV 147/-99
+W38    09-14..09-20             252   55.04     0.218     42.1    | CAB 81/-58, ST 80/+126, GHOST_CACHE 4/-2, GHOST_REV 87/-10
+W39    09-21..09-27             251   52.07     0.207     40.6    | CAB 60/+35, ST 44/+58, GHOST_CACHE 2/-2, GHOST_REV 145/-40
+W40    09-28..10-04             253   -174.19   -0.688    32.8    | CAB 84/-27, ST 54/-75, GHOST_CACHE 3/+2, GHOST_REV 112/-74
+W41    10-05..10-11             132   -100.96   -0.765    36.4    | CAB 74/+52, ST 51/-152, GHOST_CACHE 7/-0
+W42    10-12..10-18             130   75.99     0.585     37.7    | CAB 61/+118, ST 62/-37, GHOST_CACHE 7/-4
+W43    10-19..10-25             154   -141.97   -0.922    26.0    | CAB 85/-119, ST 63/-18, GHOST_CACHE 6/-5
+W44    10-26..10-31             119   -35.35    -0.297    33.6    | CAB 64/+49, ST 49/-72, GHOST_CACHE 6/-12
+
+--- D. POST-T0 BOOK (change set live 2026-09-28 01:19:40) ---
+cohort           n     net $      mean $/tr  WR%     PF     t       95% CI
+post-T0 all      782   -431.59    -0.552     32.9    0.75   -1.71   [-1.19, +0.08]
+  CAB            362   17.71      0.049      30.4    1.02   0.08    [-1.19, +1.29]
+  ST             279   -353.99    -1.269     32.6    0.40   -3.61   [-1.96, -0.58]
+  GHOST_CACHE    29    -20.92     -0.721     51.7    0.38   -1.74   [-1.53, +0.09]
+  GHOST_REV      112   -74.39     -0.664     36.6    0.65   -1.81   [-1.38, +0.05]
+14d pre-T0       507   165.36     0.326      41.6    1.21   0.95    [-0.35, +1.00]
+
+--- E. LAST WEEK W44: closes 2026-10-26 00:00 .. 2026-10-30 23:59:59 UTC ---
+W44 closes 117 | W43 closes 142
+cohort           n     net $      mean $/tr  WR%     PF     t       95% CI
+W44 all          117   -35.15     -0.300     34.2    0.87   -0.26   [-2.59, +1.99]
+W43 all          142   -151.53    -1.067     25.4    0.47   -2.49   [-1.91, -0.23]
+  CAB            63    49.45      0.785      31.7    1.27   0.38    [-3.25, +4.82]
+  ST             48    -72.24     -1.505     35.4    0.17   -1.80   [-3.15, +0.14]
+  GHOST_CACHE    6     -12.36     -2.060     50.0    0.01   -2.21   [-3.89, -0.23]
+
+W44 exit mix:
+bot              exit                     n     net $     mean      WR%    
+CAB              runner_market_close      36    -84.09    -2.336    19.4   
+ST               DECAYING_TIMEOUT         29    -4.68     -0.161    51.7   
+CAB              CAB_REVERSAL             20    2.24      0.112     35.0   
+ST               broker_SL                15    -69.25    -4.617    0.0    
+CAB              broker_SL                7     131.30    18.757    85.7   
+GHOST_CACHE      broker_SL                6     -12.36    -2.060    50.0   
+ST               ST_LINE_FLIPPED          2     -0.25     -0.125    50.0   
+ST               ER_CHURN_0.054_b3        1     -0.20     -0.200    0.0    
+ST               broker_TP                1     2.14      2.140     100.0  
+
+W44 by symbol:
+symbol     n     net $     mean      WR%     | bots
+AUDNZDm    15    2.60      0.173     40.0    | CAB 6/+2, ST 9/+1
+BTCUSDm    10    1.29      0.129     40.0    | CAB 7/+4, ST 3/-2
+ETHUSDm    11    4.06      0.369     45.5    | CAB 7/+5, ST 4/-1
+EURGBPm    14    0.08      0.006     28.6    | CAB 7/+2, ST 7/-2
+EURUSDm    12    -2.17     -0.181    33.3    | CAB 5/-0, ST 7/-2
+GBPUSDm    8     1.40      0.175     50.0    | CAB 5/-2, ST 3/+4
+USDJPYm    14    -6.73     -0.481    14.3    | CAB 9/-4, ST 5/-3
+USOILm     15    -38.36    -2.557    26.7    | CAB 8/-25, ST 7/-13
+XAGUSDm    4     63.40     15.850    25.0    | CAB 4/+63
+XAUUSDm    14    -60.72    -4.337    42.9    | CAB 5/+5, ST 3/-53, GHOST_CACHE 6/-12
+
+W44 hold buckets:
+  0-15m    n=13   net=   -21.46 mean= -1.651 WR=30.8%
+  15-60m   n=19   net=   -32.36 mean= -1.703 WR=5.3%
+  1-2h     n=30   net=   -35.78 mean= -1.193 WR=40.0%
+  2-6h     n=29   net=   -97.18 mean= -3.351 WR=20.7%
+  6h+      n=26   net=  +151.63 mean= +5.832 WR=65.4%
+
+W44 direction / session:
+  BUY   n=76   net=   -84.99 mean= -1.118 WR=35.5%
+  SELL  n=41   net=   +49.84 mean= +1.216 WR=31.7%
+  ASIAN    n=15   net=   -40.51 mean= -2.701 WR=26.7%
+  LONDON   n=15   net=    -1.75 mean= -0.117 WR=60.0%
+  OVERLAP  n=32   net=   -19.33 mean= -0.604 WR=25.0%
+  NY       n=49   net=   +23.70 mean= +0.484 WR=34.7%
+  LATE     n=6    net=    +2.74 mean= +0.457 WR=33.3%
+
+W44 all closes, chronological:
+  symbol     bot      side  lot  open_utc            close_utc           hold_h  net $     exit     
+  ETHUSDm    CAB      BUY   0.1  10-24 20:00:13      10-26 00:00:44      28.01   -1.37     runner_marke
+  USDJPYm    CAB      BUY   0.01 10-25 21:09:57      10-26 00:00:44      2.85    -0.98     runner_marke
+  EURGBPm    ST       BUY   0.01 10-26 00:25:26      10-26 00:53:41      0.47    -0.87     broker_SL
+  USDJPYm    ST       BUY   0.01 10-26 00:48:55      10-26 01:00:36      0.19    -0.31     ST_LINE_FLIP
+  XAUUSDm    CAB      SELL  0.01 10-23 16:00:47      10-26 04:00:41      60.00   -5.67     runner_marke
+  AUDNZDm    CAB      SELL  0.01 10-25 21:39:50      10-26 08:00:44      10.35   -0.68     runner_marke
+  USOILm     CAB      SELL  0.01 10-25 22:01:05      10-26 08:00:44      9.99    6.72      runner_marke
+  EURGBPm    ST       BUY   0.01 10-26 07:52:46      10-26 10:00:42      2.13    0.71      DECAYING_TIM
+  AUDNZDm    ST       BUY   0.01 10-26 07:58:58      10-26 10:25:52      2.45    0.63      DECAYING_TIM
+  USOILm     CAB      SELL  0.01 10-26 12:01:06      10-26 13:10:56      1.16    -6.70     runner_marke
+  XAGUSDm    CAB      BUY   0.01 10-26 12:01:06      10-26 13:15:10      1.23    -19.00    runner_marke
+  XAUUSDm    GHOST_CACHE SELL  0.01 10-26 14:20:59      10-26 14:22:27      0.02    -4.00     broker_SL
+  AUDNZDm    ST       BUY   0.01 10-26 13:52:04      10-26 14:31:35      0.66    -0.61     broker_SL
+  USOILm     CAB      BUY   0.01 10-26 16:00:30      10-26 17:05:47      1.09    -6.74     runner_marke
+  USOILm     ST       BUY   0.01 10-26 15:57:08      10-26 19:16:41      3.33    -4.25     DECAYING_TIM
+  EURGBPm    CAB      SELL  0.01 10-26 12:01:06      10-26 20:00:54      8.00    1.25      CAB_REVERSAL
+  ETHUSDm    CAB      SELL  0.1  10-26 16:00:30      10-27 00:00:44      8.00    0.25      runner_marke
+  USDJPYm    CAB      SELL  0.01 10-26 20:00:53      10-27 00:00:44      4.00    -0.08     runner_marke
+  EURGBPm    CAB      BUY   0.01 10-26 20:00:55      10-27 00:00:44      4.00    -0.52     runner_marke
+  USDJPYm    ST       BUY   0.01 10-27 00:53:34      10-27 02:23:35      1.50    -0.20     ER_CHURN_0.0
+  XAUUSDm    CAB      SELL  0.01 10-26 16:00:30      10-27 04:00:42      12.00   -1.30     runner_marke
+  USDJPYm    ST       BUY   0.01 10-27 06:29:41      10-27 07:33:50      1.07    -0.38     DECAYING_TIM
+  AUDNZDm    CAB      SELL  0.01 10-26 16:00:30      10-27 08:00:43      16.00   1.18      runner_marke
+  USOILm     CAB      SELL  0.01 10-26 20:00:53      10-27 08:00:44      12.00   -7.20     runner_marke
+  USOILm     ST       BUY   0.01 10-27 07:16:46      10-27 08:31:25      1.24    2.58      DECAYING_TIM
+  AUDNZDm    ST       BUY   0.01 10-27 09:28:00      10-27 10:23:02      0.92    -0.65     broker_SL
+  XAUUSDm    GHOST_CACHE SELL  0.01 10-27 10:47:23      10-27 10:48:35      0.02    0.03      broker_SL
+  BTCUSDm    CAB      SELL  0.01 10-25 20:00:10      10-27 12:00:43      40.01   7.14      CAB_REVERSAL
+  AUDNZDm    CAB      SELL  0.01 10-27 12:00:45      10-27 13:25:56      1.42    -0.51     runner_marke
+  USOILm     CAB      SELL  0.01 10-27 12:00:44      10-27 14:00:45      2.00    -7.22     runner_marke
+  USDJPYm    CAB      SELL  0.01 10-27 12:00:44      10-27 14:00:45      2.00    -1.04     runner_marke
+  USDJPYm    ST       BUY   0.01 10-27 13:58:59      10-27 14:36:20      0.62    -0.98     broker_SL
+  EURGBPm    CAB      SELL  0.01 10-27 12:00:44      10-27 16:00:43      4.00    -0.55     CAB_REVERSAL
+  EURGBPm    CAB      BUY   0.01 10-27 16:00:44      10-27 16:55:51      0.92    -0.63     runner_marke
+  XAUUSDm    CAB      BUY   0.01 10-27 12:00:43      10-27 20:00:51      8.00    47.63     CAB_REVERSAL
+  GBPUSDm    CAB      BUY   0.01 10-27 20:00:52      10-27 20:45:44      0.75    -1.05     runner_marke
+  BTCUSDm    ST       BUY   0.01 10-27 21:49:38      10-27 22:52:51      1.05    -1.79     DECAYING_TIM
+  ETHUSDm    ST       BUY   0.1  10-27 21:48:14      10-27 22:54:40      1.11    -0.56     DECAYING_TIM
+  USOILm     CAB      BUY   0.01 10-27 20:00:52      10-28 00:00:44      4.00    -2.83     runner_marke
+  XAGUSDm    CAB      SELL  0.01 10-27 20:00:52      10-28 00:00:44      4.00    -1.70     runner_marke
+  AUDNZDm    CAB      BUY   0.01 10-27 16:00:44      10-28 00:30:44      8.50    2.96      broker_SL
+  XAUUSDm    GHOST_CACHE SELL  0.01 10-28 00:52:45      10-28 00:56:26      0.06    0.03      broker_SL
+  AUDNZDm    ST       BUY   0.01 10-28 00:20:14      10-28 01:00:04      0.66    2.14      broker_TP
+  AUDNZDm    ST       BUY   0.01 10-28 01:02:06      10-28 02:05:50      1.06    0.32      DECAYING_TIM
+  USOILm     ST       BUY   0.01 10-28 01:56:42      10-28 02:59:41      1.05    -0.79     DECAYING_TIM
+  ETHUSDm    ST       BUY   0.1  10-28 01:56:26      10-28 03:01:22      1.08    0.02      DECAYING_TIM
+  USDJPYm    CAB      BUY   0.01 10-27 16:00:43      10-28 04:00:42      12.00   0.51      runner_marke
+  EURGBPm    CAB      SELL  0.01 10-27 20:00:52      10-28 04:00:42      8.00    -0.12     runner_marke
+  EURGBPm    ST       BUY   0.01 10-28 07:15:45      10-28 07:34:46      0.32    -0.40     broker_SL
+  USOILm     ST       BUY   0.01 10-28 07:56:14      10-28 07:57:12      0.02    -5.02     broker_SL
+  EURUSDm    ST       BUY   0.01 10-28 08:53:57      10-28 09:00:21      0.11    0.06      ST_LINE_FLIP
+  XAUUSDm    ST       BUY   0.01 10-28 08:26:10      10-28 09:26:11      1.00    1.97      DECAYING_TIM
+  BTCUSDm    ST       BUY   0.01 10-28 08:29:14      10-28 09:31:22      1.04    0.21      DECAYING_TIM
+  ETHUSDm    ST       BUY   0.1  10-28 08:22:25      10-28 09:40:39      1.30    0.34      DECAYING_TIM
+  EURGBPm    ST       BUY   0.01 10-28 09:47:35      10-28 11:14:44      1.45    -0.04     DECAYING_TIM
+  EURUSDm    ST       BUY   0.01 10-28 12:20:58      10-28 13:23:59      1.05    -0.41     DECAYING_TIM
+  EURGBPm    ST       BUY   0.01 10-28 12:57:06      10-28 13:32:07      0.58    -0.74     broker_SL
+  EURUSDm    ST       BUY   0.01 10-28 13:50:17      10-28 14:14:06      0.40    -0.93     broker_SL
+  XAUUSDm    ST       BUY   0.01 10-28 12:25:24      10-28 14:33:53      2.14    -20.73    broker_SL
+  ETHUSDm    CAB      BUY   0.1  10-27 12:00:44      10-28 16:00:45      28.00   1.88      CAB_REVERSAL
+  BTCUSDm    CAB      BUY   0.01 10-27 12:00:45      10-28 16:00:45      28.00   6.92      CAB_REVERSAL
+  EURUSDm    ST       BUY   0.01 10-28 15:58:20      10-28 17:01:03      1.05    0.76      DECAYING_TIM
+  USDJPYm    ST       BUY   0.01 10-28 18:16:55      10-28 18:34:02      0.29    -0.78     broker_SL
+  AUDNZDm    ST       BUY   0.01 10-28 18:18:23      10-28 18:36:29      0.30    -0.68     broker_SL
+  EURUSDm    CAB      BUY   0.01 10-28 12:00:42      10-28 18:38:29      6.63    3.07      broker_SL
+  EURUSDm    ST       BUY   0.01 10-28 18:36:15      10-28 19:36:24      1.00    0.58      DECAYING_TIM
+  GBPUSDm    ST       BUY   0.01 10-28 18:36:23      10-28 19:37:23      1.02    0.44      DECAYING_TIM
+  XAUUSDm    CAB      SELL  0.01 10-28 16:00:44      10-28 20:00:48      4.00    -36.74    CAB_REVERSAL
+  BTCUSDm    CAB      SELL  0.01 10-28 16:00:47      10-28 20:00:49      4.00    -11.68    CAB_REVERSAL
+  ETHUSDm    CAB      SELL  0.1  10-28 16:00:48      10-28 20:00:50      4.00    -4.49     CAB_REVERSAL
+  USDJPYm    CAB      BUY   0.01 10-28 12:00:42      10-28 20:00:52      8.00    -0.11     CAB_REVERSAL
+  AUDNZDm    CAB      SELL  0.01 10-28 16:00:46      10-28 20:00:54      4.00    -1.31     CAB_REVERSAL
+  ETHUSDm    CAB      BUY   0.1  10-28 20:00:56      10-28 20:17:40      0.28    -1.61     runner_marke
+  XAGUSDm    CAB      BUY   0.01 10-28 20:00:55      10-28 20:23:03      0.37    -18.90    runner_marke
+  AUDNZDm    ST       BUY   0.01 10-28 18:53:45      10-28 20:48:48      1.92    0.46      DECAYING_TIM
+  XAUUSDm    GHOST_CACHE SELL  0.01 10-28 23:48:34      10-28 23:50:20      0.03    0.03      broker_SL
+  AUDNZDm    CAB      BUY   0.01 10-28 20:00:56      10-29 00:00:42      4.00    -0.03     runner_marke
+  GBPUSDm    CAB      BUY   0.01 10-28 16:00:46      10-29 00:00:43      8.00    2.39      runner_marke
+  AUDNZDm    ST       BUY   0.01 10-29 00:27:57      10-29 01:27:59      1.00    -0.28     DECAYING_TIM
+  BTCUSDm    CAB      BUY   0.01 10-28 20:00:56      10-29 02:36:07      6.59    -19.46    broker_SL
+  AUDNZDm    ST       BUY   0.01 10-29 02:24:46      10-29 03:24:48      1.00    -0.34     DECAYING_TIM
+  XAUUSDm    ST       BUY   0.01 10-29 01:26:55      10-29 05:51:28      4.41    -34.53    broker_SL
+  EURGBPm    ST       BUY   0.01 10-29 06:56:01      10-29 07:06:04      0.17    -0.43     broker_SL
+  USOILm     CAB      SELL  0.01 10-28 20:00:52      10-29 08:00:44      12.00   -3.27     runner_marke
+  USDJPYm    CAB      SELL  0.01 10-28 20:00:56      10-29 08:00:44      12.00   0.68      runner_marke
+  GBPUSDm    CAB      SELL  0.01 10-29 12:00:43      10-29 12:30:42      0.50    -1.20     runner_marke
+  EURGBPm    CAB      SELL  0.01 10-28 16:00:46      10-29 12:59:36      20.98   2.52      broker_SL
+  XAUUSDm    GHOST_CACHE SELL  0.01 10-29 13:37:11      10-29 13:40:24      0.05    -5.82     broker_SL
+  GBPUSDm    ST       BUY   0.01 10-29 14:21:03      10-29 15:32:27      1.19    2.35      DECAYING_TIM
+  XAUUSDm    GHOST_CACHE SELL  0.01 10-29 15:32:00      10-29 15:34:05      0.03    -2.63     broker_SL
+  ETHUSDm    ST       BUY   0.1  10-29 15:15:11      10-29 16:16:19      1.02    -0.51     DECAYING_TIM
+  BTCUSDm    ST       BUY   0.01 10-29 15:21:10      10-29 16:21:11      1.00    -0.86     DECAYING_TIM
+  EURUSDm    ST       BUY   0.01 10-29 15:28:07      10-29 16:31:45      1.06    -0.85     DECAYING_TIM
+  XAUUSDm    CAB      BUY   0.01 10-29 16:00:44      10-29 20:00:43      4.00    1.01      CAB_REVERSAL
+  EURUSDm    CAB      BUY   0.01 10-29 16:00:44      10-29 20:00:45      4.00    -0.16     CAB_REVERSAL
+  GBPUSDm    CAB      BUY   0.01 10-29 16:00:44      10-29 20:00:45      4.00    -1.01     CAB_REVERSAL
+  USDJPYm    CAB      SELL  0.01 10-29 16:00:44      10-29 20:00:46      4.00    -0.87     CAB_REVERSAL
+  USDJPYm    CAB      BUY   0.01 10-29 20:00:47      10-29 20:04:11      0.06    -0.92     runner_marke
+  EURUSDm    CAB      SELL  0.01 10-29 20:00:47      10-29 20:06:54      0.10    -1.10     runner_marke
+  GBPUSDm    CAB      SELL  0.01 10-29 20:00:47      10-29 20:10:26      0.16    -1.38     runner_marke
+  BTCUSDm    CAB      SELL  0.01 10-29 20:00:44      10-29 23:46:11      3.76    27.16     broker_SL
+  ETHUSDm    CAB      SELL  0.1  10-29 20:00:44      10-30 00:18:53      4.30    12.05     broker_SL
+  EURGBPm    ST       BUY   0.01 10-30 01:18:56      10-30 01:40:55      0.37    -0.60     broker_SL
+  USOILm     ST       BUY   0.01 10-30 01:39:27      10-30 03:38:21      1.98    -4.29     DECAYING_TIM
+  EURGBPm    CAB      BUY   0.01 10-29 20:00:47      10-30 04:00:42      8.00    0.50      runner_marke
+  EURUSDm    ST       BUY   0.01 10-30 08:18:44      10-30 09:04:33      0.76    -1.30     broker_SL
+  USOILm     ST       BUY   0.01 10-30 10:28:21      10-30 11:28:23      1.00    -1.73     DECAYING_TIM
+  XAGUSDm    CAB      SELL  0.01 10-29 20:00:47      10-30 11:49:30      15.81   103.00    broker_SL
+  GBPUSDm    ST       BUY   0.01 10-30 08:25:35      10-30 12:03:48      3.64    0.86      DECAYING_TIM
+  EURUSDm    CAB      BUY   0.01 10-30 12:00:49      10-30 12:40:38      0.66    -1.30     runner_marke
+  USDJPYm    CAB      SELL  0.01 10-30 12:00:49      10-30 12:42:54      0.70    -1.27     runner_marke
+  USOILm     ST       BUY   0.01 10-30 13:57:40      10-30 15:15:07      1.29    0.17      DECAYING_TIM
+  BTCUSDm    CAB      SELL  0.01 10-30 12:00:49      10-30 16:00:43      4.00    -1.14     CAB_REVERSAL
+  BTCUSDm    CAB      BUY   0.01 10-30 16:00:45      10-30 20:00:45      4.00    -5.21     CAB_REVERSAL
+  USOILm     CAB      BUY   0.01 10-29 20:00:45      10-30 20:00:46      24.00   2.21      CAB_REVERSAL
+  ETHUSDm    CAB      SELL  0.1  10-30 16:00:44      10-30 20:00:46      4.00    -1.94     CAB_REVERSAL
+  EURUSDm    CAB      SELL  0.01 10-30 16:00:44      10-30 20:00:47      4.00    -0.59     CAB_REVERSAL
+
+--- F. BALANCE PATH + DRAWDOWN (closed-trade balance from the deals table) ---
+first out-deal balance 4970.37 (2026-08-04 00:00:00) -> last 3616.06 (2026-10-31 13:00:59)
+max closed-balance drawdown 1626.10 (peak->trough), trough at 2026-10-29 20:10:26
+peak balance 5115.78 (68.2% of peak at trough)
+daily last balance, last 20 trading days:
+  2026-10-11     3717.39
+  2026-10-12     3716.17
+  2026-10-13     3809.76
+  2026-10-14     3795.02
+  2026-10-15     3796.34
+  2026-10-16     3798.87
+  2026-10-18     3793.38
+  2026-10-19     3732.78
+  2026-10-20     3679.20
+  2026-10-21     3638.05
+  2026-10-22     3654.00
+  2026-10-23     3641.85
+  2026-10-24     3657.87
+  2026-10-25     3651.41
+  2026-10-26     3609.54
+  2026-10-27     3643.69
+  2026-10-28     3556.38
+  2026-10-29     3516.84
+  2026-10-30     3616.26
+  2026-10-31     3616.06
+deal types: Counter({'in': 3951, 'out': 3949})
+balance steps not explained by the deal (n=16):
+  2026-08-04 17:50:40  prev 4902.99 -> 5018.94  (deal profit +86.00, out)
+  2026-08-06 22:01:00  prev 4999.93 -> 4999.94  (deal profit +0.03, out)
+  2026-08-09 22:01:00  prev 4927.46 -> 4912.33  (deal profit -15.25, out)
+  2026-08-11 22:00:30  prev 4662.27 -> 4657.70  (deal profit -4.55, out)
+  2026-08-13 23:07:54  prev 4560.13 -> 4560.20  (deal profit +0.00, in)
+  2026-08-20 00:00:05  prev 4415.24 -> 4406.38  (deal profit -8.66, out)
+  2026-08-23 22:01:02  prev 4367.45 -> 4371.94  (deal profit +4.51, out)
+  2026-08-27 22:26:10  prev 4193.58 -> 4193.50  (deal profit +0.00, in)
+  2026-08-31 00:00:01  prev 4241.47 -> 4240.54  (deal profit -0.91, out)
+  2026-08-31 22:05:41  prev 4041.57 -> 4041.60  (deal profit +0.00, in)
+  2026-09-03 00:00:00  prev 4089.77 -> 4086.90  (deal profit -2.98, out)
+  2026-09-03 22:00:30  prev 4162.65 -> 4159.33  (deal profit -3.06, out)
+  2026-09-09 22:00:31  prev 3996.09 -> 3990.98  (deal profit -5.25, out)
+  2026-09-11 00:00:50  prev 3928.84 -> 3928.21  (deal profit -0.56, out)
+  2026-09-15 00:00:49  prev 3905.18 -> 3904.88  (deal profit -0.20, out)
+
+--- G. CONCENTRATION ---
+all-time   n=3951  net= -1354.57 | best3 ['XAGUSDm CAB +110.7', 'XAGUSDm CAB +107.8', 'XAGUSDm CAB +103.9'] | worst3 ['XAUUSDm GHOST_REV -96.5', 'XAGUSDm CAB -89.3', 'XAGUSDm CAB -61.8'] | ex-worst3 mean=-0.280
+post-T0    n=782   net=  -431.59 | best3 ['XAGUSDm CAB +110.7', 'XAGUSDm CAB +103.0', 'XAGUSDm CAB +62.9'] | worst3 ['XAUUSDm CAB -36.7', 'XAUUSDm ST -34.5', 'XAUUSDm CAB -34.5'] | ex-worst3 mean=-0.418
+W44        n=117   net=   -35.15 | best3 ['XAGUSDm CAB +103.0', 'XAUUSDm CAB +47.6', 'BTCUSDm CAB +27.2'] | worst3 ['XAUUSDm CAB -36.7', 'XAUUSDm ST -34.5', 'XAUUSDm ST -20.7'] | ex-worst3 mean=+0.499
+
+--- H. PER-SYMBOL, POST-T0 (n >= 30) ---
+symbol     n     net $     mean      WR%     | bot split
+AUDNZDm    79    -4.27     -0.054    29.1    | CAB 40/-3, ST 39/-1
+BTCUSDm    61    12.53     0.205     41.0    | CAB 36/+55, ST 25/-43
+ETHUSDm    82    5.37      0.065     34.1    | CAB 40/+11, ST 42/-5
+EURGBPm    59    -17.61    -0.298    18.6    | CAB 38/-11, ST 21/-6
+EURUSDm    62    -4.79     -0.077    35.5    | CAB 38/+4, ST 24/-9
+GBPUSDm    65    -24.96    -0.384    32.3    | CAB 42/-19, ST 23/-6
+USDJPYm    63    -18.46    -0.293    19.0    | CAB 40/-13, ST 23/-6
+USOILm     83    -15.41    -0.186    39.8    | CAB 40/-36, ST 43/+20
+XAGUSDm    42    -83.40    -1.986    26.2    | CAB 19/+80, ST 23/-163
+XAUUSDm    186   -280.59   -1.509    38.2    | CAB 29/-51, ST 16/-135, GHOST_CACHE 29/-21, GHOST_REV 112/-74
+
+--- I. INSTRUMENTATION COVERAGE ---
+v2_exit_ledger.csv rows 214 | span 2026-10-12 04:16:57 .. 2026-10-31 16:00:59
+ledger rows per ISO week: {42: 80, 43: 68, 44: 66}
+report closes per ISO week: {32: 367, 33: 518, 34: 528, 35: 478, 36: 414, 37: 355, 38: 252, 39: 251, 40: 253, 41: 132, 42: 130, 43: 154, 44: 119}
+ledger coverage W44: 66 of 117 closes
+ledger exits W44: {'BROKER_SL': 37, 'BROKER_TP': 20, 'BROKER_BE_SCRATCH': 9}
+runner log segments (wall clock = UTC+3):
+  v2_unified_runner.log           1.4 MB  2026-10-31 19:47:03 .. 2026-11-01 12:26:19
+  v2_unified_runner.log.1         5.2 MB  2026-10-31 18:29:54 .. 2026-10-31 19:47:03
+  v2_unified_runner.log.2         5.2 MB  2026-10-31 17:12:53 .. 2026-10-31 18:29:54
+  v2_unified_runner.log.3         5.2 MB  2026-10-31 15:56:00 .. 2026-10-31 17:12:52
+  v2_unified_runner.log.4         5.2 MB  2026-10-31 14:45:27 .. 2026-10-31 15:56:00
+  v2_unified_runner.log.5         5.2 MB  2026-10-31 13:28:18 .. 2026-10-31 14:45:27
+  total retained span: 23.0 h (UTC 2026-10-31 10:28:18 .. 2026-11-01 09:26:19)
+v2_risk_guard.csv rows 1169 | span 2026-09-27 22:20:25 .. 2026-10-31 11:56:03 | W44 rows 121
+  W44 decisions: {'WOULD_VETO': 59, 'PASS': 62}
+v2_shadow_inverted_ghost.csv rows 3066 | span 2026-09-28 01:08:15 .. 2026-10-30 20:11:17 | W44 signals 265
+
+--- J. CONSISTENCY CHECKS ---
+sum of closed net (report) = -1354.57
+last out-deal balance      = 3616.06
+report Balance/Equity fields = {'Balance:': '3 616.06', 'Equity:': '3 591.23', 'Floating P/L:': '-24.83', 'Credit Facility:': '0.00', 'Balance Drawdown Absolute:': '1 480.95', 'Balance Drawdown Maximal:': '1 625.98 (31.78%)', 'Balance Drawdown Relative:': '31.78% (1 625.98)'}
+tickets duplicated in positions: 0
+positions with no matched out-deal: 2
+volume/count of deals vs positions: 3950 vs 3951

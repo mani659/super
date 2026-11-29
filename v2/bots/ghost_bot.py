@@ -437,7 +437,7 @@ class GhostBot:
                 for sig in signals_to_fire:
                     ts = TradeSignal(
                         symbol=self.config.symbol,
-                        bot_name="GhostSniperV2",
+                        bot_name="GhostSniperBotV2",
                         magic_number=sig["magic"],
                         order_type=sig["type"],
                         sl_price=sig["sl"],
@@ -445,6 +445,8 @@ class GhostBot:
                         # against the live spread before the order is sent.
                         price=float(fill_price),
                         volume=float(self.config.volume),
+                        # W12 conviction carrier (log-only).
+                        conviction=float(bs_conv or 0.0),
                     )
                     
                     if self.router.route_signal(ts, current_dd, max_dd):
@@ -458,7 +460,7 @@ class GhostBot:
                                 ticket=999999 + sig["magic"],
                                 symbol=self.config.symbol,
                                 direction=1 if sig["type"] == 0 else -1,
-                                bot_system="GhostSniperV2",
+                                bot_system="GhostSniperBotV2",
                                 setup_type=sig["setup"],
                                 fill_price=fill_price,
                                 timestamp=time.time(),
@@ -509,10 +511,12 @@ class GhostBot:
                             
                             sym_info = self.gateway.symbol_info(self.config.symbol)
                             retry_buf = sym_info.point * 50 if sym_info else 0.05
-                            
+
+                            anchored = False
                             for _retry in range(3):
                                 mod = self.gateway.order_send(mod_req)
                                 if mod and mod.retcode == mt5.TRADE_RETCODE_DONE:
+                                    anchored = True
                                     break
                                 # If 10016 (Invalid Stops), widen buffer and retry
                                 if mod and mod.retcode == 10016:
@@ -531,6 +535,17 @@ class GhostBot:
                                     retry_buf *= 2
                                 else:
                                     break
+                            if not anchored:
+                                # NAKED POSITION: fill succeeded but no SL/TP is
+                                # attached after 3 tries. Never silent — loud
+                                # error every cycle until managed or flat.
+                                # Owner decision Oct 2026: alert only, no auto
+                                # close (closing is a strategy decision).
+                                logger.error(
+                                    f"NAKED_POSITION ticket={res.order} "
+                                    f"{self.config.symbol} — SL/TP attach "
+                                    f"failed after 3 tries; position has NO stop"
+                                )
                         if res and res.retcode == mt5.TRADE_RETCODE_DONE:
                             fired_any = True
                             logger.info(f"Ghost Executed {sig['setup']} | Ticket {res.order}")
@@ -540,7 +555,7 @@ class GhostBot:
                                 ticket=res.order,
                                 symbol=self.config.symbol,
                                 direction=1 if sig["type"] == mt5.ORDER_TYPE_BUY else -1,
-                                bot_system="GhostSniperV2",
+                                bot_system="GhostSniperBotV2",
                                 setup_type=sig["setup"],
                                 fill_price=actual_fill_price,
                                 initial_sl=sig["sl"],
@@ -584,10 +599,13 @@ class GhostBot:
                 fill_price = tick.bid if order_type == mt5.ORDER_TYPE_SELL else tick.ask
                 ts = TradeSignal(
                     symbol=self.config.symbol,
-                    bot_name="GhostSniperV2",
+                    bot_name="GhostSniperBotV2",
                     magic_number=204, # Magic Ghost Cache
                     order_type=order_type,
-                    sl_price=gc_signal['sl']
+                    sl_price=gc_signal['sl'],
+                    # W12 conviction carrier: 204 is cache-driven, no
+                    # conviction computed — 0.0 = unmeasured (never gating).
+                    conviction=0.0,
                 )
                 if self.router.route_signal(ts, current_dd, max_dd):
                     # Same 2-Phase Execution for 204
@@ -655,7 +673,7 @@ class GhostBot:
                             ticket=res.order,
                             symbol=self.config.symbol,
                             direction=1 if order_type == mt5.ORDER_TYPE_BUY else -1,
-                            bot_system="GhostSniperV2",
+                            bot_system="GhostSniperBotV2",
                             setup_type="CACHE",
                             fill_price=actual_fill_price,
                             initial_sl=gc_signal["sl"],

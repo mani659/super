@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\Users\ABRAR\Desktop\MT5Bot\Super\v2_week1_readout.py", line 698, in <module>
+    main()
+  File "C:\Users\ABRAR\Desktop\MT5Bot\Super\v2_week1_readout.py", line 693, in main
+    print("\n".join(L))
+  File "C:\Users\ABRAR\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 18333: character maps to <undefined>

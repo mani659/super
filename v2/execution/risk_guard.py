@@ -1,69 +1,3 @@
-"""
-V2 Cost-Aware Risk Guard  (authorized change R3, Sep 27 2026)
-
-WHY THIS EXISTS
----------------
-Measured on the V2 book (account 474228887, 2026-08-03..09-25):
-
-  * Exness gold spread is a near-constant $0.26 (median, n=1598 ENTRY rows of
-    data/trade_ledger.csv). Cost is therefore a FIXED dollar amount, and the
-    stop distance is the denominator that decides how much of the risk unit it
-    consumes:
-
-        GHOST   M1   stop $ 2.601  ->  spread = 10.00% of risk   net -$819.89
-        ST      M30  stop $13.686  ->  spread =  1.90% of risk   net  +$21.09
-        CAB     H4   stop $79.952  ->  spread =  0.33% of risk   net +$114.64
-
-  * 67% of Ghost's realised loss is that spread (decomposed on realised dollars,
-    not a scaled proxy: net -$0.2619/trade vs gross-of-cost -$0.0866/trade).
-
-  * One XAGUSDm position in v2_exit_ledger.csv carried $106.45 of risk on a
-    ~$4,018 account = 2.6% of equity in a single trade.
-
-CONCLUSION THE GUARD ENCODES
----------------------------
-A tighter stop does not buy edge; it buys cost. So the guard refuses any NEW
-entry whose stop is too small relative to the spread, and caps proposed
-per-trade and per-symbol risk. It is a passive veto — it never modifies order
-math (the OrderRouter's existing contract).
-
-COUNTER-EVIDENCE - READ BEFORE TIGHTENING max_cost_fraction
------------------------------------------------------------
-The step from "the spread is 10% of Ghost's risk unit" to "a high cost ratio
-marks a bad trade" does NOT survive testing, and the difference matters:
-
-  gold ENTRY->EXIT pairs in data/trade_ledger.csv (n=56):
-    cost 0.0-0.5%  n=31  mean -$5.955  WR 22.6%   <- CHEAPEST, WORST
-    cost 0.5-1.0%  n=6   mean +$13.832 WR 66.7%
-    cost 1.0-2.5%  n=19  mean +$9.998  WR 73.7%   <- the best cohort
-    correlation(cost_frac, pnl) = +0.393
-
-  the wider 693-trade mixed-symbol sample is flat and non-monotonic too:
-    mean P&L by rising cost bucket = -2.93 / +0.08 / -0.72 / +0.07 / +0.94 / -0.09
-
-Cost ratio is a PROXY FOR STOP WIDTH, and stop width is confounded with regime,
-volatility and direction - on a trending gold book, wide stops did better. The
-ratio is a correlate of Ghost, not a causal selector of bad trades.
-
-CONSEQUENCE FOR MODE=ENFORCE AT max_cost_fraction=0.025
-At 2.5% the guard vetoes Ghost and nothing else on gold (0 of 56 gold CAB/ST
-trades). So enabling it is honestly described as "switch Ghost off by proxy",
-NOT as "the book is protected by a cost filter". Tightening the threshold is the
-dangerous direction: at ~1.0% the guard starts cutting the 1.0-2.5% gold cohort,
-which is the BEST-performing cohort above (+$9.998, 73.7% WR). Any such tightening
-is a new, unevidenced change and needs its own measurement.
-
-MODES (config: risk_guard.mode)
-------------------------------
-  "off"     : no-op, no writes.  (default)
-  "log"     : evaluate, log and record every verdict, but NEVER veto.
-              Use this first — it measures without changing the book.
-  "enforce" : veto entries that breach a rule.
-
-Every verdict is appended to logs/v2_risk_guard.csv so the week's effect is
-measurable from the guard's own counter, independent of P&L.
-"""
-
 import os
 import csv
 import json
@@ -73,6 +7,8 @@ import threading
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional, Tuple, Dict, Any
+
+from v2.execution.mt5_gateway import MT5Gateway
 
 logger = logging.getLogger("RiskGuard")
 
@@ -104,6 +40,29 @@ DEFAULTS = {
 NON_ACTIONABLE_RULES = {"max_risk_per_trade_minlot", "max_symbol_risk_minlot"}
 
 
+def money_per_price_unit(symbol_info) -> float:
+    """Money moved by 1.0 lot across 1.0 price unit. 0.0 if unknown.
+
+    Canonical tick path (same as TradeManager._v2_risk_money):
+    trade_tick_value / trade_tick_size. Contract-size fallback only when
+    tick fields are missing (mocks/odd symbols). The old contract formula
+    (contract * point * 10**digits) overstated gold ~10x — see D8."""
+    try:
+        si = symbol_info
+        tick_value = float(getattr(si, "trade_tick_value", 0.0) or 0.0)
+        tick_size = float(getattr(si, "trade_tick_size", 0.0) or 0.0)
+        if tick_value > 0 and tick_size > 0:
+            return tick_value / tick_size
+        point = getattr(si, "point", 0.0) or 0.0
+        trade_contract_size = getattr(si, "trade_contract_size", 0.0) or 0.0
+        digits = getattr(si, "digits", 0) or 0
+        if point <= 0 or trade_contract_size <= 0:
+            return 0.0
+        return trade_contract_size * point * (10 ** digits)
+    except Exception:
+        return 0.0
+
+
 def load_risk_guard_config(config_path: str) -> Dict[str, Any]:
     """Re-read from disk so a mode/limit change lands with no redeploy."""
     cfg = dict(DEFAULTS)
@@ -112,10 +71,7 @@ def load_risk_guard_config(config_path: str) -> Dict[str, Any]:
             data = json.load(f)
         raw = data.get("risk_guard") or {}
         for k, v in raw.items():
-            if k in cfg:
-                cfg[k] = v
-            else:
-                cfg[k] = v          # tolerate extra keys, never crash on config
+            cfg[k] = v          # tolerate extra keys, never crash on config
     except Exception as e:
         logger.warning(f"load_risk_guard_config: {e} — using defaults (mode=off)")
     try:
@@ -126,33 +82,10 @@ def load_risk_guard_config(config_path: str) -> Dict[str, Any]:
         for k in ("max_cost_fraction", "min_stop_distance", "min_stop_atr_mult",
                   "max_risk_per_trade_pct", "max_symbol_risk_pct"):
             cfg[k] = float(cfg.get(k, DEFAULTS[k]))
-        apply_to = cfg.get("apply_to", ["SAFE_DEFAULT"])
-        cfg["apply_to"] = apply_to if isinstance(apply_to, (list, tuple)) else [apply_to]
     except Exception as e:
-        logger.warning(f"risk_guard config coercion failed ({e}) — mode forced 'off'")
-        cfg["mode"] = "off"
+        logger.warning(f"risk_guard config invalid ({e}) — using defaults")
+        cfg = dict(DEFAULTS)
     return cfg
-
-
-def money_per_price_unit(symbol_info) -> float:
-    """
-    USD of P&L per 1.0 of price movement, per 1.0 lot.
-
-    Same derivation the OrderRouter already uses for bucket exposure
-    (order_router._position_risk_pct): tick_value is the value of one
-    trade_tick_size move, so scale it to one full price unit.
-    Returns 0.0 when it cannot be derived, which callers must treat as
-    'risk unmeasurable' rather than 'risk zero'.
-    """
-    try:
-        if symbol_info is None:
-            return 0.0
-        tick_size = float(symbol_info.trade_tick_size)
-        if tick_size <= 0:
-            return 0.0
-        return float(symbol_info.trade_tick_value) / tick_size
-    except Exception:
-        return 0.0
 
 
 class RiskGuard:
@@ -406,3 +339,32 @@ class RiskGuard:
             "actionable": rule not in NON_ACTIONABLE_RULES,
             "reason": rule,
         }
+
+    # ------------------------------------------------------------------
+    # Week-12 pressure-meter KPI hook (authorized today).
+    # Return the spread-cost ratio that the meter uses as spread_cost_ratio@signal.
+    # The guard already owns the canonical stop/cost derivation, so the meter
+    # asks the guard rather than re-deriving stop math outside it.
+    # Returns None when the guard cannot measure cost (no market data, unset SL).
+    def spread_cost_ratio_for_signal(self, signal) -> Optional[float]:
+        try:
+            cfg = self.refresh()
+            mode = cfg["mode"]
+            if mode == "off":
+                return None
+            si = self.gateway.symbol_info(signal.symbol)
+            tick = self.gateway.symbol_info_tick(signal.symbol)
+            if si is None or tick is None:
+                return None
+            spread = float(tick.ask) - float(tick.bid)
+            signal_price = float(getattr(signal, "price", 0.0) or 0.0)
+            mid = signal_price if signal_price > 0 else (float(tick.ask) + float(tick.bid)) / 2.0
+            sl_price = float(getattr(signal, "sl_price", 0.0) or 0.0)
+            if sl_price <= 0:
+                return None
+            stop_dist = abs(mid - sl_price)
+            if stop_dist <= 0:
+                return None
+            return spread / stop_dist if stop_dist > 0 else float("inf")
+        except Exception:
+            return None

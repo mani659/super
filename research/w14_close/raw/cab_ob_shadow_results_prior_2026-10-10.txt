@@ -1,0 +1,33 @@
+==============================================================================
+CAB TRACK B SHADOW OUTCOME ANALYSIS
+Generated: 2026-10-10 20:21:14
+==============================================================================
+
+STEP 1 -- VIRTUAL FILLS PARSED: 135
+
+STEP 2 -- SIMULATION COMPLETE
+  Fills: 135 | decided: 58 | expired: 47 | pending: 30 | no_data: 0
+
+STEP 3 -- OVERALL
+  ALL          n=58  WR= 29.3% avg_R= -0.281 avg_USD@0.01lot=$2.28
+
+STEP 4 -- PER-SYMBOL BREAKDOWN
+  AUDNZDm      n=5   WR=  0.0% avg_R= -1.000 avg_USD@0.01lot=$-3.67
+  BTCUSDm      n=10  WR= 30.0% avg_R= -0.285 avg_USD@0.01lot=$-8.10
+  ETHUSDm      n=14  WR= 35.7% avg_R= -0.141 avg_USD@0.01lot=$-0.17
+  EURGBPm      n=6   WR= 33.3% avg_R= -0.112 avg_USD@0.01lot=$-0.80
+  EURUSDm      n=8   WR= 12.5% avg_R= -0.678 avg_USD@0.01lot=$-4.82
+  GBPUSDm      n=0 (no decided trades)
+  USDJPYm      n=0 (no decided trades)
+  USOILm       n=4   WR=  0.0% avg_R= -1.000 avg_USD@0.01lot=$-48.89
+  XAGUSDm      n=7   WR= 42.9% avg_R= +0.044 avg_USD@0.01lot=$13.40
+  XAUUSDm      n=4   WR= 75.0% avg_R= +0.827 avg_USD@0.01lot=$94.80
+
+STEP 5 -- PER-DIRECTION BREAKDOWN
+  BUY          n=36  WR=  2.8% avg_R= -0.931 avg_USD@0.01lot=$-27.11
+  SELL         n=22  WR= 72.7% avg_R= +0.782 avg_USD@0.01lot=$50.38
+
+ACTIVATION READOUT (magic 999666 stays shadow until ALL hold):
+  fills>=30: True (135)
+  avg_R>0: False (-0.281 over 58 decided)
+==============================================================================

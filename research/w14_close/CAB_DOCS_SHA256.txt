@@ -1,0 +1,5 @@
+038d4f590576e47384fe0549becd37e5e6320cfffe8f372d346d3684c96951bd      9714  cab/docs/smart_recovery_v1_1_design_freeze.md
+186a9ec5b025c16c5513b952c8df7185fa88e9467ab5a799a618488c92611be8      1634  cab/docs/week_Oct25_Nov1_summary.md
+1c571681ede8e2796d07a946b28d3405824a59bccea0b4951ce47f7b721baa3e      3974  cab/docs/next_week_plan_standalone.md
+f7794a4f8f841c95f30c030b81173cce058536a11ad6c9c490cd997ed5415a31      8790  cab/docs/session_handoff.md
+1ec9302c31c56e6de72092d7c501310e323e282b6ce1af1078a50dfaa1056fe9     17035  cab/docs/feature_history.md

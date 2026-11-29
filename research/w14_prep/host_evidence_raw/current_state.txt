@@ -1,0 +1,55 @@
+﻿# Current-state snapshot
+# captured (local): 
+2026-10-18 18:48:00
+ | UTC: 
+2026-10-18 15:48:00
+
+# Running processes (terminal64 / python / pythonw):
+  NONE
+
+# Log file last-write times (UTC):
+  logs\unified_runner.log :: 2026-10-17 10:11:43Z
+  logs\unified_runner.log.1 :: 2026-10-14 06:36:35Z
+  logs\v2_unified_runner.log :: 2026-10-17 17:56:20Z
+
+# unified_runner.log: last 30 lines:
+2026-10-17 13:11:19,322 [UnifiedRunner] INFO | CB OK | drawdown=0.02% (limit 10.0%) | entries OPEN
+2026-10-17 13:11:19,322 [UnifiedRunner] INFO | Magic isolation OK | 8 positions | all magic numbers recognised
+2026-10-17 13:11:34,169 [root] INFO |   #2586092758 SELL | R=-0.01 | Regime=TRENDING | Done=set()
+2026-10-17 13:11:34,171 [root] INFO |   #2586092731 BUY | R=-0.01 | Regime=TRENDING | Done=set()
+2026-10-17 13:11:34,174 [root] INFO |   #2584933040 SELL | R=-0.02 | Regime=RANGING | Done=set()
+2026-10-17 13:11:34,177 [root] INFO |   #2586092752 BUY | R=-0.04 | Regime=RANGING | Done=set()
+2026-10-17 13:11:34,180 [root] INFO |   #2586092747 BUY | R=-0.01 | Regime=RANGING | Done=set()
+2026-10-17 13:11:34,183 [root] INFO |   #2584933434 SELL | R=-0.01 | Regime=EXHAUSTION | Done=set()
+2026-10-17 13:11:34,185 [root] INFO |   #2582967747 SELL | R=+0.01 | Regime=RANGING | Done=set()
+2026-10-17 13:11:34,185 [root] INFO |   #2586092683 BUY | R=-0.03 | Regime=RANGING | Done=set()
+2026-10-17 13:11:37,254 [MultiPairRunner] INFO | == MULTI-PAIR CYCLE | Total open: 0/999 | Entries: OPEN ==
+2026-10-17 13:11:37,261 [STBot_XAUUSDm] INFO | CYCLE | price=4165.14700 | ATR=9.11004 | factor=2.92 | Regime=RANGING | Cache hits=122 misses=1
+2026-10-17 13:11:37,261 [STBot_XAUUSDm] INFO | == WATCHER CYCLE | Regime=RANGING | Layer 0 | ADX 38th | ATR 67th | ST=4189.93019 (v) | Incubation=2bar(s)
+2026-10-17 13:11:37,261 [STBot_BTCUSDm] INFO | CYCLE | price=81442.76000 | ATR=120.03103 | factor=2.75 | Regime=TRENDING | Cache hits=120 misses=3
+2026-10-17 13:11:37,261 [STBot_BTCUSDm] INFO | == WATCHER CYCLE | Regime=TRENDING | Layer 0 | ADX 88th | ATR 54th | ST=81789.90506 (v) | Incubation=2bar(s)
+2026-10-17 13:11:37,273 [STBot_ETHUSDm] INFO | CYCLE | price=2429.28000 | ATR=5.71933 | factor=2.33 | Regime=RANGING | Cache hits=120 misses=3
+2026-10-17 13:11:37,273 [STBot_ETHUSDm] INFO | == WATCHER CYCLE | Regime=RANGING | Layer 0 | ADX 69th | ATR 43th | ST=2439.19751 (v) | Incubation=2bar(s)
+2026-10-17 13:11:37,283 [STBot_USOILm] INFO | CYCLE | price=98.87300 | ATR=0.50708 | factor=2.62 | Regime=RANGING | Cache hits=122 misses=1
+2026-10-17 13:11:37,296 [STBot_EURUSDm] INFO | CYCLE | price=1.12388 | ATR=0.00079 | factor=2.75 | Regime=RANGING | Cache hits=122 misses=1
+2026-10-17 13:11:37,296 [STBot_EURUSDm] INFO | == WATCHER CYCLE | Regime=RANGING | Layer 0 | ADX 12th | ATR 65th | ST=1.12457 (v) | Incubation=2bar(s)
+2026-10-17 13:11:37,308 [STBot_GBPUSDm] INFO | CYCLE | price=1.33275 | ATR=0.00095 | factor=2.00 | Regime=EXHAUSTION | Cache hits=122 misses=1
+2026-10-17 13:11:37,308 [STBot_GBPUSDm] INFO | == WATCHER CYCLE | Regime=EXHAUSTION | Layer 0 | ADX 36th | ATR 86th | ST=1.33389 (v) | Incubation=3bar(s)
+2026-10-17 13:11:37,317 [STBot_USDJPYm] INFO | CYCLE | price=157.97900 | ATR=0.11661 | factor=4.50 | Regime=RANGING | Cache hits=122 misses=1
+2026-10-17 13:11:37,318 [STBot_USDJPYm] INFO | == WATCHER CYCLE | Regime=RANGING | Layer 0 | ADX 12th | ATR 90th | ST=158.33058 (v) | Incubation=2bar(s)
+2026-10-17 13:11:37,325 [STBot_EURGBPm] INFO | CYCLE | price=0.84315 | ATR=0.00034 | factor=2.00 | Regime=RANGING | Cache hits=122 misses=1
+2026-10-17 13:11:37,326 [STBot_EURGBPm] INFO | == WATCHER CYCLE | Regime=RANGING | Layer 0 | ADX 42th | ATR 52th | ST=0.84327 (v) | Incubation=2bar(s)
+2026-10-17 13:11:37,332 [STBot_AUDNZDm] INFO | CYCLE | price=1.22848 | ATR=0.00072 | factor=3.50 | Regime=TRENDING | Cache hits=122 misses=1
+2026-10-17 13:11:37,333 [STBot_AUDNZDm] INFO | == WATCHER CYCLE | Regime=TRENDING | Layer 0 | ADX 100th | ATR 93th | ST=1.23080 (v) | Incubation=2bar(s)
+2026-10-17 13:11:37,339 [STBot_XAGUSDm] INFO | CYCLE | price=56.97500 | ATR=0.20949 | factor=2.00 | Regime=TRENDING | Cache hits=122 misses=1
+2026-10-17 13:11:43,217 [MT5Gateway] WARNING | symbol_info_tick(XAUUSDm) â†’ None | (-10001, 'IPC send failed') (consecutive failures: 1)
+
+# 'IPC send failed' counts:
+  logs\unified_runner.log :: 2
+  logs\unified_runner.log.1 :: 2
+  logs\unified_runner.log.2 :: 0
+  last 3h of activity (wall >= 2026-10-17 07:11): 1
+  last 3 CALENDAR hours to now: 0 (log idle since 2026-10-17 10:11:43 UTC)
+
+# Last 'Heartbeat OK' line:
+  2026-10-17 13:11:19,322 [UnifiedRunner] WARNING | Heartbeat OK | 5 threads alive | Equity=6369.78 P&L=-3.99

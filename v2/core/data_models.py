@@ -36,6 +36,9 @@ class TradeSignal:
     tp_price: float = 0.0
     layer_depth: int = 1
     context: str = ""     # e.g., "SNIPER_201"
+    # W12 conviction carrier (log-only until gated): the emitting bot's
+    # conviction at signal time. 0.0 = unmeasured (never gating on 0).
+    conviction: float = 0.0
     # risk-cost-guard (Sep 27 2026): optional expected fill price and volume so
     # OrderRouter's RiskGuard can compute stop distance, spread-cost ratio and
     # proposed risk-in-%-of-equity BEFORE the order is sent. Both default to 0,

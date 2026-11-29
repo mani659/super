@@ -1,0 +1,136 @@
+====================================================================================================
+STEP 5 - STANDING MEASUREMENT ITEMS
+Timezone basis: bot logs are UTC+3 wall clock -> UTC = wall - 3 h; all buckets UTC days.
+W14 = 2026-10-19 00:00:00 .. 2026-10-23 23:59:59 UTC.
+====================================================================================================
+
+====================================================================================================
+5a. LIQUIDITY GATE, GHOST FIRES, SAFETY COUNTERS (unified_runner.log, UTC days)
+====================================================================================================
+UTC day      PASS   BLOCK   FAILOPEN EXCEPTION FIRE_SUM  CACHE  VIRT201 KRSYNC NOSL   CB_lines 
+2026-10-17   0      0       0       0         0         0      0      0      0      61       
+2026-10-18   1      15      0       0         16        0      0      0      0      156      
+2026-10-19   15     84      0       0         99        0      0      0      0      1439     
+2026-10-20   10     96      0       0         106       0      0      0      0      1440     
+2026-10-21   17     98      0       0         115       0      0      0      0      1439     
+2026-10-22   12     64      0       0         76        0      0      0      0      1439     
+2026-10-23   11     95      0       0         106       0      0      0      0      1439     
+2026-10-24   0      0       0       0         0         0      0      0      0      435      
+W14 TOTAL    65     437     0       0         502       0      0      0      0      7196     
+
+  GHOST_FIRE_SUMMARY by gate value (W14 days only):
+    gate=BLOCK     437
+    gate=PASS      65
+  GHOST_CACHE_FIRE (the 204 fire token) count: 0  -> the token never appears in any
+    unified_runner rotation (checked .1-.9 and current). 204 activity in W14 is
+    visible only as gate=PASS + GHOST_TP_DECISION pairs.
+  Circuit breaker: 7196 CB lines in W14, every one 'entries OPEN'; most negative drawdown value seen = -0.28% against a 10.0% limit -> never tripped.
+  FIRE_201_VIRTUAL = 0 (required 0)
+  KR_SYNC_NOTICE  = 0
+  FILL_NO_SL      = 0
+  dead-thread lines in W14: 0
+
+  --- 204 leg: gate PASS vs actual fills ---
+    204 FILL_SECURE events in W14 (sniper_hunter.log, wall->UTC): 0
+    last FILL_SECURE line in sniper_hunter.log (wall): 2026-10-16 06:45:48
+    last VIRTUAL_FILL line (wall): 2026-10-09 23:55:59
+    SNIPER_GC closes in the report: all-time=8, in W14=0, last close=2026-10-16 03:46:22
+
+====================================================================================================
+5b. SUPERTREND HOLD-TIME PROFILE (W14 closed trades, report open/close timestamps)
+====================================================================================================
+  ST W14 n = 54
+  pct_over_2h (hold > 2.0 h) = 14.8%  (8/54)   [W13 plan trigger: >20%]
+  hold hours: min 0.02 | median 1.15 | max 4.61
+
+  Hold-time distribution by exit reason (W14):
+  reason           n     min h     median h  max h     >2h share
+  broker_SL        33    0.02      0.67      4.17      12%
+  DEAD             21    0.05      1.59      4.61      19%
+
+  DECAYING_TIMEOUT hold-time distribution, W14: n = 0  (NEVER OCCURRED in W14)
+  DECAYING_TIMEOUT hold-time distribution, R3 window (Oct 5-23): n = 0
+  DECAYING_TIMEOUT never appears in the R3 window at all; last one in the whole
+  report: 2026-10-02 17:36:23 (all-time n=352). Recorded, not interpreted further here.
+
+  2-6 h hold cohort (W14 ST):
+    n = 8 | WR = 87.5% | avg net $/trade = +5.45 | sum = +43.61
+
+  ST W14 net $/trade with 95% CI (i.i.d. bootstrap, 10,000, seed 20261023):
+    mean -0.5285 | 95% CI [-1.9232, +0.9232] | one-sided 95% LB -1.7061
+
+====================================================================================================
+5c. GHOST 202 SHADOW WRITER (logs/ghost_shadow_fills.csv)
+====================================================================================================
+  total data rows: 61
+  rows per day:
+    2026-10-04  4
+    2026-10-05  7
+    2026-10-06  14
+    2026-10-07  14
+    2026-10-08  11
+    2026-10-09  11
+  first row: 2026-10-04 22:14:52
+  LAST  row: 2026-10-09 20:55:59   <-- last shadow row
+  rows in W14: 0
+  silent since 2026-10-09 (W13-F3)? YES
+  gate_202 column True count (all rows): 49
+
+====================================================================================================
+5d. TRACK B - CAB ORDER-BLOCK SHADOW (logs/cab_ob_shadow.log)
+====================================================================================================
+  all-time raw virtual fills: 244 | unique (symbol,direction,ob_candle_time) zones: 200
+  W14 raw virtual fills      : 37 | unique zones in W14: 37
+  W14 fills by symbol: {'EURGBPm': 3, 'EURUSDm': 5, 'USOILm': 4, 'BTCUSDm': 4, 'ETHUSDm': 4, 'XAGUSDm': 2, 'USDJPYm': 6, 'XAUUSDm': 2, 'AUDNZDm': 5, 'GBPUSDm': 2}
+  track-B activation gate (W14 plan section 6): n>=30 AND positive hypothetical avg
+  outcome run: research/cab_ob_shadow_analysis.py -> see raw/step5d_track_b.txt
+
+====================================================================================================
+5e. IMMEDIATE_EXIT (CAB) - W14 COUNTS AND WHETHER THE PHASE 4 REPLAY HAS EVER RUN
+====================================================================================================
+  IMMEDIATE_EXIT events in W14: 23
+  avg R at exit   : -0.2104   (min -0.26, max -0.20)
+  avg time held   : 48.9 min   (min 8, max 114)
+  sl_dist_pts     : avg 1512.2 | median 578.0 | min 218.0 | max 11548.0
+  per-event:
+    2026-10-19 12:16:04  #2593036279  R=-0.20  held=15min  sl_dist_pts=2817.0
+    2026-10-19 12:31:35  #2593036337  R=-0.21  held=31min  sl_dist_pts=709.0
+    2026-10-19 12:35:05  #2593036302  R=-0.22  held=34min  sl_dist_pts=701.0
+    2026-10-19 13:41:39  #2593036373  R=-0.20  held=101min  sl_dist_pts=1535.0
+    2026-10-19 16:21:35  #2595045431  R=-0.21  held=21min  sl_dist_pts=2559.0
+    2026-10-20 12:19:39  #2600351463  R=-0.21  held=19min  sl_dist_pts=656.0
+    2026-10-20 12:22:09  #2600351472  R=-0.22  held=21min  sl_dist_pts=665.0
+    2026-10-20 16:48:41  #2602743449  R=-0.20  held=48min  sl_dist_pts=461.0
+    2026-10-20 16:56:43  #2602743421  R=-0.20  held=56min  sl_dist_pts=3805.0
+    2026-10-20 21:55:16  #2603838225  R=-0.20  held=114min  sl_dist_pts=11548.0
+    2026-10-21 12:36:00  #2607729976  R=-0.21  held=35min  sl_dist_pts=3795.0
+    2026-10-21 13:07:47  #2607730099  R=-0.21  held=67min  sl_dist_pts=426.0
+    2026-10-21 13:15:02  #2607730080  R=-0.22  held=74min  sl_dist_pts=558.0
+    2026-10-21 16:28:33  #2609576362  R=-0.20  held=28min  sl_dist_pts=433.0
+    2026-10-21 16:39:49  #2609576373  R=-0.26  held=39min  sl_dist_pts=554.0
+    2026-10-21 16:47:19  #2609576450  R=-0.20  held=46min  sl_dist_pts=578.0
+    2026-10-22 16:41:48  #2618279004  R=-0.20  held=41min  sl_dist_pts=940.0
+    2026-10-22 17:25:05  #2618279016  R=-0.21  held=84min  sl_dist_pts=272.0
+    2026-10-22 21:17:05  #2619925339  R=-0.20  held=76min  sl_dist_pts=225.0
+    2026-10-23 12:08:48  #2624073291  R=-0.21  held=8min  sl_dist_pts=237.0
+    2026-10-23 17:15:38  #2626495426  R=-0.20  held=75min  sl_dist_pts=574.0
+    2026-10-23 20:35:35  #2627491826  R=-0.21  held=35min  sl_dist_pts=218.0
+    2026-10-23 20:57:53  #2627491713  R=-0.24  held=57min  sl_dist_pts=515.0
+
+  Phase 4 IE replay / R2 verdict - has it EVER been run?
+    artifacts matching phase4 / IE-replay / immediate-exit in research/: 0
+    STANDING RECORD: **NOT RUN**. docs/WEEK14_TRADING_PLAN.md section 8, docs/todo_tracker.md
+    and research/w13_st_probe/open_items_W13.md section D all record 'R2 IMMEDIATE_EXIT
+    replay - still NOT run'; section D explicitly searched research/ and found no artifact.
+
+====================================================================================================
+5f. ERROR / CRITICAL COUNTS BY DAY AND TOP-10 DISTINCT MESSAGES (unified_runner.log)
+====================================================================================================
+UTC day      ERROR/CRITICAL
+2026-10-18   3
+2026-10-20   1
+W14 TOTAL    1
+
+  Top 10 distinct messages (digits normalised):
+   1. n=3    first=2026-10-18 22:01:47  <n> [CABEntry.XAUUSDm] ERROR | ORDER FAILED | XAUUSDm | retcode=<n>
+   2. n=1    first=2026-10-20 20:00:13  <n> [root] ERROR | Close FAILED #<ticket> | code=<n> | Invalid request | attempt <n>/<n>

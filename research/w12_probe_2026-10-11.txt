@@ -1,0 +1,175 @@
+# W12 read-only probe — 2026-10-11 (V1 only, no edits made)
+
+## A1. switches block (config/config.json, mtime 2026-10-03 22:11:13)
+supertrend_enabled=true, cab_enabled=true,
+ghost_grid: 201=true, 202=false ("Shadow-only from Oct 3 2026"), 204=true.
+Backups (config*.json*, *.bak): NONE found.
+Git: config/ is untracked (deleted from git Aug 18) — no history, no diff
+available for switches.ghost_grid. Last tracked commits are Sep 28
+(88752e7/eadb711/db91deb).
+
+## A2. Session-log action counts per day (logs/unified_session_log.csv, 2.27M rows)
+day: FIRE_201_VIRTUAL / FIRE_202 / GHOST_CACHE_FIRE / RUNNER_START
+ (FIRE_FAILED, FIRE_FAILED_VIRTUAL, SKIP_SPREAD, SKIP_CIRCUIT_BREAKER: 0 all days)
+2026-09-25: 108 / 92 / 0 / 0
+2026-09-26: 0 / 0 / 0 / 1
+2026-09-27: 0 / 0 / 0 / 1
+2026-09-28: 14 / 3 / 0 / 1
+2026-09-29: 8 / 8 / 0 / 0
+2026-09-30: 10 / 9 / 0 / 0
+2026-10-01: 0 / 0 / 0 / 0
+2026-10-02: 0 / 0 / 0 / 0
+2026-10-03: 0 / 0 / 0 / 0
+2026-10-05: 10 / 0 / 0 / 2
+2026-10-06: 11 / 0 / 0 / 0
+2026-10-07: 17 / 0 / 0 / 0
+2026-10-08: 12 / 0 / 1 / 0
+2026-10-09: 11 / 0 / 0 / 0
+Read: 202 emits zero since Oct 5 (switch off — expected); 201 virtual fires
+10–17/day Oct 5–9; one GHOST_CACHE_FIRE Oct 8 (204 fired once).
+
+## A3. adaptive_thresholds_live.csv
+NOT FOUND in launch dir (Super/) and NOT FOUND in logs/. No content/mtime
+to print. (Consistent with the static-threshold evidence base.)
+
+## B4. Deployed file fingerprints (size | mtime | sha1-16)
+unified_runner.py | 81403 | 2026-10-04 08:25:10 | 76e76cae0e12393d
+ghost_super/ghost_sniper.py | 70002 | 2026-10-04 08:25:10 | dd4518fafc59ba07
+ghost_super/sniper_watcher.py | 57114 | 2026-09-11 11:06:19 | 963ab989c6621d75
+core/supertrend_bot.py | 98688 | 2026-10-03 22:17:00 | 7974f44e7f8cf380
+core/knowledge_register.py | 21244 | 2026-10-04 07:44:54 | 44644ef90d3d73b
+cab_super/cab_entry.py | 40348 | 2026-09-20 16:50:24 | c76204dfc9b04c33
+cab_super/cab_watcher.py | 48262 | 2026-10-04 08:04:19 | 7243bc1c52f3588e
+config/config.json | 15099 | 2026-10-03 22:11:13 | e4d207a9b86914ae
+(All code mtimes Oct 3–4 = pre-restart change window. sniper_watcher.py and
+cab_entry.py untouched since Sep.)
+
+## B5. git status + log
+status: worktree heavily modified vs HEAD (last commit Sep 28); deletions are
+the root-cleanup moves of Oct 10 (files relocated, not lost — see map in chat).
+log -5: 88752e7, eadb711, db91deb (all 2026-09-28), c603701, de002a0 (Sep 20).
+
+## B6. KR_SYNC_NOTICE source (unified_runner.py:691)
+```
+684:                     if _kr_sync_should_unregister(
+685:                             ticket, _snap, _snap_now):
+686:                         kr_instance.unregister_trade_thesis(ticket)
+687:                         log.debug(f"KR cleanup: thesis #{ticket} "
+688:                                   f"unregistered (two-channel confirmed)")
+689:                     else:
+690:                         log.warning(
+691:                             f"KR_SYNC_NOTICE ticket=#{ticket} "
+692:                             f"position-missing on watcher read but NOT "
+693:                             f"two-channel confirmed — thesis KEPT")
+694:             except Exception as _kr_e:
+695:                 log.debug(f"KR cleanup scan error: {_kr_e}")
+696:
+697:             stop.wait(2)   # 2s pulse matching v3.1 heartbeat
+698:     except Exception as e:
+```
+202-send decision (unified_runner.py:1105):
+```
+1100:                             # Fix 5: circuit breaker blindspot max limit
+1101:                             pos_count = len(gateway.positions_get() or [])
+1102:
+1103:                             # Prioritize 202
+1104:                             # verified: reads gh.MAX_LEGS_PER_PROBE ...
+1105:                             if gates[202] and switches["ghost_grid"]["202"] and legs_fired_this_probe < gh.MAX...
+1106:                                 success = gh.send_order(dir_rev, sl_rev, tp_to_use,
+1107:                                               gh.MAGIC_REVERSAL, "SNIPER_R",
+1108:                                               atr, armed, "REVERSAL", bs, gates)
+1109:                                 if success:
+1110:                                     log_session_event("ghost", "FIRE_202",
+```
+With switches 202=false the send branch is unreachable; the shadow branch
+records instead.
+
+## B7. Process start history
+RUNNER_START rows (session log): Sep 26 00:21, Sep 27 23:00, Sep 28 00:38
+(note: same timestamps as Track B dedupe-reset bursts), then Oct 5 00:06:27
+and Oct 5 00:06:46 UTC (19 s apart — fail+retry pair, consistent with the
+Oct 5 00:01 IPC failure; sequential, not concurrent).
+Two copies ever running: no evidence of concurrency (19 s spacing).
+No python process running now (Oct 11 probe time).
+
+## C8. Rotation coverage + Oct 5–9 gate counts
+unified_runner.log + .1–.5: ALL cover only 2026-10-09 07:19 → 2026-10-10 00:11
+(5 MB each). cab_watcher.log + .1–.5: ALL cover only 2026-10-09 03:29 →
+2026-10-10 00:51. sniper_hunter.log: single file, 2026-08-17 → 2026-10-09 23:55.
+Oct 5, 6, 7, 8: MISSING from every rotation (overwritten). Only Oct 9 is countable:
+Oct 9: PASS 11, BLOCK 53, FAILOPEN 0, EXCEPTION 0; TP decisions 11 (M15_POOL 11,
+FLUID_OOB 0); ARM_BLOCKED_SESSION 14073; ARM_BLOCKED_ST_LONG 9; H4_DOWN 0;
+FIRE_QUALITY 64.
+(Session-log FIRE_201_VIRTUAL 10–17/day corroborates Oct 5–9 arming continued.)
+
+## C9. KR_SYNC_NOTICE per hour (newest log)
+2026-10-09 23h: 1538; 2026-10-10 00h: 354. Total 1892.
+ALL 1892 are ticket #1000200 — the VIRTUAL thesis (virtuals are exempt from
+reconcile by design, but the watcher SYNC scan does not exempt them, so one
+phantom mismatch logs every 2 s). Benign but noisy; recommend exempting
+virtuals from the watcher scan too.
+
+## D10. #888 test pollution
+9 lines with #888 in logs/cab_watcher.log, all 2026-10-10 00:51 UTC, ticket
+#888001 SELL R=-0.30 → IMMEDIATE_EXIT (test scenario, broker-impossible ticket).
+Creators: test_cab_gateway_port.py (888001 line 186; more 888xxx lines 251/288),
+test_cab_entry.py:404. Mechanism: cab_super/cab_watcher.py:104-109 runs
+logging.basicConfig with RotatingFileHandler("logs/cab_watcher.log") AT IMPORT,
+so any test importing the module writes INFO lines to the production log.
+(Manage_fluid_logic INFO-logs; tests drive it with mock.open only for heartbeat.)
+Tests write to production logs: YES for cab_watcher.log; unified_runner.log
+exposure is debug-only. Tests last run: consistent with Oct 10 00:51 UTC
+(agent T12/T13 verification run); test files mtime Oct 4 (runs don't touch mtime).
+
+## D11. CAB multipliers + XAUUSDm inversions
+config.json has NO cab_entry section and NO cab_atr_multiplier keys
+(XAUUSDm entry shows only magic_number 301890 = ST magic; CAB sizing for
+cab_super is not in this config — check cab-side config). REPORTED AS ABSENT.
+XAUUSDm H4 inversion lines (retained logs = Oct 9 only): 2 —
+Oct 9 19:00 BULLISH atr=28.53550 sl_dist=99.87425 (ratio 3.50);
+Oct 9 15:00 BEARISH atr=28.49557 sl_dist=99.73450 (ratio 3.50).
+Track A 3.5x confirmed live. Sep 28–Oct 8 inversion lines: NOT AVAILABLE (rotated).
+
+## E12. generate_signal() body (deployed core/supertrend_bot.py:715-763)
+```
+def generate_signal(self, df=None, supertrends=None, optimal_factor=None) -> Optional[int]:
+    if df is None or len(df) < 200: return None
+    (supertrends, optimal_factor) = cached if not passed
+    cur_trend = trend[-1]; prev_trend = trend[-2]   # values in {0,1}
+    if not check_volume_condition(df): return None  # tick_volume[-1] > volume_ma * 1.2
+    # 1. Flip: cur>prev -> +1; cur<prev -> -1
+    # 2. Continuation (N=3, cluster floor max(3, len//3)):
+    #    cur==1 and close > max(high[-4:-1]) -> +1
+    #    cur==-1 -> -1   [DEAD: trend never equals -1]
+    return None
+```
+(Full text lines 715–763 printed in chat section E12.)
+
+## E13. ST direction counts (supertrend_*.log, retained windows only)
+BUY/SELL ENTRY per ISO week (all symbols): W33 1/0; W34 102/0; W35 74/4;
+W36 68/9; W37 74/4; W38 83/3; W39 53/1; W40 52/2; W41 52/1.
+Total BUY 559 / SELL 24 (~96% long). ST_LINE_FLIPPED closes (ticket-joined
+side, retained only): 16 total — BUY 10 (W34 1, W35 2, W36 2, W37 2, W38 2,
+W39 1), SELL 6 (W35 2, W36 2, W40 1, W41 1). Pre-rotation weeks unrecoverable.
+
+## E14. Offline generate_signal() census on M30 XAUUSDm
+NOT AVAILABLE: no terminal64 process running (probe Oct 11), so
+copy_rates_from_pos is unreachable; starting a terminal is out of scope for
+a read-only probe. Code path it would exercise: Config() defaults +
+_get_supertrends_cached(df) + check_volume_condition, 800 slices.
+
+## F. Summary
+- The single most likely reason 202 has not fired since Sep 30 is the
+  `switches.ghost_grid."202"=false` shadow-only flag (set Oct 3, confirmed in
+  config + line 1105 gate): the send branch is unreachable by construction,
+  and the session log shows 201-virtual fires continuing 10–17/day Oct 5–9
+  with zero 202s — arming works, sending is disabled on purpose.
+- Supporting: Oct 9 gate counts (11 PASS / 53 BLOCK, 0 FAILOPEN) prove the
+  gate still evaluates; F6 ST_LONG blocks are down to 9 (no stale-thesis
+  storm); the 1892 KR_SYNC_NOTICEs are all virtual ticket 1000200 (noise,
+  not a block).
+- Caveats: Oct 5–8 raw logs are rotated away (only session-log aggregates
+  survive); E14 needs a terminal; config/ has no git history.
+- Incidental findings: test runs pollute logs/cab_watcher.log via module-level
+  basicConfig (#888, 9 lines Oct 10); ST book is ~96% long (dead SELL
+  continuation, V1-parity quirk); Track A 3.5x verified live on Oct 9 XAUUSDm.
