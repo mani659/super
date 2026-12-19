@@ -33,7 +33,8 @@ def policy_line() -> str:
         factor = f"x{factors[0]:g}"
     else:
         factor = "x[" + ",".join(f"{m:g}" for m in factors) + "]"
-    return f"[POLICY] Competition W6 | paused={paused} | half-risk={half} {factor}"
+    news = "on" if config.NEWS_BLOCK_ENABLED else "off"
+    return f"[POLICY] Competition W6 | paused={paused} | half-risk={half} {factor} | NEWS_BLOCK={news}"
 
 
 def run_brain():

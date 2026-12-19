@@ -1,4 +1,6 @@
 # config.py
+from datetime import datetime, timedelta
+
 MAGIC_INVERSION = 9995551
 MAGIC_CONTINUATION = 9995552
 MAGIC_GRID = 9995553
@@ -72,6 +74,70 @@ LONE_BASE_TRAIL_ARM_R = 1.0
 # Recovery books keep their existing fuses; this gate never runs on them.
 CHOP_LOSS_GATE_ENABLED = True
 CHOP_LOSS_GATE_R = 0.75
+
+# ── Grid broker airbag SL (P0 robustness 2026-12-13) ─────────────────────────
+# AIRBAG ONLY. Grid order sends used to carry sl=0.0, so a dead runner left the
+# legs unmanaged (USOIL #2403116394, ~35 h; see docs/recovery_case_log.md).
+# The broker SL is the offline / gap fence. It is NOT a second D1 and NOT the
+# strategy stop: while Python is alive, D1 (-0.75R) and the recovery band act
+# first, so the airbag must stay well beyond them.
+#
+# SL price = entry ± (GRID_BROKER_SL_R x entry risk distance), where the entry
+# risk distance is the same ATR leg used for BASE sizing and `risk_amount`
+# (ATR_MULT_SL x H4 ATR).
+# Measured recovery step: 1.0 x H4 ATR adverse = 0.4R, i.e. 2.5R leaves ~2.1R
+# of room for recovery to trigger.
+#
+# Airbag only. Deeper than D1 0.75R and the recovery band. Do not tighten to
+# 0.75/1.0 without a new design freeze.
+GRID_BROKER_SL_R = 2.5
+
+# ── News entry block (P0 robustness 2026-12-13) ──────────────────────────────
+# No NEW entries inside a news window ± pad. Open positions are NOT flattened:
+# open risk into news remains (honest scope for this pass).
+#
+# Format: list of (start, end) UTC timestamps "YYYY-MM-DD HH:MM". The pad below
+# is applied to both ends of each window. Replace the list each week from the
+# official calendar (tier-1 first; add the oil inventory while USOILm is live).
+# Bad entries are ignored, never fatal.
+# Seed for the week of 2026-12-14 (OPERATOR: verify times before Monday):
+NEWS_BLOCK_ENABLED = True
+NEWS_BLOCK_PAD_MIN = 45
+NEWS_BLOCK_WINDOWS_UTC = [
+    ("2026-12-16 19:00", "2026-12-16 19:00"),  # FOMC statement (Dec meeting)
+    ("2026-12-16 15:30", "2026-12-16 15:30"),  # EIA crude inventories (USOILm)
+]
+
+_news_log_seen = set()
+
+
+def news_block_active(now_utc=None):
+    """(blocked, window_tag) for NEW entries at `now_utc` (default: UTC now)."""
+    if not NEWS_BLOCK_ENABLED:
+        return False, ""
+    now = now_utc if now_utc is not None else datetime.utcnow()
+    pad = timedelta(minutes=float(NEWS_BLOCK_PAD_MIN))
+    for start, end in NEWS_BLOCK_WINDOWS_UTC:
+        try:
+            begin = datetime.strptime(str(start), "%Y-%m-%d %H:%M") - pad
+            finish = datetime.strptime(str(end), "%Y-%m-%d %H:%M") + pad
+        except (TypeError, ValueError):
+            continue
+        if begin <= now <= finish:
+            return True, str(start)
+    return False, ""
+
+
+def news_entry_block(sym, logger=None):
+    """True when a new order must be skipped. Logs once per symbol per window."""
+    blocked, tag = news_block_active()
+    if blocked:
+        key = (str(sym), tag)
+        if key not in _news_log_seen:
+            _news_log_seen.add(key)
+            if logger is not None:
+                logger.info(f"[NEWS_BLOCK] {sym} skip window={tag}")
+    return blocked
 
 # ── REAPER bailout tuning (fix-reaper-scale) ─────────────────────────────────
 # The REAPER closes a losing trade (-0.5R) when the last closed H1 bar shows a

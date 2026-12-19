@@ -2,7 +2,51 @@
 
 ---
 
-**Date of Handoff:** 28 Nov 2026
+**Date of Handoff:** 19 Dec 2026
+**Current Phase:** **v1.1 + D1 + P0** (broker airbag SL, restart loop, news
+entry block). No strategy logic change: D1 0.75R, VWAP 50% partial + trail,
+ADX ≥ 35 kill, equity 2% fuse, cap-fail flatten, recovery triggers and
+`BASE_RISK_FRAC` untouched.
+Design/driver notes: `docs/grid_broker_sl_airbag.md`,
+`docs/recovery_case_log.md` Case 6.
+
+- **Week Dec 14–19 CLOSED** (statement-authoritative, account 262924445,
+  `ReportHistory-262924445`, stamp ~2026.12.19 10:05):
+  **n=12, +$1,907.97, 12W/0L**. Detail:
+  `cab/docs/week_Dec14_19_p0_measurement.md`.
+- **Next week:** `cab/docs/next_week_plan_standalone.md` — same stack, no
+  strategy change; kill/change at week close only, operator after case review.
+- **P0 driver:** USOILm `#2403116394` was unmanaged ~35 h (PC / process gap)
+  and closed green (+$845) only by luck, because the Grid order had `sl = 0.0`.
+  multi_pair carried its `BROKER_SL` through the same window (control).
+- **P0 robustness live this week:** Grid broker airbag SL **2.5R** on every Grid
+  BASE and recovery leg (`GRID_BROKER_SL_R = 2.5`; `[GRID BROKER_SL]`,
+  `R_mult=2.5 airbag=1`), restart loop, news entry block
+  (`NEWS_BLOCK=on`, pad 45 min, operator refreshes `NEWS_BLOCK_WINDOWS_UTC`
+  weekly). POLICY line must show `… | BROKER_SL=2.5R airbag | NEWS_BLOCK=on`.
+- **Code delta this pass (CAB only, docs week close):** none —
+  `cab/docs/week_Dec14_19_p0_measurement.md` plus this handoff are docs only.
+  Zero edits under `cab_multi_pair/`, `cab/Super`, any `.py`, trading
+  constants, or tests.
+- **Tests:** `test_smart_recovery_v1.py` **33/33**,
+  `test_grid_recovery.py` **17/17**, `py_compile` clean on all touched modules.
+- **Success next week:** every new Grid ticket shows broker SL +
+  `[GRID BROKER_SL]`; operator kill of `main.py` restarts without a human; a
+  news window gives zero new entries; scrape / D1 behaviour unchanged.
+- **Airbag honesty:** offline fence only; did not act as strategy stop; did not
+  prove recovery. Recovery branch still 0 AGAINST B this week (n multi-leg ~0
+  since v1.1). News block armed but not combat-tested.
+- **Non-goals:** v1.2 recovery, multi_pair edits, VPS, news auto-flatten,
+  tightening the airbag to 0.75/1.0R.
+- **Runner:** operator-owned restart. Operator restarts and must see the new
+  POLICY line and `[GRID BROKER_SL]` on the first Grid entry. Open at log end
+  (~19 Dec): XAG + BTC BASE with airbag at entry — excluded from closed net.
+- **Directives unchanged:** USP frozen; recovery = case lab only; no mid-week
+  strategy churn; edge not claimed from one green week.
+
+---
+
+**Date of Handoff:** 5 Dec 2026
 **Current Phase:** **Smart Recovery v1.1 + D1 — lone-BASE chop loss gate at −0.75R.**
 D1 is the only code change; recovery B / VWAP partial / trail math unchanged.
 Live measurement week: **Nov 30–Dec 5**. Design freeze:
@@ -200,6 +244,25 @@ The bot utilizes a 3-tier ADX dynamic risk system to navigate different market r
 - Cont OFF; Inv (9995551) + Grid (9995553) status quo. Grid path risk still structural (AUDNZD loss-cap −$1.7k this week; USDJPY ADX kill −$492). Reverse H4 research rejected 5 Oct — do not revive without new offline design. See `docs/week_Oct4_10_summary.md` and `docs/next_week_plan_standalone.md`.
 - **ADX 30-60:** Continuation strategy (Dynamic Lot sizing, 1% risk) — **DISABLED** (post-gate plan 13 Sep 2026).
 - **ADX > 60:** Volatility strategy (Dynamic Lot sizing, 1% risk).
+
+## 1b. Directives (5 Dec 2026 — week close)
+
+- **USP frozen:** BASE + scrape (VWAP half partial + trail) is not to be
+  redesigned. Do not touch entry, partial, trail, or D1 for "expectancy"
+  experiments.
+- **Recovery is a separate lab, not an expectancy product:** goal is maximum
+  recovery when adverse cases arise (damage control / repair), not lifting mean R.
+  We do not kill or dilute the scrape USP to feed recovery.
+- **Recovery evolves via week-on-week observation** of real MIXED / recovery / D1
+  cases logged in `recovery_case_log.md`. Each distinct failure/success mode is
+  logged; only after careful calibration may a case be added to the recovery
+  model in a future design freeze — never rushed mid-week, never folded into
+  BASE/scrape rules.
+- **Next week = v1.1 + D1 unchanged.** No recovery code, no USP change, no
+  MC-driven live deploy.
+- **Pointers:** measurement doc `week_Nov30_Dec5_v11_d1_measurement.md`,
+  `recovery_case_log.md`, `smart_recovery_v1_2_design_notes.md`,
+  `research/v12_mc/out/summary.md`.
 
 ## 2. Current State & Recent Accomplishments
 Post-gate measurement segment 2 (Sep 20–25) produced a net positive week (~+$2,809 on 14 closes, 11W/3L), Grid perfect 10/10 via VWAP with zero ADX-kills, Inversion mixed (one BTCUSDm trail winner +$1,336 against two small H1 scrapes). Continuation entries remained OFF as designed.

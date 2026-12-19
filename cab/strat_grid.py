@@ -431,16 +431,56 @@ def _register_smart_grid_trade(sym, signal, adx, spread_pips, tick, rates_h4, sy
     )
 
 
+# ── Broker airbag SL helpers (P0 robustness 2026-12-13) ──────────────────────
+# Airbag only: offline / gap fence. The online path (D1 at -0.75R, recovery band)
+# acts first, so the airbag sits far outside it. See config.GRID_BROKER_SL_R.
+AIRBAG_R_MULT_DEFAULT = 2.5
+
+
+def _grid_airbag_sl(sym_info, is_buy, entry_price, risk_distance):
+    """Broker airbag stop price for a Grid entry leg. 0.0 when not computable.
+
+    SL = entry ± (GRID_BROKER_SL_R x entry risk distance). The risk distance is
+    the same ATR leg used for BASE sizing and for the stored `risk_amount`.
+    """
+    try:
+        mult = float(getattr(config, "GRID_BROKER_SL_R", AIRBAG_R_MULT_DEFAULT))
+        if mult <= 0 or risk_distance <= 0 or entry_price <= 0:
+            return 0.0
+        if is_buy:
+            raw = entry_price - mult * risk_distance
+        else:
+            raw = entry_price + mult * risk_distance
+        if raw <= 0:
+            return 0.0
+        return round(raw, int(sym_info.digits))
+    except Exception:
+        return 0.0
+
+
+def _log_airbag(sym, is_buy, entry_price, sl, sym_info):
+    digits = int(getattr(sym_info, "digits", 5))
+    logger.info(
+        f"[GRID BROKER_SL] {sym} side={'BUY' if is_buy else 'SELL'} "
+        f"entry={entry_price:.{digits}f} sl={sl:.{digits}f} "
+        f"R_mult={float(getattr(config, 'GRID_BROKER_SL_R', AIRBAG_R_MULT_DEFAULT))} airbag=1"
+    )
+
+
 def _smart_send_recovery(sym, direction_is_buy, comment, lot, adx, spread_pips,
-                         tick, rates_h4, sym_info, state):
+                         tick, rates_h4, sym_info, state, atr):
     order_type = mt5.ORDER_TYPE_BUY if direction_is_buy else mt5.ORDER_TYPE_SELL
     price = tick.ask if direction_is_buy else tick.bid
+    risk_distance = float(atr) * config.ATR_MULT_SL
+    airbag_sl = _grid_airbag_sl(sym_info, direction_is_buy, price, risk_distance)
     req = {
         "action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": float(lot),
-        "type": order_type, "price": price, "sl": 0.0, "tp": 0.0,
+        "type": order_type, "price": price, "sl": airbag_sl, "tp": 0.0,
         "deviation": 20, "magic": MAGIC_GRID, "comment": comment,
         "type_time": mt5.ORDER_TIME_GTC, "type_filling": _get_filling_mode(sym),
     }
+    if airbag_sl > 0:
+        _log_airbag(sym, direction_is_buy, price, airbag_sl, sym_info)
     res = mt5.order_send(req)
     if not res or res.retcode != mt5.TRADE_RETCODE_DONE:
         logger.error(f"[{sym}] {comment} failed. Retcode: {res.retcode if res else 'None'}")
@@ -469,9 +509,10 @@ def _smart_cap_fail(sym, basket, state, info):
 def _smart_partial_close(sym, pos, volume, reason="GRID_VWAP_PARTIAL"):
     """Close `volume` lots of an open SMART-path position at market.
 
-    Grid orders carry no broker SL; this is a normal opposite-side partial deal
-    against `position`. Returns True on DONE. Used only by the v1.1 lone-BASE
-    half@VWAP rule (freeze §B3); never on recovery legs.
+    This is a normal opposite-side partial deal against `position` (a closing
+    deal carries no SL of its own). MT5 keeps the position's broker airbag SL
+    on the remainder, and no manage path strips it. Returns True on DONE. Used
+    only by the v1.1 lone-BASE half@VWAP rule (freeze §B3); never on recovery legs.
     """
     try:
         is_sell_position = pos.type == mt5.ORDER_TYPE_SELL
@@ -793,15 +834,20 @@ def _smart_execute_entries():
                 logger.warning(f"[{sym}] SMART BASE blocked: no volume fits BASE budget ${base_budget:.2f}")
                 last_h4_bar[sym] = current_h4_time
                 continue
+            if config.news_entry_block(sym, logger):
+                continue
             is_buy = signal == "BULLISH"
             order_type = mt5.ORDER_TYPE_BUY if is_buy else mt5.ORDER_TYPE_SELL
             price = tick.ask if is_buy else tick.bid
+            airbag_sl = _grid_airbag_sl(sym_info, is_buy, price, sl_distance)
             req = {
                 "action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": float(lot),
-                "type": order_type, "price": price, "sl": 0.0, "tp": 0.0,
+                "type": order_type, "price": price, "sl": airbag_sl, "tp": 0.0,
                 "deviation": 20, "magic": MAGIC_GRID, "comment": "GRID_BASE",
                 "type_time": mt5.ORDER_TIME_GTC, "type_filling": _get_filling_mode(sym),
             }
+            if airbag_sl > 0:
+                _log_airbag(sym, is_buy, price, airbag_sl, sym_info)
             last_h4_bar[sym] = current_h4_time
             res = mt5.order_send(req)
             if res and res.retcode == mt5.TRADE_RETCODE_DONE:
@@ -889,7 +935,9 @@ def _smart_execute_entries():
                     f"[SMART RECOVERY] {sym} leg=B coverage={sizing.get('coverage_ratio', 0.0):.1%} "
                     f"< 100% of need (${sizing.get('need', 0.0):.2f}) after risk clamp — hole may persist"
                 )
-            if not _smart_send_recovery(sym, not base_is_buy, "GRID_RECOVERY_B", lot, adx, spread_pips, tick, rates_h4, sym_info, state):
+            if config.news_entry_block(sym, logger):
+                continue
+            if not _smart_send_recovery(sym, not base_is_buy, "GRID_RECOVERY_B", lot, adx, spread_pips, tick, rates_h4, sym_info, state, atr):
                 _smart_close_basket(sym, basket, "GRID_RECOVERY_SEND_FAIL_FLATTEN", state)
             continue
 
@@ -936,7 +984,9 @@ def _smart_execute_entries():
                     f"[SMART RECOVERY] {sym} leg=C coverage={sizing.get('coverage_ratio', 0.0):.1%} "
                     f"< 100% of need (${sizing.get('need', 0.0):.2f}) after risk clamp — hole may persist"
                 )
-            if not _smart_send_recovery(sym, base_is_buy, "GRID_RECOVERY_C", lot, adx, spread_pips, tick, rates_h4, sym_info, state):
+            if config.news_entry_block(sym, logger):
+                continue
+            if not _smart_send_recovery(sym, base_is_buy, "GRID_RECOVERY_C", lot, adx, spread_pips, tick, rates_h4, sym_info, state, atr):
                 _smart_close_basket(sym, remaining, "GRID_RECOVERY_SEND_FAIL_FLATTEN", state)
             continue
 
@@ -1290,13 +1340,18 @@ def execute_grid_entries():
             else:
                 continue
 
+            if config.news_entry_block(sym, logger):
+                continue
+            airbag_sl = _grid_airbag_sl(
+                sym_info, signal == "BULLISH", entry_price, sl_dist_notional
+            )
             req = {
                 "action": mt5.TRADE_ACTION_DEAL,
                 "symbol": sym,
                 "volume": float(base_lot),
                 "type": order_type,
                 "price": entry_price,
-                "sl": 0.0,
+                "sl": airbag_sl,
                 "tp": 0.0,
                 "deviation": 20,
                 "magic": MAGIC_GRID,
@@ -1304,6 +1359,8 @@ def execute_grid_entries():
                 "type_time": mt5.ORDER_TIME_GTC,
                 "type_filling": _get_filling_mode(sym),
             }
+            if airbag_sl > 0:
+                _log_airbag(sym, signal == "BULLISH", entry_price, airbag_sl, sym_info)
 
             # Enforce cooldown on failure
             last_h4_bar[sym] = current_h4_time
@@ -1424,8 +1481,11 @@ def execute_grid_entries():
                     )
                     continue
 
+                if config.news_entry_block(sym, logger):
+                    continue
                 order_type = mt5.ORDER_TYPE_BUY if is_buy else mt5.ORDER_TYPE_SELL
                 comment = "GRID_ADDON"
+                airbag_sl = _grid_airbag_sl(sym_info, is_buy, current_price, sl_dist_notional)
 
                 req = {
                     "action": mt5.TRADE_ACTION_DEAL,
@@ -1433,7 +1493,7 @@ def execute_grid_entries():
                     "volume": float(next_lot),
                     "type": order_type,
                     "price": current_price,
-                    "sl": 0.0,
+                    "sl": airbag_sl,
                     "tp": 0.0,
                     "deviation": 20,
                     "magic": MAGIC_GRID,
@@ -1441,6 +1501,8 @@ def execute_grid_entries():
                     "type_time": mt5.ORDER_TIME_GTC,
                     "type_filling": _get_filling_mode(sym),
                 }
+                if airbag_sl > 0:
+                    _log_airbag(sym, is_buy, current_price, airbag_sl, sym_info)
 
                 res = mt5.order_send(req)
                 if res and res.retcode == mt5.TRADE_RETCODE_DONE:

@@ -2,6 +2,66 @@
 
 ---
 
+**Date of Handoff:** 19 Dec 2026
+**Current Phase:** **Competition W6 retained + NEWS_BLOCK live** (measurement week
+to next weekend close). GBPUSDm + XAUUSDm stay paused; USOILm + USTECm +
+EURGBPm stay at ×0.5; NEWS_BLOCK entry-only live with operator-maintained UTC
+windows.
+
+- **Week Dec 14–19 CLOSED** (ledger-authoritative, account 260714012,
+  CloseTime ∈ [2026-12-14, 2026-12-20)): **n=38, net +$423.04, 22W/16L**.
+  Detail: `cab_multi_pair/docs/week_Dec14_19_multipair_summary.md`.
+- **Next week:** `cab_multi_pair/docs/next_week_plan_multipair.md` — W6 retained +
+  NEWS_BLOCK live; kill/pause at week close only, operator after case review.
+- **Week result:** BE True **+$932.52** (20) / BE False **−$509.48** (18).
+  Exits: H1_STRUCT_BREACH 12 / BROKER_TP 11 / BROKER_SL 9 (**−$401.82**) /
+  OPP_H4_SIGNAL 6. Pause held: GBPUSDm **0** closes, XAUUSDm **0** closes.
+  Half-risk cohort: USOILm n=7 **+$81.68**, USTECm n=5 **+$8.69**, EURGBPm n=3
+  **−$18.22**. Green week driven by management + one strong day (17 Dec, +$362) —
+  edge not claimed; BE_False + BROKER_SL remains the bleed.
+- **Live constants (unchanged):** `PAUSED_SYMBOLS = ["GBPUSDm", "XAUUSDm"]`;
+  `RISK_MULTIPLIER = {"USOILm": 0.5, "USTECm": 0.5, "EURGBPm": 0.5}`. Startup
+  proof includes the news block:
+  `[POLICY] Competition W6 | paused=GBPUSDm,XAUUSDm | half-risk=USOILm,USTECm,EURGBPm x0.5 | NEWS_BLOCK=on`
+- **P0 this pass — news entry block (entries only, no flatten):** added
+  `NEWS_BLOCK_ENABLED = True`, `NEWS_BLOCK_PAD_MIN = 45`, and operator-maintained
+  `NEWS_BLOCK_WINDOWS_UTC` (empty seed list = never blocks) in `config.py`;
+  `execution.execute_entries()` short-circuits new entries inside a padded UTC
+  window with a throttled `[NEWS_BLOCK] {sym} skip` and does **not** flatten or
+  close open trades. `trade_manager.py` untouched — open tickets still managed.
+  `start_bot.bat` already loops (`:loop`/`goto loop`); left unchanged.
+- **Operator restart checklist:** fill/verify `NEWS_BLOCK_WINDOWS_UTC` against
+  the official calendar; restart once; confirm one POLICY line with `NEWS_BLOCK=on`;
+  first blocked window shows `[NEWS_BLOCK]`; open tickets still managed.
+- W6 risk / pause policy otherwise unchanged; no CAB airbag / D1 / Smart
+  Recovery copy, no auto calendar fetch. Signal, SL distance, BE/LOCK manage,
+  spread gate, RISK_OFF filter, loss caps, magic and order shape untouched. No
+  pause/risk mid-week change.
+- **End-of-week kill candidate only:** if a half-risk name or AUDNZDm still
+  dominates BE_False (worse than −$150, or top-2 BE_False drag in a red week) →
+  **named full pause next cycle**, not another re-size this week; no mid-week
+  change.
+- Week summary: `docs/week_Dec14_19_multipair_summary.md`. Week plan:
+  `docs/next_week_plan_multipair.md`. History: `docs/feature_history.md` v18.15.
+- **Dual book:** CAB standalone same window n=12 / **+$1,907.97** / 12W0L under its
+  own book. multi_pair has **no D1**, no CAB Smart Recovery and no CHOP_LOSS;
+  books stay separate, no cross-copy. Win criteria for this book: contain
+  BE_False bleed, hold pause discipline, improve symbol-level drag — not weekly $
+  vs CAB.
+
+### Dual scoreboard — same calendar
+
+| Book | Window | Note |
+|---|---|---|
+| multi_pair (this) | 14–19 Dec, 38 closes, **+$423.04** | BE_False 18 / −$509.48; pause held; NEWS_BLOCK live |
+| CAB standalone | same week | n=12 / +$1,907.97 / 12W0L; D1 live; separate book |
+
+Both books: edge not claimed; the standing outlier rule applies.
+
+---
+
+## Prior handoff (29 Nov 2026)
+
 **Date of Handoff:** 29 Nov 2026
 **Current Phase:** **Competition W6 policy retained — measurement week to ~Dec 5 /
 next weekend close.** No code change this pass. GBPUSDm + XAUUSDm stay paused;

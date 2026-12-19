@@ -119,3 +119,18 @@ Do NOT implement v1.2 next week. Nov 22-28 is a pure v1.1 repeat measurement -
 that includes **no change to the live ADX ≥ 35 kill behaviour (no mixed-book
 exception in code)**. The live v1.1 ADX ≥ 35 full-basket kill is UNCHANGED until
 a frozen v1.2 rule is designed, sampled, and approved.
+
+
+---
+
+## Week close 5 Dec 2026 — docs pass
+
+- **P1 (D1 live):** measuring continues (week Nov 30–Dec 5). D1 fired 3 times
+  (EUR #2315165398 ≈ −$640, USOIL #2332720174 −0.76R/−$521.64, ETH
+  #2337778705 −0.76R/−$523.47); no lone-BASE close materially worse than
+  ~−0.75R; scrape cohort dominant; AUDNZD first MIXED ~flat (n=1).
+- **Recovery:** case-log driven (`recovery_case_log.md`); no S1–S4 implementation
+  this week. B lock / snap / residual C remain candidates only.
+- **USP:** locked (BASE + scrape). No entry/partial/trail/D1 changes.
+- **v1.2 MC research:** archived under `cab/research/v12_mc/`; not adopted as a
+  ban on recovery observation; no code lock from S1–S4 this cycle.

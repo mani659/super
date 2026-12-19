@@ -1,10 +1,59 @@
 # Next Week Plan — CAB Standalone
-**From:** 28 Nov 2026 (prior versions 21 Nov / 14 Nov / 7 Nov / 1 Nov / 17 Oct kept below)
-**Phase:** **v1.1 + D1 measurement — week Nov 30–Dec 5.** D1 (lone-BASE chop loss
-gate at −0.75R) is the only code change this pass; v1.1 recovery B / VWAP partial /
-trail math are unchanged. **Not a pure freeze.**
+**From:** 19 Dec 2026 (prior versions 5 Dec / 28 Nov / 21 Nov / 14 Nov / 7 Nov / 1 Nov / 17 Oct kept below)
+**Phase:** **v1.1 + D1 + P0 robustness continues** (broker airbag SL, restart
+loop, news entry block). Week Dec 14–19 closed statement-authoritative
+**n=12, +$1,907.97, 12W/0L**; see
+`cab/docs/week_Dec14_19_p0_measurement.md`. No strategy logic change: D1
+0.75R, VWAP 50% partial + trail (MFE 0.40, arm 1.0R), ADX ≥ 35 kill, equity 2%
+fuse, cap-fail flatten, recovery triggers and `BASE_RISK_FRAC` are all
+unchanged. **Not a pure freeze.**
 D1 design freeze: `docs/d1_chop_loss_gate_design_freeze.md`.
-Pre-D1 rollback ref: `e72a922`.
+Airbag note: `docs/grid_broker_sl_airbag.md`.
+
+## Week ~Dec 20–26 (current) — v1.1 + D1 + P0 robustness continues
+
+- **Live engine unchanged.** Stack carried over from Dec 14–19 measurement week.
+- **P0 items (live, unchanged):**
+  - Grid broker airbag SL **2.5R** on every BASE and recovery leg
+    (`GRID_BROKER_SL_R = 2.5`; airbag only, never 0.75/1.0R).
+  - `start_bot.bat` restart loop → `cab_restart.log` (ISO timestamp + exit code),
+    10 s restart, 60 s backoff after 3 rapid exits. One console only.
+  - News entry block (`NEWS_BLOCK_ENABLED = True`, pad 45 min). Operator refreshes
+    `NEWS_BLOCK_WINDOWS_UTC` weekly from the official calendar. No new entries
+    inside a window; open trades are not flattened.
+- **Success:**
+  - Every new Grid ticket shows a broker SL + `[GRID BROKER_SL]` in the terminal.
+  - Kill `python main.py` once → the loop restarts it without a human, and
+    `cab_restart.log` has a line with the exit code.
+  - Inside a news window → zero new entries, `[NEWS_BLOCK]` log lines only; expect
+    `[NEWS_BLOCK]` if a signal coincides with a window.
+  - Scrape / D1 behaviour byte-identical (same tags, same counts profile).
+- **Watch:**
+  - Scrape tags healthy; max lone-BASE loss not materially worse than ~−0.75R
+    if D1 fires.
+  - Any MIXED / `GRID_BE_RECOVERY` / D1 fire / airbag hit → append to
+    `recovery_case_log.md`.
+- **Non-goals:** v1.2 recovery (range / zone / opposite-B live), multi_pair
+  edits or copy, VPS, news auto-flatten of open trades, tightening the airbag to
+  0.75/1.0R, D1 threshold or partial/trail constant changes, mid-week param
+  edits, edge claims from one green week.
+- **Kill / change:** week close only, operator after case review.
+
+## Week Dec 6–12 (previous week) — v1.1 + D1 measurement continues
+
+- **Live engine unchanged:** Smart Recovery v1.1 + D1 (`CHOP_LOSS=0.75R`).
+  POLICY line must still show `CHOP_LOSS=0.75R` on runner start.
+- **No recovery code**, no USP change, no MC-driven live deploy.
+- **Success / watch:**
+  - D1 count & $ (`GRID_CHOP_LOSS_075R`).
+  - Max lone-BASE loss (target: no lone-BASE close materially worse than ~−0.75R).
+  - Scrape count (`GRID_VWAP_PARTIAL` / `GRID_TRAIL_EXIT`).
+  - Any new MIXED / `GRID_BE_RECOVERY` → append to `recovery_case_log.md`.
+  - ADX ≥ 35 kills count & $.
+- **Kill / change only at week close** by operator after case review.
+- **Non-goals:** no B lock, snap filter, residual C, lot multipliers; no D1
+  threshold / `BASE_RISK_FRAC` / partial-trail constant changes; no multi_pair
+  docs unless asked.
 
 ## Week Nov 22–28 record (fourth v1.1 measurement week)
 - `GRID_BE_RECOVERY` **0** — recovery B still has **0 live samples**; no AGAINST
@@ -34,7 +83,7 @@ Pre-D1 rollback ref: `e72a922`.
 Startup proof (must appear on restart):
 
 ```
-[POLICY] Smart Recovery v1.1 | BASE_RISK_FRAC=0.25 | MULTI_LEG_TIME_STOP_ENABLED=False | BASKET_PEAK_RETRACE_FRAC=0.4 | LONE_BASE half@VWAP 50% + trail (MFE 0.40, arm 1.0R) | fuses: equity 2% + ADX>=35 + cap-fail flatten | CHOP_LOSS=0.75R
+[POLICY] Smart Recovery v1.1 | BASE_RISK_FRAC=0.25 | MULTI_LEG_TIME_STOP_ENABLED=False | BASKET_PEAK_RETRACE_FRAC=0.4 | LONE_BASE half@VWAP 50% + trail (MFE 0.40, arm 1.0R) | fuses: equity 2% + ADX>=35 + cap-fail flatten | CHOP_LOSS=0.75R | BROKER_SL=2.5R airbag | NEWS_BLOCK=on
 ```
 
 D1 scope: only the lone-BASE path (`recovery_legs_opened == 0`, exactly one

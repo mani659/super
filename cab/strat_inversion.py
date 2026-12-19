@@ -289,6 +289,10 @@ def execute_inversion_entries():
         else:
             continue
 
+        # News = no NEW entries only (P0 2026-12-13). Exits are untouched.
+        if config.news_entry_block(sym, logger):
+            continue
+
         req = {
             "action": mt5.TRADE_ACTION_DEAL, 
             "symbol": sym, 

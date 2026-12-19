@@ -9,6 +9,7 @@ and symbol-specific parameters.
 
 import os
 import MetaTrader5 as mt5
+from datetime import datetime, timedelta, timezone
 
 # --- SYSTEM & TERMINAL PATHS ---
 TERMINAL_PATH = r"C:\Program Files\MetaTrader 5 EXNESS - Copy\terminal64.exe"
@@ -190,6 +191,47 @@ PAUSED_SYMBOLS = ["GBPUSDm", "XAUUSDm"]
 # Multiplier applied on top of PAIRS[sym]["RISK_PERCENT"] at entry sizing time.
 # 0.5 = half risk; absent symbol = 1.0 (unchanged).
 RISK_MULTIPLIER = {"USOILm": 0.5, "USTECm": 0.5, "EURGBPm": 0.5}
+
+# ── News entry block (entries only, never flatten) ───────────────────────────
+# Blocks NEW entries inside UTC windows ± NEWS_BLOCK_PAD_MIN on both ends.
+# Open positions are ALWAYS managed — this gates new orders only, never closes
+# or flattens existing risk. Static list (no auto calendar fetch).
+#
+# Seed list for week of ~20 Dec 2026 — OPERATOR MUST VERIFY against the official
+# calendar before the week. Replace the placeholder with real Tier-1 windows.
+# Format: ("YYYY-MM-DD HH:MM", "YYYY-MM-DD HH:MM") — times are UTC.
+# An empty list = never blocks (safe default); ENABLED=True keeps the switch live.
+NEWS_BLOCK_ENABLED = True
+NEWS_BLOCK_PAD_MIN = 45  # minutes each side of every window
+NEWS_BLOCK_WINDOWS_UTC = [
+    # Example placeholder only — replace with real Tier-1 windows:
+    # ("2026-12-XX HH:MM", "2026-12-XX HH:MM"),
+]
+
+
+def active_news_window(now_utc=None):
+    """Returns the (start_s, end_s) window whose padded span contains now (UTC),
+    or None when no window is active / feature disabled."""
+    if not NEWS_BLOCK_ENABLED:
+        return None
+    now = now_utc or datetime.now(timezone.utc)
+    pad = timedelta(minutes=NEWS_BLOCK_PAD_MIN)
+    for start_s, end_s in NEWS_BLOCK_WINDOWS_UTC:
+        start = datetime.strptime(start_s, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+        end = datetime.strptime(end_s, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+        if (start - pad) <= now <= (end + pad):
+            return (start_s, end_s)
+    return None
+
+
+def news_block_active(now_utc=None) -> bool:
+    """True when now (UTC) falls inside any news window expanded by the pad."""
+    return active_news_window(now_utc) is not None
+
+
+def news_entry_blocked(symbol=None) -> bool:
+    """Thin wrapper for call sites; `symbol` accepted for future per-symbol windows."""
+    return news_block_active()
 
 
 def is_paused(symbol: str) -> bool:

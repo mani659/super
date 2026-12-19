@@ -17,6 +17,10 @@ from analytics.intelligencia import get_entry_intelligence
 # State tracker for locking active H4 macro bars per symbol
 last_h4_bars = {sym: 0 for sym in config.SYMBOLS}
 
+# Throttle: emit [NEWS_BLOCK] once per symbol per active window per run so the
+# 2s loop does not spam while a window holds. Reset by tests via run_cycle.
+_news_block_logged: dict[str, tuple] = {}
+
 def execute_entries() -> None:
     """Scans all configured symbols for macro signals and executes risk-managed entries."""
     global last_h4_bars
@@ -56,6 +60,20 @@ def execute_entries() -> None:
                 f"[PAUSE] {sym} — {signal} entry suppressed (owner-named competition "
                 f"pair pause). Open tickets on this symbol are still managed."
             )
+            continue
+
+        # News entry block — no new orders inside a UTC news window ± pad.
+        # Open positions are always managed; this gates new entries only.
+        # Placed after the pause gate and before the intelligencia call so a
+        # blocked window short-circuits before any order_send.
+        if config.news_block_active():
+            window = config.active_news_window()
+            if window and _news_block_logged.get(sym) != window:
+                _news_block_logged[sym] = window
+                logging.info(
+                    f"[NEWS_BLOCK] {sym} skip — news window active "
+                    f"(entries only; open positions still managed)."
+                )
             continue
 
         # Data-backed filter: Block entries in RISK_OFF + COMPRESSION_LOW

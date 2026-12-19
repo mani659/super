@@ -1,21 +1,19 @@
 # Next Week Plan — CAB Multi-Pair
 
-**From:** 29 Nov 2026
-**Phase:** **Competition W6 policy retained — measurement week (to ~Dec 5 / next
-weekend close).** No code change. The same paused/half-risk build runs another
-week so the half-risk sample gets a second observation before any universe or
-size decision.
+**From:** 19 Dec 2026 (prior versions 6 Dec / 29 Nov kept below)
+**Phase:** **Competition W6 retained + NEWS_BLOCK live** (week ~Dec 20–26 / through
+next weekend close). No trading-constant change. The same paused/half-risk build
+runs another week; NEWS_BLOCK entry-only stays live with operator-maintained
+UTC windows. Week Dec 14–19 closed n=38 / **+$423.04** / 22W/16L; see
+`cab_multi_pair/docs/week_Dec14_19_multipair_summary.md`.
 
-## Week 6 record (Nov 22–28) — one line
+## Week Dec 14–19 (just closed) — one line
 
-n=38, net **−$257.02**, WR 52.6%, BE True **+$398.77** / BE False **−$655.79**;
-exits BROKER_SL 9 (**−$483.05**) / BROKER_TP 14 (+$223.78) / H1_STRUCT 8
-(+$106.74) / OPP_H4 7 (−$104.49); pause held (GBP/XAU = 0 closes, **6th week**);
-USTEC ×0.5 **+$60.49** (0 BE_False), EURGBP ×0.5 −$39.46 (4 BE_False −$121.10),
-USOIL ×0.5 −$8.83. Ledger export ends **27 Nov**; statement cross-check
-**−$257.40**. Broad red week: 6 of 9 symbols negative, worst AUDNZDm −$133.61 →
-**NON-EVIDENCE**. Post-gate n=414 **+$926.25**.
-Full summary: `docs/week_Nov22_28_multipair_summary.md`.
+n=38, net **+$423.04**, 22W / 16L, BE True **+$932.52** (20) / BE False **−$509.48**
+(18); exits H1_STRUCT_BREACH 12 / BROKER_TP 11 / BROKER_SL 9 (**−$401.82**) /
+OPP_H4_SIGNAL 6. Pause held (GBP/XAU = 0 closes). USOILm n=7 **+$81.68**,
+USTECm n=5 **+$8.69**, EURGBPm n=3 **−$18.22** (all ×0.5). Full summary:
+`docs/week_Dec14_19_multipair_summary.md`.
 
 ## Live build (retained, unchanged)
 
@@ -27,78 +25,45 @@ Full summary: `docs/week_Nov22_28_multipair_summary.md`.
 | Signal / SL / BE / LOCK / vol-group | Unchanged |
 | Spread gate / RISK_OFF filter / loss caps / magic | Unchanged |
 | LTF flags | Log-only — no live filters |
-| CAB Smart Recovery / grid / D1 | **Not** copied |
+| News entry block | **NEWS_BLOCK=on**, pad 45 min, operator UTC windows |
+| CAB Smart Recovery / grid / D1 / airbag | **Not** copied |
 
-Startup proof (must be unchanged on restart):
+Startup proof (must appear on restart):
 
 ```
-[POLICY] Competition W6 | paused=GBPUSDm,XAUUSDm | half-risk=USOILm,USTECm,EURGBPm x0.5
+[POLICY] Competition W6 | paused=GBPUSDm,XAUUSDm | half-risk=USOILm,USTECm,EURGBPm x0.5 | NEWS_BLOCK=on
 ```
 
 `[PAUSE] <sym>` = suppressed entry on a paused pair; `[HALF_RISK] <sym>` =
-multiplier applied at sizing. Open tickets on paused/half-risk symbols stay fully
-managed.
+multiplier applied at sizing; `[NEWS_BLOCK] <sym> skip` = suppressed entry inside a
+padded UTC news window. Open tickets on paused/half-risk symbols stay fully managed.
 
-## Why retain (owner/architect, 29 Nov)
+## Success / watch
 
-1. **One week of half-risk evidence only.** USTECm improved at half size
-   (+$60.49, 0 BE_False) and EURGBPm was contained (−$39.46, 4 BE_False) — one
-   week each is not a verdict.
-2. **The GBP/XAU pause still holds** — 0 closes for a sixth week.
-3. **Two soft-red weeks do not justify mid-sample churn.** W5 −$329.79 and W6
-   −$257.02 are the same policy under different weeks. Competition discipline is
-   one variable at a time; CAB is separately running D1, so multi_pair does not
-   also churn its universe.
-4. **Kill/pause is end-of-week only.** If a half-risk name still dominates
-   BE_False after this retained week, the next step is a **named full pause**,
-   not another re-size.
-
-## Watch items
-
-- **USTECm:** first half-size week +$60.49 with **0 BE_False** (3 closes). Watch
-  whether the zero-BE_False shape repeats or the pair reverts to full-stop shapes
-  at half size.
-- **EURGBPm:** 6 closes, 4 BE_False **−$121.10** at half size; competition era
-  21 closes **−$681.78**. Still the standing drag. If it remains the top-2
-  BE_False drag or worse than −$150 this week → full-pause candidate at week close.
-- **BE_False cohort:** 18 closes **−$655.79** in W6. All-time (n=414): 212
-  BE_False closes net **−$6,719.59**; the 194 losing closes among them
-  (**−$6,958.31**) are **100%** of all gross losing dollars — no BE_True close
-  has ever finished negative (min +$0.22).
-- **BROKER_SL:** 9 rows **−$483.05**, 7 at −1.00R, 2 at ≈−0.50R.
-
-## Scoreboard to track
-
-- Week n / net $
-- BE_Hit True vs False $, and **USTECm / EURGBPm BE_False $ separately**
-- Exit mix: BROKER_SL / BROKER_TP / H1_STRUCT_BREACH / OPP_H4_SIGNAL counts and $
-- By-symbol net (all names with closes)
-- Zero new GBP/XAU tickets
-- Half-risk sizes: volume + avg `EntryRiskMoney` vs full-risk peers (W6: USOIL
-  $39.23, USTEC $38.70, EURGBP $46.47)
-- Post-gate running net since 13 Sep
-
-## End-of-week kill candidates only
-
-- **Pair-level:** if a half-risk name still dominates BE_False after this retained
-  week (individually worse than **−$150 BE_False**, or still the top-2 BE_False
-  drag in a red week) → the owner takes a **named full-pause decision at week
-  close**. Not another re-size this week; no mid-week pause; no automatic rule.
-- **Book-level:** if the week is red **and** BROKER_SL + H1_STRUCT_BREACH still
-  dominate → paper a manage-side path cut as a **named design freeze first** (the
-  7 Nov early-flatten counterfactual already scored the flat-at-−0.5R variant V2
-  "not live").
-- Do **not** add new pauses, new half-risk names or LTF live gates mid-week.
+- POLICY line shows W6 + `NEWS_BLOCK=on` on restart.
+- Inside a news window → zero new entries + `[NEWS_BLOCK]`; open tickets still
+  managed (no flatten).
+- Pause held: zero GBPUSDm / XAUUSDm closes.
+- Half-risk cohort sizes tracked; `BE_False` / `BROKER_SL` $ watched.
+- Operator fills/verifies `NEWS_BLOCK_WINDOWS_UTC` weekly from the official calendar.
 
 ## Non-goals this week
 
-- Copying CAB **D1 / CHOP_LOSS** or CAB Smart Recovery v1.1/v1.2 into this repo
-- New pauses or half-risk names mid-week
+- Mid-week pause retune or new half-risk names
+- Copying CAB Smart Recovery / D1 / CHOP_LOSS / airbag into this repo
 - LTF live gates / fluid-ADX live
-- Early-flatten live (V2 verdict stands —
-  `docs/research_early_flatten_counterfactual_2026-11-07.md`)
-- Global `RISK_PERCENT` change
-- Re-tuning, re-sizing or optimising on any single outlier (win or loss)
+- News flatten of open positions
+- Early-flatten live (V2 verdict stands)
+- Re-enabling GBPUSDm / XAUUSDm
+- Re-tuning / re-sizing / optimising on any single outlier
+- Expectancy claims from one green week
+
+## Kill rule (end of week only)
+
+If a half-risk name still dominates `BE_False` in a red week (individually worse
+than **−$150 BE_False**, or still the top-2 `BE_False` drag) → the owner takes a
+**named full-pause decision at week close**. Not another re-size mid-week; no
+automatic rule. Add no new pauses, half-risk names, or LTF live gates mid-week.
 
 ## Prior weeks
 
@@ -110,7 +75,8 @@ managed.
 | W4 (8–14 Nov) | 28 | +$935.18 | identical |
 | W5 (15–21 Nov) | 21 | −$329.79 | identical |
 | W6 (22–28 Nov) | 38 | −$257.02 | + USTEC/EURGBP ×0.5 (retained) |
+| (30 Nov–5 Dec) | 42 | +$175.02 | W6 retained |
+| (14–19 Dec) | 38 | **+$423.04** | W6 retained + NEWS_BLOCK live |
 
 Alternating-sign policy noise under a near-identical configuration — not an edge
-record. W6 was the first live universe/risk change in five weeks; the retained
-week is its second observation, not a verdict.
+record. The retained week is another observation, not a verdict.

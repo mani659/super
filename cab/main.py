@@ -62,7 +62,8 @@ def main():
             "[POLICY] Smart Recovery v1.1 | BASE_RISK_FRAC=%s | "
             "MULTI_LEG_TIME_STOP_ENABLED=%s | BASKET_PEAK_RETRACE_FRAC=%s | "
             "LONE_BASE half@VWAP %.0f%% + trail (MFE %.2f, arm 1.0R) | "
-            "fuses: equity 2%% + ADX>=35 + cap-fail flatten | CHOP_LOSS=%s"
+            "fuses: equity 2%% + ADX>=35 + cap-fail flatten | CHOP_LOSS=%s | "
+            "BROKER_SL=%.1fR airbag | NEWS_BLOCK=%s"
             % (
                 getattr(config, "BASE_RISK_FRAC", "?"),
                 getattr(config, "MULTI_LEG_TIME_STOP_ENABLED", "?"),
@@ -70,6 +71,8 @@ def main():
                 getattr(config, "LONE_BASE_VWAP_PARTIAL_FRAC", 0) * 100,
                 getattr(config, "LONE_BASE_TRAIL_MFE_FRAC", "?"),
                 chop_loss,
+                getattr(config, "GRID_BROKER_SL_R", 2.5),
+                "on" if getattr(config, "NEWS_BLOCK_ENABLED", False) else "off",
             )
         )
     

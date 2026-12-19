@@ -1,11 +1,54 @@
-# Smart Recovery v1.2 — DESIGN NOTES (design backlog only, NOT live)
+# Smart Recovery v1.2 — DESIGN NOTES (design lab — NOT live)
 
-**Status: paper only.** Nothing in this file is implemented, and nothing here is
-approved for implementation. The live bot runs **Smart Recovery v1.1 unchanged**
-(freeze doc: `smart_recovery_v1_1_design_freeze.md` — do not treat v1.1 as
-modified by this file). Tracker: `todo_ledger_shared_2026-11-05.md` P2.11.
+**Status: design lab, not live.** Nothing in this file is implemented, and nothing
+here is approved for implementation. The live bot runs **Smart Recovery v1.1 +
+D1** (D1 = lone-BASE −0.75R chop gate; freeze doc:
+`smart_recovery_v1_1_design_freeze.md` + `d1_chop_loss_gate_design_freeze.md`).
+Do not treat v1.1/v1.1+D1 as modified by this file. Tracker:
+`todo_ledger_shared_2026-11-05.md` P2.11.
 
-## Candidate items (each must survive the P2.11 gates: multi-leg sample ≥ 2 weeks + formal design freeze + owner approval)
+## Operator framing (authoritative)
+
+- **USP frozen:** BASE + scrape (VWAP half partial + trail) is **not** to be
+  redesigned. Do not touch entry, partial, trail, or D1 for "expectancy"
+  experiments.
+- **Recovery is a separate lab, not an expectancy product.** Goal of recovery
+  work is **maximum recovery when adverse cases arise** (damage control / repair),
+  **not** lifting mean R. We do **not** kill or dilute the scrape USP to feed
+  recovery.
+- Recovery evolves via **week-on-week observation** of real MIXED / recovery / D1
+  cases logged in `recovery_case_log.md`. Each distinct failure/success mode is
+  logged; only after careful calibration may a case be **added to the recovery
+  model** in a future design freeze — never rushed mid-week, never folded into
+  BASE/scrape rules.
+
+## Sequential mental model (keep short)
+
+1. **Scrape when path allows (USP)** — BASE + VWAP half partial + trail.
+2. **D1 when lone-BASE dies slow (−0.75R)** — bounded chop loss, lone BASE only.
+3. **Opposite B only under current live gates** (4× M15 AGAINST, etc.) until a
+   **calibrated** case log justifies a change.
+4. **Future B lock / snap / residual C = candidates only**, added case-by-case
+   after observation — not from MC alone.
+
+## MC study pointer
+
+`research/v12_mc/out/summary.md` — scrape-dominated; mean R | B ≤ 0 in sim.
+**No code lock from S1–S4 this cycle.** The operator does **not** adopt the
+study's "DO NOT LOCK recovery" as a ban on recovery observation or future
+calibrated repairs; the operator **does** accept: do not ship S1–S4 into live code
+this cycle; scrape + D1 remain the live spine. Intuition + live case log drive
+recovery evolution, not a single offline MC pass.
+
+## Non-goals
+
+- Same-dir aggressive DCA.
+- Changing BASE sizing / partial / trail for recovery theory.
+- Implementing B lock, snap filter, residual C, or lot multipliers this cycle.
+- Changing D1 threshold, `BASE_RISK_FRAC`, partial/trail constants.
+
+## Candidate items (each must survive P2.11 gates: multi-leg sample ≥ 2 weeks +
+formal design freeze + owner approval)
 
 1. **Trail recovery leg** — after a recovery BASE leg banks profit, let the
    recovery exit become a trail (same `LONE_BASE_TRAIL_*` family) instead of a

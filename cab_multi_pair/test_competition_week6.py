@@ -22,6 +22,7 @@ import sys
 import time
 import types
 import logging
+from datetime import datetime, timezone
 
 # ── 1. Stub MetaTrader5 BEFORE config/execution import it ────────────────────
 mt5 = types.ModuleType("MetaTrader5")
@@ -200,7 +201,7 @@ bad = {s: (config.get_risk_percent(s), v) for s, v in EXPECTED_EFFECTIVE.items()
 check("effective risk table (11 symbols) matches W6 build", not bad, str(bad))
 
 EXPECTED_POLICY = ("[POLICY] Competition W6 | paused=GBPUSDm,XAUUSDm | "
-                   "half-risk=USOILm,USTECm,EURGBPm x0.5")
+                   "half-risk=USOILm,USTECm,EURGBPm x0.5 | NEWS_BLOCK=on")
 check("startup [POLICY] line is the W6 build line", main.policy_line() == EXPECTED_POLICY,
       main.policy_line())
 
@@ -307,6 +308,94 @@ check("trade_manager.py has no pause gate",
 
 POSITIONS = ()
 TICKS.pop("GBPUSDm", None)
+
+# ── News entry block ─────────────────────────────────────────────────────────
+print("\n[news entry block]")
+
+_TEST_WINDOW = ("2026-12-20 10:00", "2026-12-20 11:00")
+_saved_windows = list(config.NEWS_BLOCK_WINDOWS_UTC)
+_saved_enabled = config.NEWS_BLOCK_ENABLED
+config.NEWS_BLOCK_WINDOWS_UTC = [_TEST_WINDOW]
+
+
+def _restore_news():
+    config.NEWS_BLOCK_WINDOWS_UTC = _saved_windows
+    config.NEWS_BLOCK_ENABLED = _saved_enabled
+    execution._news_block_logged.clear()
+
+
+def _fixed(iso):
+    return datetime.strptime(iso, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+
+
+# config-level: pad bounds (fixed clock, no MT5)
+config.NEWS_BLOCK_ENABLED = True
+check("news: inside window blocks",
+      config.news_block_active(now_utc=_fixed("2026-12-20 10:30:00")))
+check("news: T-pad boundary blocks (inclusive)",
+      config.news_block_active(now_utc=_fixed("2026-12-20 09:15:00")))
+check("news: T-pad-1s does NOT block",
+      not config.news_block_active(now_utc=_fixed("2026-12-20 09:14:59")))
+check("news: T+pad boundary blocks (inclusive)",
+      config.news_block_active(now_utc=_fixed("2026-12-20 11:45:00")))
+check("news: T+pad+1s does NOT block",
+      not config.news_block_active(now_utc=_fixed("2026-12-20 11:45:01")))
+check("news: far outside window does not block",
+      not config.news_block_active(now_utc=_fixed("2026-12-20 12:30:00")))
+
+# enabled=False -> never blocks
+config.NEWS_BLOCK_ENABLED = False
+check("news: disabled never blocks", not config.news_block_active(now_utc=_fixed("2026-12-20 10:30:00")))
+
+# execution-level: active window blocks new entry, logs [NEWS_BLOCK], no order
+config.NEWS_BLOCK_ENABLED = True
+saved_nba = config.news_block_active
+saved_anw = config.active_news_window
+config.news_block_active = lambda: True
+config.active_news_window = lambda: ("TEST", "WINDOW")
+execution._news_block_logged.clear()
+orders, log = run_cycle({"EURUSDm": "BULLISH"})
+check("news active: EURUSDm signal -> zero orders", len(orders) == 0, str(orders))
+check("news active: logs [NEWS_BLOCK]", "[NEWS_BLOCK] EURUSDm" in log, log)
+config.news_block_active = saved_nba
+config.active_news_window = saved_anw
+
+# execution-level: inactive window -> order placed (news not blocking)
+execution._news_block_logged.clear()
+orders, log = run_cycle({"EURUSDm": "BULLISH"})
+check("news inactive: EURUSDm signal -> one order", len(orders) == 1, str(orders))
+
+# management path not gated by news: open ticket still managed when news active
+config.news_block_active = lambda: True
+config.active_news_window = lambda: ("TEST", "WINDOW")
+execution._news_block_logged.clear()
+POSITIONS = ()
+ledger.tracked_ids.clear()
+ledger.entry_risk.clear()
+ledger.mfe_tracker.clear()
+ledger.mae_tracker.clear()
+open_eur = _Obj(
+    symbol="EURUSDm", magic=config.MAGIC_NUMBER, ticket=2, identifier=7777,
+    type=0, volume=0.10, price_open=100.0, sl=98.0, profit=0.0, swap=0.0,
+    time=time.time() - 7200,
+)
+TICKS["EURUSDm"] = _Obj(bid=101.0, ask=101.02, time=BAR_TIME)
+POSITIONS = (open_eur,)
+ORDERS.clear()
+del CAPTURED[:]
+trade_manager.manage_open_trades()
+sltp = [o for o in ORDERS if o.get("action") == mt5.TRADE_ACTION_SLTP]
+check("news active: open EUR ticket still managed (entry risk recorded)",
+      ledger.entry_risk.get(7777) == 2.0, str(ledger.entry_risk.get(7777)))
+check("news active: open EUR ticket reaches BE gate (SL modified)",
+      len(sltp) == 1, str(ORDERS))
+config.news_block_active = saved_nba
+config.active_news_window = saved_anw
+execution._news_block_logged.clear()
+POSITIONS = ()
+TICKS.pop("EURUSDm", None)
+
+_restore_news()
 
 print(f"\n{'=' * 60}\n{PASS}/{PASS + FAIL} checks passed")
 if FAIL:

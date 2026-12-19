@@ -41,6 +41,13 @@ def reset_state():
         "bar_time": 1700000000,
         "logs": [],
     })
+    # P0: keep legacy-path tests deterministic; news has its own cases below.
+    config.NEWS_BLOCK_ENABLED = False
+    config.NEWS_BLOCK_WINDOWS_UTC = []
+    config._news_log_seen.clear()
+    # H4 bar dedupe is per-process state; a new test starts with a fresh bar.
+    for _key in list(strat_grid.last_h4_bar):
+        strat_grid.last_h4_bar[_key] = None
 
 
 class FakePosition:
@@ -210,6 +217,9 @@ def test_config_invariants():
     assert config.GRID_COST_EXIT_PER_LEG_USD == 2.0
     assert config.GRID_COST_BUFFER_USD_FLOOR == 5.0
     assert config.GRID_RECOVERY_DIST_ATR == 0.25
+    # Broker airbag: deeper than D1 (0.75R) and the recovery band; never 0.75/1.0R.
+    assert config.GRID_BROKER_SL_R >= 2.5
+    assert config.NEWS_BLOCK_PAD_MIN == 45
 
 
 def test_single_leg_base_entry_still_fires():
@@ -371,6 +381,50 @@ def test_adx35_kill_still_first():
     assert sorted(H["closes"]) == [(1, "GRID_KILL_ADX35"), (2, "GRID_KILL_ADX35")], H["closes"]
 
 
+def test_base_entry_carries_airbag_sl():
+    reset_state()
+    setup_symbols(EUR)
+    H["signals"] = {EUR: "BULLISH"}
+    strat_grid.execute_grid_entries()
+    assert len(H["orders"]) == 1, H["orders"]
+    order = H["orders"][0]
+    risk_distance = H["atr"] * config.ATR_MULT_SL   # 0.005
+    assert order["sl"] == round(1.10000 - 2.5 * risk_distance, 5), order
+    assert order["sl"] != round(1.10000 - 0.75 * risk_distance, 5), order
+    assert [m for m in H["logs"] if "[GRID BROKER_SL]" in m and "airbag=1" in m], H["logs"]
+
+
+def test_addon_entry_carries_airbag_sl():
+    reset_state()
+    setup_symbols(EUR)
+    H["positions"] = [FakePosition(1, EUR, ORDER_TYPE_BUY, 0.2, 1.10000, profit=-40.0, time=1)]
+    H["tick"] = (1.09800, 1.09800)
+    strat_grid.execute_grid_entries()
+    addons = [o for o in H["orders"] if o["comment"] == "GRID_ADDON"]
+    assert len(addons) == 1, H["orders"]
+    risk_distance = H["atr"] * config.ATR_MULT_SL
+    assert addons[0]["sl"] == round(1.09800 - 2.5 * risk_distance, 5), addons[0]
+
+
+def test_news_block_skips_new_entries_only():
+    reset_state()
+    setup_symbols(EUR)
+    H["signals"] = {EUR: "BULLISH"}
+    original = config.news_block_active
+    config.news_block_active = lambda: (True, "TEST_WINDOW")
+    try:
+        strat_grid.execute_grid_entries()
+    finally:
+        config.news_block_active = original
+    assert not H["orders"], H["orders"]
+    assert [m for m in H["logs"] if "[NEWS_BLOCK]" in m], H["logs"]
+    # Manage path is unaffected: an open book is not flattened for news.
+    H["positions"] = [FakePosition(1, EUR, ORDER_TYPE_BUY, 0.2, 1.10000, profit=-10.0, time=1)]
+    H["tick"] = (1.10050, 1.10050)
+    strat_grid.manage_grid_positions()
+    assert not H["closes"], H["closes"]
+
+
 def test_syntax_of_touched_modules():
     import pathlib
     for name in ("strat_grid.py", "strat_inversion.py", "strat_continuation.py", "config.py"):
@@ -393,6 +447,9 @@ TESTS = [
     test_multi_leg_holds_below_vwap,
     test_multi_leg_closes_at_vwap_touch_when_square,
     test_adx35_kill_still_first,
+    test_base_entry_carries_airbag_sl,
+    test_addon_entry_carries_airbag_sl,
+    test_news_block_skips_new_entries_only,
 ]
 
 

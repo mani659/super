@@ -10,12 +10,12 @@ set PYTHONIOENCODING=utf-8
 
 :: ==============================================================================
 :: NP-1 PHASE 0 SHADOW  (read-only, places NO orders)
-:: Launched detached/non-blocking so it cannot hold up the bot.
-:: Logs one snapshot per UTC day to logs\np1_shadow.csv (+ np1_daemon.log).
-:: Disable by setting enabled_shadow=false in config\new_plan_np1.json
+:: DISABLED here as of D10 (2026-11-07): the snapshot now runs inside the V2
+:: runner's 300s block (v2_unified_runner.py -> _np1_daily_tick), so the bat is
+:: the only thing that runs it. The old detached pythonw daemon was the cause
+:: of the V2 terminal auto-starting once per UTC day (it called
+:: mt5.initialize(path=V2_TERMINAL) which auto-launches the terminal).
 :: ==============================================================================
-echo [System] Starting NP-1 Phase 0 shadow logger (background)...
-start "NP-1 Shadow" /B "venv\Scripts\pythonw.exe" np1\np1_daily.py
 
 :: ==============================================================================
 :: BOT EXECUTION ? Unified Ecosystem

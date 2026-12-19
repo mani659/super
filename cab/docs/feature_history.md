@@ -436,3 +436,116 @@ D4 mixed-book ADX exception, multi_pair / Super. v1.2 remains P2.11 design-only.
 
 **Pre-D1 rollback ref:** `e72a922`. Design freeze:
 `cab/docs/d1_chop_loss_gate_design_freeze.md`.
+
+
+---
+
+## [v2.1.9] docs — Nov 30–Dec 5 D1 measurement + recovery case-log discipline (5 Dec 2026)
+
+**Classification:** Documentation / observation. **No code.**
+
+- Measurement doc `cab/docs/week_Nov30_Dec5_v11_d1_measurement.md`: ~18 closes,
+  ~+$1,504; 3 D1 fires (EUR #2315165398 ≈ −$640 w/ 10018 delay, USOIL
+  #2332720174 −0.76R/−$521.64, ETH #2337778705 −0.76R/−$523.47); scrape
+  dominant; AUDNZD first MIXED ~flat (GRID_BE_RECOVERY, n=1); BTC H1_STRUCT
+  +$575 outlier (non-evidence); ADX≥35 kills 0.
+- New `cab/docs/recovery_case_log.md`: recovery/adverse cases only (oil pre-D1
+  −1.69R, EUR/USOIL/ETH D1 fires, AUDNZD first MIXED), calibration status
+  per case.
+- `smart_recovery_v1_2_design_notes.md` reframed: design lab — not live; USP
+  frozen; recovery = max repair, separate lab; MC study pointer (no S1–S4
+  lock this cycle).
+- `next_week_plan_standalone.md`, `session_handoff.md`, `todo_ledger` updated
+  for v1.1 + D1 measurement continues.
+- v1.2 MC research archived under `cab/research/v12_mc/`; operator continues
+  recovery as calibrated case lab, not expectancy rewrite.
+
+## [v2.2.0] — 2026-12-13 P0 robustness: broker airbag SL, restart loop, news entry block
+
+**Classification:** robustness / ops (CAB only). **No change to the entry
+signal, D1 threshold, VWAP partial / trail, recovery triggers (AGAINST logic,
+CHOP/AGAINST/WITH), sizing, `BASE_RISK_FRAC`, ADX thresholds, retired universe
+or `ENABLE_CONTINUATION`.** Zero edits under `cab_multi_pair/`.
+
+**Driver:** USOILm `#2403116394` stayed open ~35 h with no runner (PC / process
+gap) and closed green by luck (+$845) because the Grid order carried `sl = 0.0`.
+Case: `docs/recovery_case_log.md` Case 6.
+
+### Added
+- **Grid broker airbag SL (`config.GRID_BROKER_SL_R = 2.5`):** every Grid BASE
+  and every recovery leg (B / C, legacy GRID_ADDON) now sends
+  `sl = entry ± 2.5 × (ATR_MULT_SL × H4 ATR)`, the same risk leg used for BASE
+  sizing and `risk_amount`. Log line:
+  `[GRID BROKER_SL] {sym} side=… entry=… sl=… R_mult=2.5 airbag=1`.
+  Airbag only — it must stay deeper than D1 (−0.75R) and the recovery band
+  (0.4R step); see `docs/grid_broker_sl_airbag.md`.
+- **Restart loop (`start_bot.bat`):** runs `python main.py` forever, appends an
+  ISO timestamp + exit code to `cab_restart.log`, sleeps 10 s, restarts; after
+  3 rapid exits (a crash loop) it sleeps 60 s once. Single-instance guard is
+  not practical in batch — operator rule: one console only. Strategy code
+  untouched.
+- **News entry block (`config.NEWS_BLOCK_ENABLED = True`,
+  `NEWS_BLOCK_PAD_MIN = 45`):** a list of UTC `(start, end)` windows; inside a
+  window ± pad no NEW entry is sent (`[NEWS_BLOCK] {sym} skip`), on Grid and Inv
+  entry paths. Open positions are **not** flattened — open risk into news
+  remains, honest scope. Seed list is this week's tier-1 events (FOMC, EIA).
+- `main.py` POLICY line extends to `… | CHOP_LOSS=0.75R | BROKER_SL=2.5R airbag | NEWS_BLOCK=on`.
+- Inv is unchanged: its entry SL already equals its own risk distance
+  (`ATR_MULT_SL × H4 ATR`), so there is no missing-SL hole there. Grid-only
+  airbag this pass.
+
+### Tests
+- `test_smart_recovery_v1.py` **33/33** (4 new: BASE airbag at 2.5R, recovery-B
+  airbag, news skips entries only, window pad/bounds).
+- `test_grid_recovery.py` **17/17** (3 new: BASE airbag, addon airbag, news
+  block; config invariants now pin `GRID_BROKER_SL_R >= 2.5`).
+- `py_compile` clean on `config.py`, `strat_grid.py`, `strat_inversion.py`,
+  `main.py`.
+
+### Non-goals
+- Opposite-B / range / zone recovery, v1.2 live work.
+- Tightening the broker SL to D1 level.
+- News flatten of open trades.
+- `cab_multi_pair/`, VPS, expectancy claims from this pass.
+
+## [observation] - 2026-12-19 (P0 measurement week Dec 14–19 — docs only, no code)
+
+### Scope
+- `cab/docs/` only. Zero edits under `cab_multi_pair/`, `cab/Super`, any `.py`,
+  trading constants, or tests. Backups of pre-edit docs in
+  `cab/docs/_backups/2026-12-19_week_close/`.
+- New measurement doc: `cab/docs/week_Dec14_19_p0_measurement.md`.
+- Updated: `cab/docs/next_week_plan_standalone.md` (phase continues),
+  `cab/docs/session_handoff.md` (19 Dec). Light touch:
+  `cab/docs/recovery_case_log.md` (no new adverse cases).
+
+### Statement-authoritative results (account 262924445,
+`ReportHistory-262924445`, stamp ~2026.12.19 10:05)
+- Window: close-time in `[2026-12-14, 2026-12-20)`.
+- Closed lifecycles: **n=12, net +$1,907.97, 12W / 0L**.
+- Dominant path: lone-BASE partial → trail; statement Positions row is the
+  lifecycle total (log `HARVESTED` lines are often partial-only).
+- By symbol (approx): EUR +$622 | XAG +$596 | BTC +$314 | USOIL +$192 | ETH +$185.
+- `GRID_CHOP_LOSS_075R` **0** | `GRID_KILL_ADX35` **0** |
+  `GRID_BE_RECOVERY` **0** | recovery AGAINST B **0**.
+- `[GRID BROKER_SL] … R_mult=2.5 airbag=1` on new Grid entries (13 log lines);
+  statement SL on 11/12 closed tickets (one early BTC export without SL — noted,
+  not treated as live airbag failure).
+- `[NEWS_BLOCK]` fires: **0** (rule armed, not exercised).
+- No 35 h unmanaged gap this week.
+- Open at log end (~19 Dec): XAG + BTC BASE with airbag at entry — excluded from
+  closed net.
+
+### Honest framing
+- Scrape USP carried the week; **edge not claimed** (friendly path mix /
+  full conversion).
+- Airbag = offline fence only; did not act as strategy stop; did **not**
+  prove recovery.
+- Recovery lab still untested (CHOP / no AGAINST) — n multi-leg remains ~0
+  since v1.1.
+- News block armed but not combat-tested this week.
+
+### Decision
+**Next week = same stack, no strategy change.** v1.1 + D1 + P0 robustness
+continues; kill/change at week close only, operator after case review.
+multi_pair week summary is a separate owner pass (not included here).

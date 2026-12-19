@@ -151,6 +151,10 @@ def setup():
     config.SYMBOLS = [SYM]
     config.RETIRED_SYMBOLS = []
     config.SMART_RECOVERY_V1 = True
+    # News block is a separate P0 feature; keep the strategy tests deterministic.
+    config.NEWS_BLOCK_ENABLED = False
+    config.NEWS_BLOCK_WINDOWS_UTC = []
+    config._news_log_seen.clear()
     strat_grid.last_h4_bar = {SYM: None}
     strat_grid._smart_state.clear()
     strat_grid._log_throttle.clear()
@@ -739,6 +743,89 @@ def test_t19_chop_gate_does_not_block_vwap_partial():
         cleanup(path)
 
 
+# ── P0 robustness: broker airbag SL + news entry block (2026-12-13) ──────────
+
+def test_t20_base_order_carries_airbag_sl_at_25r():
+    # Airbag: SL = entry - 2.5 x (ATR_MULT_SL x H4 ATR) for a BUY. It must be far
+    # outside D1 (-0.75R), never at the D1 level.
+    path = setup()
+    try:
+        H["signals"] = {SYM: "BULLISH"}
+        strat_grid.execute_grid_entries()
+        assert len(H["orders"]) == 1, H["orders"]
+        order = H["orders"][0]
+        risk_distance = H["atr"] * config.ATR_MULT_SL
+        assert order["sl"] == round(1.09800 - 2.5 * risk_distance, 5), order
+        assert order["sl"] != round(1.09800 - 0.75 * risk_distance, 5), order
+        assert any("[GRID BROKER_SL]" in m and "R_mult=2.5 airbag=1" in m
+                   for m in H["logs"]), H["logs"]
+    finally:
+        cleanup(path)
+
+
+def test_t21_recovery_leg_carries_airbag_sl():
+    # Recovery B is a SELL on a BUY base -> SL above its entry, same 2.5R rule.
+    path = setup()
+    try:
+        H["adx"] = 32.0
+        H["m15"] = bars("AGAINST")
+        H["positions"] = [FakePosition(1, SYM, 0, 0.27, 1.10000, profit=-54.0, time=1_699_999_000)]
+        H["tick"] = (1.09800, 1.09800)
+        strat_grid._smart_state[SYM] = {
+            "base_ticket": 1, "base_time": 1_699_999_000, "base_direction": "BUY",
+            "base_equity": 10_000.0, "recovery_legs_opened": 0, "recovery_ticket": 0,
+            "first_recovery_time": 0, "closed_leg_pnl": {}, "awaiting_c": False, "pending_exit": "",
+        }
+        strat_grid.execute_grid_entries()
+        orders = [o for o in H["orders"] if o["comment"] == "GRID_RECOVERY_B"]
+        assert len(orders) == 1, H["orders"]
+        risk_distance = H["atr"] * config.ATR_MULT_SL
+        assert orders[0]["sl"] == round(1.09800 + 2.5 * risk_distance, 5), orders[0]
+        assert any("[GRID BROKER_SL]" in m and "side=SELL" in m for m in H["logs"]), H["logs"]
+    finally:
+        cleanup(path)
+
+
+def test_t22_news_block_skips_new_entries_only():
+    path = setup()
+    try:
+        original = config.news_block_active
+        config.news_block_active = lambda: (True, "TEST_WINDOW")
+        try:
+            H["signals"] = {SYM: "BULLISH"}
+            strat_grid.execute_grid_entries()
+        finally:
+            config.news_block_active = original
+        assert not H["orders"], H["orders"]
+        assert any("[NEWS_BLOCK]" in m and "skip" in m for m in H["logs"]), H["logs"]
+        # Open risk is NOT flattened by the news block.
+        _fresh_lone_base(volume=0.20, profit=-150.0)
+        _set_entry_risk(1, 100.0)
+        H["tick"] = (1.09900, 1.09900)
+        strat_grid.manage_grid_positions()
+        assert not H["closes"] or all(c[1] != "NEWS_BLOCK" for c in H["closes"]), H["closes"]
+    finally:
+        cleanup(path)
+
+
+def test_t23_news_window_pad_and_bounds():
+    from datetime import datetime
+    original = (config.NEWS_BLOCK_ENABLED, config.NEWS_BLOCK_WINDOWS_UTC, config.NEWS_BLOCK_PAD_MIN)
+    try:
+        config.NEWS_BLOCK_ENABLED = True
+        config.NEWS_BLOCK_PAD_MIN = 45
+        config.NEWS_BLOCK_WINDOWS_UTC = [("2026-12-16 19:00", "2026-12-16 19:00")]
+        assert config.news_block_active(datetime(2026, 12, 16, 19, 0))[0] is True
+        assert config.news_block_active(datetime(2026, 12, 16, 18, 20))[0] is True   # pad
+        assert config.news_block_active(datetime(2026, 12, 16, 19, 44))[0] is True   # pad
+        assert config.news_block_active(datetime(2026, 12, 16, 18, 14))[0] is False
+        assert config.news_block_active(datetime(2026, 12, 16, 19, 46))[0] is False
+        config.NEWS_BLOCK_ENABLED = False
+        assert config.news_block_active(datetime(2026, 12, 16, 19, 0))[0] is False
+    finally:
+        config.NEWS_BLOCK_ENABLED, config.NEWS_BLOCK_WINDOWS_UTC, config.NEWS_BLOCK_PAD_MIN = original
+
+
 TESTS = [
     test_config_and_base_sizing,
     test_state_classifier_against_with_chop,
@@ -768,6 +855,10 @@ TESTS = [
     test_t17_chop_gate_missing_risk_skips_safely,
     test_t18_adx_kill_precedes_chop_gate,
     test_t19_chop_gate_does_not_block_vwap_partial,
+    test_t20_base_order_carries_airbag_sl_at_25r,
+    test_t21_recovery_leg_carries_airbag_sl,
+    test_t22_news_block_skips_new_entries_only,
+    test_t23_news_window_pad_and_bounds,
     test_legacy_mode_keeps_old_addon_callable,
 ]
 

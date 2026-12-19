@@ -410,6 +410,55 @@ RISK_OFF filter, loss caps, MAGIC_NUMBER, order-request shape. No early-flatten 
 `docs/next_week_plan_multipair.md`, `docs/session_handoff.md`, and the CAB twin week
 `cab/docs/week_Nov15_21_v11_measurement.md`.
 
+## v18.15 - Week close 30 Nov-5 Dec + W6 retain (6 Dec 2026)
+
+**Classification:** Documentation / observation. **No code or policy constant
+change.** Zero `.py` mtime or hash changes.
+
+**Week result (30 Nov – 5 Dec, ledger):** 42 closes, net **+$175.02**, WR 59.5%
+(25W/17L). BE_Hit split: 22 True / **+$662.18** vs 20 False / **−$487.16**.
+Exit mix: BROKER_SL 9 (**−$381.78**), BROKER_TP 11 (+$319.16),
+H1_STRUCT_BREACH 18 (+$303.11), OPP_H4_SIGNAL 4 (−$65.47). GBPUSDm and
+XAUUSDm had zero closes — pause held. Half-risk: USOILm +$43.20 (6 closes,
+0.02–0.04), USTECm −$100.17 (5 closes), EURGBPm −$9.51 (5 closes). By-symbol
+drags: AUDNZDm −$168.54 (worst), USTECm −$100.17, USDJPYm −$49.76; helps:
+XAGUSDm +$152.15, EURUSDm +$148.10, ETHUSDm +$129.17. Post-gate running net
+since 13 Sep: **+$1,101.27** (n=456). Small green week; edge not claimed;
+BE_False + SL = structural bleed.
+
+**Decision — retain Competition W6 policy through next weekend close:**
+- `PAUSED_SYMBOLS` unchanged: `["GBPUSDm", "XAUUSDm"]`.
+- `RISK_MULTIPLIER` unchanged: `{"USOILm": 0.5, "USTECm": 0.5, "EURGBPm": 0.5}`.
+- No new pauses or half-risk names mid-week; all other rules frozen.
+- Rationale: half-risk names still need more evidence (USTEC +$60.49 in W6 then
+  −$100.17 this week; EURGBP contained at −$9.51); the GBP/XAU pause still
+  holds; a small green week does not justify mid-sample churn while CAB runs D1
+  separately. Kill/pause is **end-of-week only**: if a half-risk name or AUDNZDm
+  still dominates BE_False (worse than −$150, or top-2 BE_False drag in a red
+  week), the next step is a **named full pause**, not another re-size.
+
+**Competition framing (honest):** CAB standalone led recent windows on raw $
+(scrape+D1 book). multi_pair does **not** respond by copying CAB. Win criteria
+for this book: contain BE_False bleed, hold pause discipline, improve
+symbol-level drag — not weekly $ vs CAB.
+
+**Kill / escalate only at week close:** if after next week a half-risk name
+still dominates BE_False (e.g. worse than −$150 in-week or top-2 BE_False drag
+in a red/flat week), owner candidate is a **named full pause** at the following
+week close — not another resize, not a new strategy.
+
+**No early-flatten / no new entry filters** from prior research (early-flatten
+CF rejected, V2 verdict stands).
+
+**Unchanged:** entry signal, SL distance, BE/LOCK manage, spread gate, RISK_OFF
+filter, loss caps, magic, order-request shape. No CAB D1/CHOP_LOSS or Smart
+Recovery copy.
+
+**References:** `docs/week_Nov30_Dec5_multipair_summary.md`,
+`docs/next_week_plan_multipair.md`, `docs/session_handoff.md`.
+
+---
+
 ## v18.14 - Competition Week 6 result + policy retain (29 Nov 2026)
 
 **Classification:** Documentation / observation. **No code or policy change this pass.**
@@ -445,3 +494,40 @@ Recovery copy.
 **References:** `docs/week_Nov22_28_multipair_summary.md`,
 `docs/next_week_plan_multipair.md`, `docs/session_handoff.md`, and the CAB twin
 `cab/docs/d1_chop_loss_gate_design_freeze.md`.
+
+---
+### P0 — NEWS_BLOCK entry-only (19 Dec 2026)
+- **Config:** `NEWS_BLOCK_ENABLED = True`, `NEWS_BLOCK_PAD_MIN = 45`,
+  `NEWS_BLOCK_WINDOWS_UTC` (operator-maintained UTC windows; empty list = never
+  blocks). Helpers `news_block_active(now_utc)` / `news_entry_blocked()`.
+- **Scope:** new entries only — no flatten/close of open positions. Gated in
+  `execution.execute_entries()` after the pause gate, before any `order_send`;
+  `[NEWS_BLOCK] {sym} skip — news window active` logged once per symbol per
+  window (throttled). `trade_manager.py` untouched — open tickets still managed.
+- **Startup proof:** `[POLICY] Competition W6 | ... | NEWS_BLOCK=on`.
+- **Non-goals:** no CAB airbag/D1/Smart Recovery copy, no auto calendar fetch,
+  no pause/risk/signal/manage changes, no flatten of open risk.
+
+---
+### Observation — week close Dec 14–19 2026 (docs only, no code)
+- **Window:** CloseTime ∈ `[2026-12-14, 2026-12-20)`, account 260714012,
+  ledger `cab_performance_ledger.csv`.
+- **Result:** n=38, net **+$423.04**, 22W/16L; BE True **+$932.52** (20) /
+  BE False **−$509.48** (18).
+- **Exit mix:** H1_STRUCT_BREACH 12 · BROKER_TP 11 · BROKER_SL 9 (**−$401.82**) ·
+  OPP_H4_SIGNAL 6.
+- **Pause held:** GBPUSDm **0** closes · XAUUSDm **0** closes.
+- **Half-risk cohort:** USOILm n=7 **+$81.68** (avg risk ~$40) · USTECm n=5
+  **+$8.69** · EURGBPm n=3 **−$18.22**.
+- **By symbol (approx):** USDJPY +$233 · EURUSD +$88 · USOIL +$82 · ETH +$76 ·
+  USTEC +$9 · XAG −$5 · AUDNZD −$14 · EURGBP −$18 · BTC −$28.
+- **Daily:** 14 +$49 · 15 +$95 · 16 −$94 · 17 +$362 · 18 +$11.
+- **Post-gate since 13 Sep (approx):** n≈509 · ~+$1,066.
+- **NEWS_BLOCK:** live (entry-only, pad 45 min, `NEWS_BLOCK=on` on POLICY line);
+  windows may still be empty until operator fills them — not yet combat-tested.
+- **Honest framing:** BE_True pays; BE_False + BROKER_SL is the bleed.
+  Green week = management + one strong day (17 Dec) — not a new entry edge.
+  Edge not claimed; dual-book note: CAB standalone same window n=12 / +$1,907.97 /
+  12W0L (separate book; dollar race is not the score).
+- **Decision:** Retain W6; NEWS_BLOCK stays live; kill/pause at week close only.
+
